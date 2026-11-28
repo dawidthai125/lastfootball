@@ -14,7 +14,8 @@ const contentSecurityPolicy = [
   "font-src 'self' data:",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.supabase.in wss://*.supabase.in https://challenges.cloudflare.com",
   'frame-src https://challenges.cloudflare.com',
-  "frame-ancestors 'none'",
+  // Osadzanie tylko na stronie portfolio TajskiProjects
+  "frame-ancestors 'self' https://tajskiprojects.vercel.app https://tajskiprojects.pl https://www.tajskiprojects.pl",
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",
@@ -23,7 +24,6 @@ const contentSecurityPolicy = [
 const securityHeaders = [
   { key: 'X-DNS-Prefetch-Control', value: 'on' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
-  { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   {
     key: 'Permissions-Policy',
