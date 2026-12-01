@@ -1,8 +1,9 @@
 name: CI
 
 on:
+  # main is checked on the PR; deploy.yml builds after the merge.
   push:
-    branches: [main, develop]
+    branches: [develop]
   pull_request:
     branches: [main, develop]
 
