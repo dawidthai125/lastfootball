@@ -1000,6 +1000,12 @@ Zawodnik w licytacji liczy się jak sprzedany (`auction_reserved`): sprzedaż do
 2. Pierwszy mecz zapisuje się przy ostatnim gwizdku, tak jak ligowy. „Dalej” tylko przechodzi dalej.
 3. Junior awaryjny (D160) wchodzi także przy pełnej kadrze 22.
 
+### D167 — Cele tygodnia i instalacja jak aplikacja · Owner GO 2026-12-02
+
+1. Hub (po pierwszych krokach) pokazuje „Ten tydzień”: rozegraj 3 mecze, wygraj mecz, strzel 5 goli. Tydzień warszawski od poniedziałku, liczony z rozegranych meczów (`resolveWeekSummary`). Bez nagród i bez nowych tabel.
+2. Podpowiedź instalacji (`InstallHint`): przycisk, gdy przeglądarka pozwala, instrukcja w Safari na iPhonie; znika po instalacji lub „Nie teraz”. Manifest startuje od `/hub`.
+3. Nie zmieniono: balansu pierwszego meczu ani e-maili (podsumowanie dnia jest w panelu, nie w poczcie).
+
 ### D166 — Zaproszeni znajomi grają w Twojej Lidze ludzi · Owner GO 2026-12-02
 
 1. Znajomy, który założył klub z zaproszenia (D142.3), zajmuje wolne miejsce bota w Lidze ludzi zapraszającego, o ile jej sezon jeszcze się nie zaczął (`invite_seat`, tylko serwer). Inaczej gra wyzwania, a w lidze zmieści się od następnego sezonu.
@@ -1012,7 +1018,7 @@ Zawodnik w licytacji liczy się jak sprzedany (`auction_reserved`): sprzedaż do
 2. Średnie pozycji z symulacji 25 sezonów: bramkarz 6,0, obrońcy 5,7, pomocnicy 5,9, napastnicy 6,0. Ocenę liczy serwer z odtworzonego meczu, nie przeglądarka.
 3. Mecze bez pełnych zasad (D151) i mecze sprzed zmiany liczą formę po staremu. Symulacja: wyniki bez zmian, rozpiętość formy w drużynie ok. 10 punktów.
 
-   Każde złamanie D1–D28 / D38 / D40–D52 / D63–D166 wymaga **AUDIT** i aktualizacji tego pliku + freeze/GDD/platform docs.
+   Każde złamanie D1–D28 / D38 / D40–D52 / D63–D167 wymaga **AUDIT** i aktualizacji tego pliku + freeze/GDD/platform docs.
    **GDD-§26B (2026-07-25):** kod zsynchronizowany ze §26 (`ECONOMY_THIN` + `TRANSFER_FEE` + jedno CURRENCY).  
    **LFE-TRANSFERS-02-E1 (2026-07-25):** envelope = derive (`resolveTransferEnvelope`, ratio 1); cash = SSOT.  
    **LFE-TRANSFERS-02-N1 (2026-07-25):** stateless buy negotiation Thin; `resolveNegotiationStep` pure; settlement na `agreedAmount`.  

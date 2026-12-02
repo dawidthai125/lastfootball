@@ -30,6 +30,7 @@ import { loadAcademyUpkeep } from '@/lib/academy/read-level';
 import { resolveCashChipLabel, resolveClubFinance } from '@/lib/finance';
 import { listClubFinanceMovements } from '@/lib/finance/get-movements';
 import { resolveHubPhase } from '@/lib/hub';
+import { resolveWeekSummary } from '@/lib/hub/week-goals';
 import { ensurePlayerCupTie } from '@/lib/cup/ensure-cup-tie';
 import { resolveNationalCup } from '@/lib/cup';
 import { resolveHubCupLink } from '@/lib/hub/cup-link';
@@ -204,6 +205,7 @@ export default async function HubPage() {
         cupLink={cupLink}
         fanLabel={fanLabel}
         starterPath={starterPath}
+        week={phase === 'SEASON' ? resolveWeekSummary(fixtures, new Date()) : null}
         matchesBlocked={emailGate.matchesBlocked}
         lastPlayedAt={playedDay.match}
         lineupBlocked={lineupBlocked}
