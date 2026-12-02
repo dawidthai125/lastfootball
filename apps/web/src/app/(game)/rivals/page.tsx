@@ -23,6 +23,8 @@ export default async function RivalsPage() {
     ? {
         link: `${env.appUrl ?? 'https://www.lastfootball.pl'}${invitePath(mine.code)}`,
         used: mine.used,
+        friends: mine.friends,
+        freeSeats: mine.freeSeats,
       }
     : null;
 
@@ -74,7 +76,14 @@ export default async function RivalsPage() {
           </ul>
         )}
       </Panel>
-      {invite ? <InvitePanel link={invite.link} used={invite.used} /> : null}
+      {invite ? (
+        <InvitePanel
+          link={invite.link}
+          used={invite.used}
+          friends={invite.friends}
+          freeSeats={invite.freeSeats}
+        />
+      ) : null}
     </div>
   );
 }
