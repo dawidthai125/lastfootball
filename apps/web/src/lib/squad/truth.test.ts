@@ -374,6 +374,28 @@ function playerWho(status: 'INJURED', energyBefore: number): SquadTruthPlayer | 
   return undefined;
 }
 
+describe('form from the match report (D165)', () => {
+  const run = (ratingShift?: number) =>
+    applyMatchSquadTruth([player({ id: 'f', energy: 50 })], {
+      matchKey: 'form-1',
+      result: 'draw',
+      roleById: { f: 'xi' },
+      incidents: { f: { minutes: 90, ...(ratingShift === undefined ? {} : { ratingShift }) } },
+    })[0]?.recentRatings.at(-1);
+
+  it('moves the match rating by 10 per report point against the role mean', () => {
+    expect(run()).toBe(64);
+    expect(run(0)).toBe(64);
+    expect(run(1.3)).toBe(77);
+    expect(run(-0.7)).toBe(57);
+  });
+
+  it('caps the shift at 20 either way', () => {
+    expect(run(9)).toBe(84);
+    expect(run(-9)).toBe(44);
+  });
+});
+
 describe('playerStatusLabel', () => {
   it('counts injury matches with the same plural as a suspension', () => {
     expect(playerStatusLabel('INJURED', 0, 1)).toBe('Kontuzja · 1 mecz');

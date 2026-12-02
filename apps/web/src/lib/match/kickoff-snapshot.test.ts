@@ -127,6 +127,9 @@ describe('kickoff snapshot', () => {
     const played = replayManagerMatch(home, 'home', [])!;
     expect(replayManagerMatch(away, 'away', [])).toEqual(played);
     expect(played.players.some((p) => p.minutes !== undefined)).toBe(true);
+    // Form from the report (D165): every player who played has a shift, both sides agree.
+    expect(played.players.every((p) => typeof p.ratingShift === 'number')).toBe(true);
+    expect(played.players.some((p) => p.ratingShift !== 0)).toBe(true);
     expect(home.getMatchState().substitutions.some((s) => s.side === 'home')).toBe(true);
     expect(parsePlayerLines(JSON.parse(JSON.stringify(played.players)))).toEqual(played.players);
   });
