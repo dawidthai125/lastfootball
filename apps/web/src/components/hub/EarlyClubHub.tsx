@@ -28,6 +28,9 @@ import type { DeparturePreview, RetirementFarewell } from '@/lib/season/departur
 import { SEASON_GOAL_LABEL } from '@/lib/season/season-goal';
 import type { SeasonReportDto } from '@/lib/season/types';
 import { StarterPathPanel } from '@/components/starter/StarterPathPanel';
+import { WeekPanel } from '@/components/hub/WeekPanel';
+import { InstallHint } from '@/components/pwa/InstallHint';
+import type { WeekSummary } from '@/lib/hub/week-goals';
 import type { StarterPath } from '@/lib/starter/steps';
 import { UI_COPY } from '@/lib/ui/copy';
 
@@ -56,6 +59,7 @@ export function EarlyClubHub({
   matchesBlocked = false,
   lastPlayedAt,
   starterPath = null,
+  week = null,
   fanLabel = null,
   seasonGoalLine = null,
   wageNote = null,
@@ -93,6 +97,8 @@ export function EarlyClubHub({
   /** Newest played_at across competitions. Omitted falls back to the last league fixture. */
   lastPlayedAt?: string | null;
   starterPath?: StarterPath | null;
+  /** Goals of the week, shown when the first steps are done (D167). */
+  week?: WeekSummary | null;
   /** Fan mood sentence. Omitted when the column is missing. */
   fanLabel?: string | null;
   /** Starting XI cannot play → Daily Goal to the XI screen. */
@@ -234,6 +240,8 @@ export function EarlyClubHub({
       </div>
 
       {starterPath ? <StarterPathPanel path={starterPath} /> : null}
+      {!starterPath && week ? <WeekPanel week={week} /> : null}
+      <InstallHint />
 
       <div className="lf-hub__body">
         {event.scoreHref ? null : <LastMatchStrip model={lastMatch} />}
