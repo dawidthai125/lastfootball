@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 
 import { ClubTools, CloseReportForm } from '@/components/admin/AdminForms';
 import { loadPanel, requireOperator } from '@/lib/moderation/admin';
+import { loadGrowth } from '@/lib/moderation/growth';
 
 import '@/components/legal/legal.css';
 
@@ -18,11 +19,25 @@ const day = (value: string) => value.slice(0, 10);
 /** For the operator only. Anybody else gets the ordinary "no such page". */
 export default async function AdminPage() {
   if (!(await requireOperator())) notFound();
-  const panel = await loadPanel();
+  const [panel, growth] = await Promise.all([loadPanel(), loadGrowth()]);
 
   return (
     <article className="lf-legal">
       <h1>Panel</h1>
+      {growth ? (
+        <section>
+          <h2>Gracze</h2>
+          <p>
+            Kluby: {growth.clubs} · pierwszy mecz skończony: {growth.firstMatchDone} · nowe 7 dni:{' '}
+            {growth.new7d} · nowe 30 dni: {growth.new30d}
+          </p>
+          <p>
+            Grały w ostatnich 3 dniach: {growth.active3d} · w 7 dniach: {growth.active7d} · powrót
+            po 7 dniach: {growth.d7Returned} z {growth.d7Eligible}
+          </p>
+          <p>Liczone razem z kontami testowymi i operatora.</p>
+        </section>
+      ) : null}
       {!panel ? (
         <p>Nie udało się wczytać danych. Odśwież stronę.</p>
       ) : (
