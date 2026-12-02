@@ -258,7 +258,19 @@ export type MatchIncident = {
   readonly card?: 'yellow' | 'second_yellow' | 'red';
   readonly injury?: 'minor' | 'serious';
   readonly minutes?: number;
+  /** Report rating minus the role mean, within ±2 (D165). */
+  readonly ratingShift?: number;
 };
+
+/** Form points per point of report rating above the role mean (D165, Dawid: 10). */
+export const FORM_RATING_WEIGHT = 10;
+
+/** Match form rating moved by the report: ±20 at most. */
+function reportShift(incident: MatchIncident | undefined): number {
+  const shift = incident?.ratingShift;
+  if (typeof shift !== 'number' || !Number.isFinite(shift)) return 0;
+  return Math.round(Math.max(-2, Math.min(2, shift)) * FORM_RATING_WEIGHT);
+}
 
 /** One yellow in four sits one match, a second yellow one, a red two. */
 export function banFor(card: MatchIncident['card'], playerId: string, matchKey: string): 0 | 1 | 2 {
@@ -362,7 +374,7 @@ function applyOne(
     const energyBefore = player.energy;
     const energy = Math.max(10, energyBefore - energyCost(incident?.minutes ?? 90));
     const rating = clampBand(
-      62 + resultDelta(result) + Math.round((energyBefore - 50) / 10),
+      62 + resultDelta(result) + Math.round((energyBefore - 50) / 10) + reportShift(incident),
       20,
       95,
     );

@@ -1,5 +1,27 @@
 import type { MatchState, PitchSide } from '@lastfootball/lfe';
 
+import { computePlayerRatings } from '@/components/match/post-match/player-ratings';
+
+/** Mean report rating of a role group (simulation 25.11, 25 seasons): defenders rate lower. */
+const ROLE_MEAN: Readonly<Record<'GK' | 'DEF' | 'MID' | 'ATT', number>> = {
+  GK: 6.0,
+  DEF: 5.7,
+  MID: 5.9,
+  ATT: 6.0,
+};
+
+function roleGroup(role: string): keyof typeof ROLE_MEAN {
+  if (role === 'GK') return 'GK';
+  if (['RB', 'CB', 'LB', 'RWB', 'LWB'].includes(role)) return 'DEF';
+  if (['CDM', 'CM', 'CAM', 'RM', 'LM'].includes(role)) return 'MID';
+  return 'ATT';
+}
+
+/** Report rating against the mean of the player's role, one decimal, within ±2. */
+export function clampShift(n: number): number {
+  return Math.round(Math.max(-2, Math.min(2, n)) * 10) / 10;
+}
+
 /** One player of a finished match, as the statistics keep it (D143). */
 export type MatchPlayerLine = {
   readonly id: string;
@@ -11,11 +33,20 @@ export type MatchPlayerLine = {
   readonly card?: 'yellow' | 'second_yellow' | 'red';
   readonly injury?: 'minor' | 'serious';
   readonly minutes?: number;
+  /** Full rules: report rating minus the role mean (form, D165). Absent = older match. */
+  readonly ratingShift?: number;
 };
 
 /** Everybody who was on the pitch. A goal of a penalty shoot-out belongs to nobody. */
 export function matchPlayerLines(state: MatchState): readonly MatchPlayerLine[] {
   const names = new Map(state.players.map((p) => [p.id as string, p.name]));
+  const shifts = new Map<string, number>();
+  if (state.rules) {
+    const ratings = computePlayerRatings(state);
+    for (const view of [...ratings.home, ...ratings.away]) {
+      shifts.set(view.playerId, clampShift(view.rating - ROLE_MEAN[roleGroup(view.role)]));
+    }
+  }
   return state.statistics.players
     .filter(
       (row) =>
@@ -34,6 +65,7 @@ export function matchPlayerLines(state: MatchState): readonly MatchPlayerLine[] 
       goals: row.goals,
       assists: row.assists,
       ...(state.rules ? incidentsOf(state, row.playerId, row.minutesPlayed) : {}),
+      ...(shifts.has(row.playerId) ? { ratingShift: shifts.get(row.playerId) } : {}),
     }));
 }
 
@@ -55,10 +87,15 @@ function incidentsOf(
 /** Facts for the squad after a full-rules match. Null = the match knows none. */
 export function incidentsById(
   lines: readonly MatchPlayerLine[],
-): Readonly<Record<string, Pick<MatchPlayerLine, 'card' | 'injury' | 'minutes'>>> | null {
+): Readonly<
+  Record<string, Pick<MatchPlayerLine, 'card' | 'injury' | 'minutes' | 'ratingShift'>>
+> | null {
   if (!lines.some((line) => line.minutes !== undefined)) return null;
   return Object.fromEntries(
-    lines.map(({ id, card, injury, minutes }) => [id, { card, injury, minutes }]),
+    lines.map(({ id, card, injury, minutes, ratingShift }) => [
+      id,
+      { card, injury, minutes, ratingShift },
+    ]),
   );
 }
 
@@ -93,6 +130,9 @@ export function parsePlayerLines(raw: unknown): readonly MatchPlayerLine[] | nul
         ? { card: item.card }
         : {}),
       ...(item.injury === 'minor' || item.injury === 'serious' ? { injury: item.injury } : {}),
+      ...(typeof item.ratingShift === 'number' && Number.isFinite(item.ratingShift)
+        ? { ratingShift: clampShift(item.ratingShift) }
+        : {}),
     });
   }
   return out;
