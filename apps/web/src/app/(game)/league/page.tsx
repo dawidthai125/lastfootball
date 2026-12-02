@@ -13,7 +13,11 @@ import { resolveNationalCup } from '@/lib/cup';
 import { resolveLeagueTable } from '@/lib/league';
 import type { LeagueTableRowDto } from '@/lib/league';
 import { humanPrizeLine } from '@/lib/league/human-awards';
+import { env } from '@/config/env';
+import { invitePath } from '@/lib/invites/code';
+import { loadInvite } from '@/lib/invites/store';
 import { loadHumanLeagueCard } from '@/lib/league/human-league-store';
+import { InvitePanel } from '@/components/rivals/InvitePanel';
 import { resolveSeasonGoalProgressLine } from '@/lib/season/season-goal';
 
 /**
@@ -33,6 +37,7 @@ export default async function LeaguePage() {
     playedCount: playerRow?.played ?? 0,
   });
   const human = await loadHumanLeagueCard(club).catch(() => null);
+  const mine = human ? await loadInvite(club.id).catch(() => null) : null;
   const cup = resolveNationalCup(club, fixtures);
   const playable = cup.playerTie?.due
     ? fixtures.find(
@@ -198,6 +203,14 @@ export default async function LeaguePage() {
           ]}
         />
       </Panel>
+      {mine ? (
+        <InvitePanel
+          link={`${env.appUrl ?? 'https://www.lastfootball.pl'}${invitePath(mine.code)}`}
+          used={mine.used}
+          friends={mine.friends}
+          freeSeats={mine.freeSeats}
+        />
+      ) : null}
       <CupBracket cup={cup} playFixtureId={playable?.id ?? null} />
     </div>
   );
