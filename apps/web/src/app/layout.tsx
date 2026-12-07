@@ -19,7 +19,7 @@ import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import './globals.css';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(env.appUrl ?? 'https://lastfootball.vercel.app'),
+  metadataBase: new URL(env.appUrl ?? 'https://www.lastfootball.pl'),
   title: {
     default: 'LastFootball',
     template: '%s · LastFootball',

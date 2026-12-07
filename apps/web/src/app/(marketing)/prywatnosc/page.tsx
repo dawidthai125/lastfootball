@@ -66,8 +66,10 @@ export default function PrivacyPage() {
       <LegalSection title="3. Komu powierzamy dane">
         <p>Danych nie sprzedajemy. Korzystamy z tych dostawców:</p>
         <ul>
-          <li>Supabase: baza danych i logowanie, serwery w Szwecji.</li>
-          <li>Vercel: hosting gry, serwery w Niemczech.</li>
+          <li>
+            Contabo (Niemcy): serwer, na którym działa gra, baza danych i logowanie, serwery w
+            Niemczech.
+          </li>
           <li>Resend: wysyłka e-maili i odbiór listów do nas, region w Irlandii.</li>
           <li>
             Cloudflare: ochrona formularza rejestracji (Turnstile). Część danych Cloudflare
@@ -76,11 +78,10 @@ export default function PrivacyPage() {
           <li>Dostawca skrzynki pocztowej, na którą trafiają listy do nas.</li>
         </ul>
         <p>
-          Bazę i serwery gry wybraliśmy w Unii Europejskiej. Vercel, Resend i Cloudflare to jednak
-          firmy z USA, a Supabase działa też przez spółki w USA i Singapurze, więc dane mogą być tam
-          przekazywane lub dostępne. Podstawą są standardowe klauzule umowne Komisji Europejskiej, a
-          w przypadku dostawców certyfikowanych także Ramy ochrony danych UE–USA. Kopię zabezpieczeń
-          dostaniesz, pisząc na <ContactLink />.
+          Bazę i serwery gry wybraliśmy w Unii Europejskiej. Resend i Cloudflare to jednak firmy z
+          USA, więc dane mogą być tam przekazywane lub dostępne. Podstawą są standardowe klauzule
+          umowne Komisji Europejskiej, a w przypadku dostawców certyfikowanych także Ramy ochrony
+          danych UE–USA. Kopię zabezpieczeń dostaniesz, pisząc na <ContactLink />.
         </p>
       </LegalSection>
       <LegalSection title="4. Co widzą inni gracze">
