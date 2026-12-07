@@ -66,8 +66,7 @@ jobs:
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
-          echo '# 161.97.72.197:22 SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
-161.97.72.197 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII65ePqd1iuV3LtOw6A8D5E/uA5pP6/fXHVoqZFwesPc' > ~/.ssh/known_hosts
+          echo '161.97.72.197 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII65ePqd1iuV3LtOw6A8D5E/uA5pP6/fXHVoqZFwesPc' > ~/.ssh/known_hosts
           ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes lfdeploy@161.97.72.197 < web.tgz | tee -a "$GITHUB_STEP_SUMMARY"
           rm -f ~/.ssh/deploy
       - name: Smoke test
