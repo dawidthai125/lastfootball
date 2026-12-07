@@ -4,7 +4,7 @@
 
 | Branch      | Purpose                                                       |
 | ----------- | ------------------------------------------------------------- |
-| `main`      | Production — protected, deploy to Production on Vercel        |
+| `main`      | Production — protected, deploy to Contabo (deploy-contabo)    |
 | `develop`   | Integration — protected (soft), Preview deploys               |
 | `feature/*` | Short-lived work from `develop`                               |
 | `fix/*`     | Bugfixes from `develop` (or hotfix from `main`)               |

@@ -13,7 +13,7 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://api.lastfootball.pl wss://api.lastfootball.pl https://*.supabase.co wss://*.supabase.co https://*.supabase.in wss://*.supabase.in https://challenges.cloudflare.com",
+  "connect-src 'self' https://api.lastfootball.pl wss://api.lastfootball.pl https://challenges.cloudflare.com",
   'frame-src https://challenges.cloudflare.com',
   // Osadzanie tylko na stronie portfolio TajskiProjects
   "frame-ancestors 'self' https://tajskiprojects.vercel.app https://tajskiprojects.pl https://www.tajskiprojects.pl",
@@ -38,8 +38,7 @@ const nextConfig: NextConfig = {
   ...(process.env.LF_STANDALONE === '1'
     ? { output: 'standalone' as const, outputFileTracingRoot: path.join(__dirname, '../..') }
     : {}),
-  // Set only by deploy.yml: a prebuilt deploy has no Vercel build, so Skew Protection needs our own
-  // id. deploy.yml tells Vercel the same id, because Next does it itself only from 16.2.
+  // Set by deploy-contabo.yml: one id per build, so an open tab notices a new release.
   deploymentId: process.env.LF_DEPLOYMENT_ID || undefined,
   transpilePackages: ['@lastfootball/lfe', '@lastfootball/domain'],
   poweredByHeader: false,

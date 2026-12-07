@@ -1,6 +1,6 @@
 # Last Football
 
-Browser football manager — **Next.js 15 · TypeScript · Supabase · Vercel · LFE**.
+Browser football manager — **Next.js 15 · TypeScript · Supabase · LFE (Contabo)**.
 
 ## Czym jest projekt?
 
@@ -10,7 +10,7 @@ Kontrakt silnika: [`docs/lfe/LFE_ARCHITECTURE_FREEZE.md`](docs/lfe/LFE_ARCHITECT
 
 > **Nowy ChatGPT / Cursor:** [`AGENTS.md`](AGENTS.md) → [`docs/AI/AI_QUICK_START.md`](docs/AI/AI_QUICK_START.md) → [`docs/AI/START_HERE.md`](docs/AI/START_HERE.md). Nie potrzebujesz historii czatu.
 
-**Production:** https://lastfootball.vercel.app  
+**Production:** https://www.lastfootball.pl  
 **Production Baseline:** [`docs/AI/CURRENT_BASELINE.md`](docs/AI/CURRENT_BASELINE.md) — UI P0 `54d0724` · Domain TRANSFERS-08 `9b1c575`  
 **Status:** [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) · UI: Guide §16 · Night Pitch Office
 
@@ -30,7 +30,7 @@ npm run dev
 
 - Home: http://localhost:3000
 - Engine status: http://localhost:3000/status
-- Prod: https://lastfootball.vercel.app
+- Prod: https://www.lastfootball.pl
 
 Pełny setup: [`docs/DEV_SETUP.md`](docs/DEV_SETUP.md)
 
