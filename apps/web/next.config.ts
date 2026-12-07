@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 
 const isDev = process.env.NODE_ENV === 'development';
@@ -33,6 +34,10 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Contabo runs the self-contained server (node server.js, deploy-contabo.yml).
+  ...(process.env.LF_STANDALONE === '1'
+    ? { output: 'standalone' as const, outputFileTracingRoot: path.join(__dirname, '../..') }
+    : {}),
   // Set only by deploy.yml: a prebuilt deploy has no Vercel build, so Skew Protection needs our own
   // id. deploy.yml tells Vercel the same id, because Next does it itself only from 16.2.
   deploymentId: process.env.LF_DEPLOYMENT_ID || undefined,

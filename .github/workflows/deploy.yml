@@ -1,19 +1,9 @@
-name: Deploy (built on GitHub)
+name: Deploy to Vercel (manual fallback)
 
 # Vercel charges for build minutes, so the site is built here and Vercel only publishes the result.
 # Fallback: set git.deploymentEnabled.main to true in apps/web/vercel.json and Vercel builds main again.
+# Since 2026-12-07 the site runs on Contabo (deploy-contabo.yml). Vercel stays as a manual fallback.
 on:
-  push:
-    branches: [main]
-    # What does not change the site is not published.
-    paths:
-      - '**'
-      - '!docs/**'
-      - '!supabase/**'
-      - '!**/*.md'
-      - '!**/*.test.*'
-      - '!.github/**'
-      - '.github/workflows/deploy.yml'
   workflow_dispatch:
     inputs:
       staged:
