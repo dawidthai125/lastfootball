@@ -1,0 +1,79 @@
+name: Deploy to Contabo
+
+# The site runs on our own server (Contabo) behind Caddy. GitHub builds it, the server only runs it.
+# The deploy key can do one thing: hand over a build (forced command lf-web-receive on the server).
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!supabase/**'
+      - '!**/*.md'
+      - '!**/*.test.*'
+      - '!.github/**'
+      - '.github/workflows/deploy-contabo.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: contabo-production
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: vercel-production
+      url: https://www.lastfootball.pl
+    env:
+      LF_STANDALONE: '1'
+      LF_DEPLOYMENT_ID: gh-${{ github.run_id }}-${{ github.run_attempt }}
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Build
+        env:
+          NEXT_PUBLIC_APP_URL: https://www.lastfootball.pl
+          NEXT_PUBLIC_SUPABASE_URL: https://api.lastfootball.pl
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: 0x4AAAAAAGQ9nRyDY9F6hGzZ
+        run: |
+          [ -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ] || { echo "::error::Missing NEXT_PUBLIC_SUPABASE_ANON_KEY"; exit 1; }
+          npm run build
+      - name: Bundle
+        run: |
+          S=apps/web/.next/standalone
+          test -f $S/apps/web/server.js
+          cp -r apps/web/.next/static $S/apps/web/.next/static
+          cp -r apps/web/public $S/apps/web/public
+          tar -czf web.tgz -C $S .
+          du -h web.tgz
+      - name: Publish on Contabo
+        env:
+          SSH_KEY: ${{ secrets.LF_CONTABO_DEPLOY_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          echo '# 161.97.72.197:22 SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
+161.97.72.197 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII65ePqd1iuV3LtOw6A8D5E/uA5pP6/fXHVoqZFwesPc' > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes lfdeploy@161.97.72.197 < web.tgz | tee -a "$GITHUB_STEP_SUMMARY"
+          rm -f ~/.ssh/deploy
+      - name: Smoke test
+        run: |
+          for p in / /login /register /jak-grac /regulamin; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 "https://www.lastfootball.pl$p")
+            echo "$p $code"
+            [ "$code" = 200 ] || exit 1
+          done
