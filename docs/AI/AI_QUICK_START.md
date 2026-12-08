@@ -18,7 +18,7 @@ Natychmiastowy cold start ChatGPT / Cursor **bez** historii czatu.
 | Presentation tip    | **`54ae7b3`** — LFE-NOTIFICATIONS-01 (Invitation Layer · D125) |
 | Documentation tip   | **`201af50`** — docs pin for the match fallback removal        |
 | tip `main`          | **`759d49f`** — canvas paints `getSpatialState()`              |
-| Prod                | https://lastfootball.vercel.app                                |
+| Prod                | https://www.lastfootball.pl                                    |
 | Master handoff      | [`PROJECT_HANDOFF.md`](./PROJECT_HANDOFF.md)                   |
 | Status projektu     | [`../PROJECT_STATUS.md`](../PROJECT_STATUS.md)                 |
 

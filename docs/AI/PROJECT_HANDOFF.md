@@ -25,7 +25,7 @@
 | **Branch**                      | `main`                                                                                                                                                                                                                              |
 | **Status**                      | Canvas REUSE closed in `759d49f` · D1–D125 · next **ACADEMY-02 / Retirement / §22 push / Prime**                                                                                                                                    |
 
-| **Production URL** | https://lastfootball.vercel.app |
+| **Production URL** | https://www.lastfootball.pl |
 | **Alias** | https://lastfootball.pl |
 | **CI Status** | GREEN wymagane na tip `main` (Format · Typecheck · Lint · Test · Build) |
 
@@ -56,7 +56,7 @@ git log -1 --oneline 9c6fe86            # Prior Domain ACADEMY-01
 git log -1 --oneline 9fd14fc            # LFE-UI-MOTION-01 presentation tip
 ```
 
-**Prod deploy:** Vercel Production śledzi `main` (Domain CAREER-DECLINE-01 `3c01baa` · presentation MOTION-01 `9fd14fc`).
+**Prod deploy:** Contabo (`deploy-contabo.yml`) wdraża każdy push na `main` (Domain CAREER-DECLINE-01 `3c01baa` · presentation MOTION-01 `9fd14fc`).
 
 **Operacyjne:** Migracje Supabase na prod: training · potential/match dev · **`academy_track`** · **`scout_shortlist`** · **fee parity helpers** · **`season_number` / `season_phase`** · **`league_tier`** · **`club_sponsor_contracts`** (SPONSORS-01) — zastosowane.  
 **LFE-SOFTLOCK-01 / LFE-MESSAGES-01 / LFE-CLUB-01 / LFE-BOARD-01 / LFE-STADIUM-01 / LFE-TRANSFERS-10 / LFE-PUBLIC-API-01 / LFE-AGE-01 / LFE-LEAGUE-WORLD-02 / LFE-CAREER-DECLINE-01:** brak migracji (gate / derive / org refactor / package surface / Confirm wire / Web strength / Career Phase only).  
@@ -164,14 +164,14 @@ LFE-DOCS-01 · DOCS-UX-03 · DOCS-SYNC-01 · DOCS-BASELINE-01 · **LFE-HANDOFF-0
 
 ### Stack
 
-| Warstwa      | Technologia                                                            |
-| ------------ | ---------------------------------------------------------------------- |
-| Frontend     | Next.js 15 App Router · TypeScript · CSS tokens                        |
-| Backend data | Supabase Auth + Postgres (RLS) · project `anoeimngwptucjdugjme`        |
-| Engine       | `@lastfootball/lfe` · `0.9.1-match-ai01` (headless)                    |
-| CI           | GitHub Actions: Format · Typecheck · Lint · Test · Build · secret scan |
-| Deploy       | Vercel Production                                                      |
-| Monorepo     | npm workspaces                                                         |
+| Warstwa      | Technologia                                                                  |
+| ------------ | ---------------------------------------------------------------------------- |
+| Frontend     | Next.js 15 App Router · TypeScript · CSS tokens                              |
+| Backend data | Supabase Auth + Postgres (RLS) · project `self-hosted `api.lastfootball.pl`` |
+| Engine       | `@lastfootball/lfe` · `0.9.1-match-ai01` (headless)                          |
+| CI           | GitHub Actions: Format · Typecheck · Lint · Test · Build · secret scan       |
+| Deploy       | Contabo                                                                      |
+| Monorepo     | npm workspaces                                                               |
 
 ### SSOT (krytyczne)
 
@@ -496,7 +496,7 @@ AUDIT → (RCA jeśli regresja) → PLAN → OWNER GO → IMPLEMENT → VERIFY
 | COMMIT            | jeden spójny commit; bez sekretów                         |
 | PUSH              | `main` lub uzgodniony branch                              |
 | CI                | GREEN obowiązkowe przed CLOSE                             |
-| PRODUCTION VERIFY | Vercel / smoke / migracje gdy feat                        |
+| PRODUCTION VERIFY | Contabo / smoke / migracje gdy feat                       |
 | DOCS CLOSE…       | sync SSOT · tip pin · **EPIC FULLY CLOSED**               |
 
 Szczegóły: [`EPIC_WORKFLOW.md`](./EPIC_WORKFLOW.md) · [`../WORKFLOW.md`](../WORKFLOW.md).
@@ -514,7 +514,7 @@ Szczegóły: [`EPIC_WORKFLOW.md`](./EPIC_WORKFLOW.md) · [`../WORKFLOW.md`](../W
 | Gameplay     | **Thin+**    | Pełna pętla sezonu 22 + N+1 Confirm · Training · Transfers · Academy · Scouting · Info Thin layers |
 | Dokumentacja | **Aktualna** | NOTIFICATIONS-01 CLOSE · Presentation `54ae7b3` · D1–D125                                          |
 | CI           | **GREEN**    | tip `main` VERIFIED                                                                                |
-| Production   | **GREEN**    | Vercel · Domain `3c01baa` · brak migracji CAREER-DECLINE-01                                        |
+| Production   | **GREEN**    | Contabo · Domain `3c01baa` · brak migracji CAREER-DECLINE-01                                       |
 
 ---
 

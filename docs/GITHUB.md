@@ -33,10 +33,8 @@ Same as `main`, optionally allow maintainers to merge faster.
 - [x] Secret scanning: ON (if available on plan)
 - [x] Push protection for secrets: ON
 
-## 5. Vercel Git integration
+## 5. Deploy
 
-- Connect repo in Vercel
-- Production branch: `main`
-- Preview: all other branches / PRs
-- Root Directory: repository root (npm workspaces)
+- Push to `main` runs `.github/workflows/deploy-contabo.yml` (Contabo VPS)
+- No preview deployments
 - See `docs/DEPLOYMENT.md`

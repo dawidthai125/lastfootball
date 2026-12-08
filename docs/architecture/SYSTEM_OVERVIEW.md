@@ -6,7 +6,7 @@ Wysokopoziomowy widok systemu Last Football (ludzie + agenci).
 
 ## Aktualny stan
 
-Cztery płaszczyzny: **Product (GDD)**, **Engine (LFE)**, **Match UI (web gameplay)**, **Platform (Web shell + Supabase + Vercel)**.
+Cztery płaszczyzny: **Product (GDD)**, **Engine (LFE)**, **Match UI (web gameplay)**, **Platform (Web shell + Supabase + Contabo)**.
 
 ## Opis działania
 
@@ -30,7 +30,7 @@ Cztery płaszczyzny: **Product (GDD)**, **Engine (LFE)**, **Match UI (web gamepl
 └──────────────────────────────────────────────────────────────┘
 
 ┌──────────────────────────────────────────────────────────────┐
-│  supabase/ · vercel · docs/ SSOT                             │
+│  supabase/ · contabo · docs/ SSOT                             │
 └──────────────────────────────────────────────────────────────┘
 ```
 

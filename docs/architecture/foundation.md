@@ -14,7 +14,7 @@
 - `packages/lfe` — module folder scaffold + `getEngineStatus()`
 - `packages/domain` — placeholder DTOs
 - GitHub Actions CI (format, typecheck, lint, build)
-- `vercel.json` (region `fra1`)
+- `deploy-contabo.yml` (Contabo VPS, Germany)
 - `/status` — engine status page (no game logic)
 
 ## Explicit non-goals (this phase)

@@ -6,7 +6,7 @@
 | ---------------------- | ------------------------------------------------- |
 | Secrets in git         | `.gitignore` + CI basic scan                      |
 | Env validation         | Zod (`config/env.ts`)                             |
-| Security headers       | `vercel.json` + `next.config.ts`                  |
+| Security headers       | `next.config.ts`                                  |
 | CSP                    | Next config (tighten per Epic)                    |
 | `X-Powered-By`         | Disabled                                          |
 | RLS                    | Enabled on `infra_meta`; strategy documented      |
@@ -36,7 +36,7 @@ See `docs/INFRASTRUCTURE.md`. Priority when first mutation APIs ship.
 
 - [ ] Branch protection on `main`
 - [ ] Supabase production project + migrations applied
-- [ ] Vercel envs set (no service role in public)
+- [ ] Server envs set on Contabo (no service role in public)
 - [ ] Auth site URL + redirects match domain
 - [ ] CSP reviewed after adding third-party scripts
 - [ ] Dependabot / secret scanning enabled on GitHub

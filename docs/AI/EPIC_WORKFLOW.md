@@ -20,7 +20,7 @@ AUDIT → PLAN → OWNER GO → IMPLEMENT → VALIDATION → COMMIT → PUSH →
 | COMMIT            | jeden spójny commit; bez sekretów                          | **GO → PUSH**                   |
 | PUSH              | `git push`                                                 | —                               |
 | CI                | monitor Format→…→Secret scan = GREEN                       | —                               |
-| PRODUCTION VERIFY | Vercel · smoke · migracje prod (jeśli dotyczy)             | przegląd / PASS                 |
+| PRODUCTION VERIFY | Contabo · smoke · migracje prod (jeśli dotyczy)            | przegląd / PASS                 |
 | DOCS CLOSE        | sync STATUS · ROADMAP · BASELINE · HANDOFF · CHANGELOG · … | **GO → DOCS COMMIT**            |
 | DOCS COMMIT       | commit docs                                                | **GO → DOCS PUSH**              |
 | DOCS PUSH         | `git push` docs                                            | —                               |

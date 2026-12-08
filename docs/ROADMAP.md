@@ -22,7 +22,7 @@ GDD-§26A/B · LEAGUE-04 · LEAGUE-WORLD-02 · CAREER-DECLINE-01 · **NOTIFICATI
 
 | Item                                                   | Notatka                                                                                                                    |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Monorepo + infra                                       | Next, Supabase, Vercel, CI                                                                                                 |
+| Monorepo + infra                                       | Next, Supabase, Contabo, CI                                                                                                |
 | LFE EPIC-1…7                                           | Foundation → Positioning                                                                                                   |
 | LFE Architecture Freeze                                | PUBLIC API v1                                                                                                              |
 | Gameplay · Match AI · Match Engine · Player Match Data | silnik gameplay                                                                                                            |

@@ -19,7 +19,7 @@ Mapa przekazania projektu (architektura, SSOT domen, flows).
 | Feature baseline + docs tip | [`AI/CURRENT_BASELINE.md`](./AI/CURRENT_BASELINE.md)                          |
 | Master handoff AI           | [`AI/PROJECT_HANDOFF.md`](./AI/PROJECT_HANDOFF.md)                            |
 | Lista EPIC                  | [`ROADMAP.md`](./ROADMAP.md) · skrót [`AI/EPIC_INDEX.md`](./AI/EPIC_INDEX.md) |
-| Prod URL                    | https://lastfootball.vercel.app                                               |
+| Prod URL                    | https://www.lastfootball.pl                                                   |
 
 ---
 
@@ -43,7 +43,7 @@ Szczegóły: [`ARCHITECTURE.md`](./ARCHITECTURE.md) · [`AI/ARCHITECTURE_RULES.m
 - **Frontend:** Next.js 15 App Router, TypeScript, CSS variables / design tokens
 - **Backend data:** Supabase Auth + Postgres (RLS)
 - **Engine:** `@lastfootball/lfe` (headless, vitest)
-- **Deploy:** Vercel
+- **Deploy:** Contabo (`deploy-contabo.yml`)
 - **Monorepo:** npm workspaces
 
 ---

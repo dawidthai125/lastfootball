@@ -27,7 +27,7 @@ Inne handoff / state docs **odsyłają tutaj** — nie kopiuj pełnego statusu.
 | **Prior Presentation**  | **`9fd14fc`** — LFE-UI-MOTION-01                                                     |
 | **Documentation tip**   | **`15d63b5`** — live decisions pin                                                   |
 | **tip `main`**          | **`95864cb`** — a paused substitution shows on the pitch                             |
-| **Prod**                | https://lastfootball.vercel.app · `0dcf95b` on `main` · Vercel completed             |
+| **Prod**                | https://www.lastfootball.pl · Contabo (deploy-contabo.yml)                           |
 | **CI**                  | **GREEN** on PR #5                                                                   |
 | **Decisions**           | **D1–D125** (D125 Invitation Layer · D124 Career Phase · D123 Strength · D122 H-AGE) |
 
@@ -37,7 +37,7 @@ Inne handoff / state docs **odsyłają tutaj** — nie kopiuj pełnego statusu.
 | UX presentation   | **UI P0 CLOSED** · Landing · Branding · Auth UX · MOTION-01 · **Invitation Layer** · Night Pitch Office · Guide §8/§16                                                                                                                                                                          |
 | Engine / Match UI | LFE 0.9.1 + Live · Canvas · Replay · Post · **Ratings v2** · Match Path immersive · XI Gate · **PUBLIC surface** (D119–D121) · Spatial Motion Thin (`021b06d`)                                                                                                                                  |
 | Design            | GDD-01…**22** Thin · **LFE-NOTIFICATIONS-01** CLOSED (in-app §22) · CAREER-DECLINE-01 · §26 · World Art · **next: Retirement / §22 push / Prime (kontrakt) · Academy 02 SCOPE LOCK · spatial `4377677`**                                                                                        |
-| Infra             | Vercel + Supabase · CI GREEN · NOTIFICATIONS-01 = Web-only (brak migracji)                                                                                                                                                                                                                      |
+| Infra             | Contabo + self-hosted Supabase · CI GREEN · NOTIFICATIONS-01 = Web-only (brak migracji)                                                                                                                                                                                                         |
 
 ## W trakcie
 

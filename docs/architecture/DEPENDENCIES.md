@@ -69,7 +69,7 @@ flowchart TB
 
 | Usługa              | Użycie                 |
 | ------------------- | ---------------------- |
-| Vercel              | Hosting `apps/web`     |
+| Contabo VPS         | Hosting `apps/web`     |
 | Supabase            | Auth/DB (app), nie LFE |
 | GitHub Actions      | CI validate            |
 | Vitest / TypeScript | Dev                    |
