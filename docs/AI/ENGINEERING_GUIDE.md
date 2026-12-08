@@ -127,7 +127,7 @@ Architektura: [`../platform/TRANSFER_ARCHITECTURE.md`](../platform/TRANSFER_ARCH
 
 ## Release process
 
-Patrz [`../RELEASE_PROCESS.md`](../RELEASE_PROCESS.md): push → CI GREEN → Vercel → smoke → CLOSE.
+Patrz [`../RELEASE_PROCESS.md`](../RELEASE_PROCESS.md): push → CI GREEN → deploy Contabo → smoke → CLOSE.
 
 ## Last updated
 

@@ -44,7 +44,7 @@ Starter package (UI): `STARTER_PACKAGE` — IV liga, stadion label, coach copy.
 
 ## Supabase
 
-- Project: `anoeimngwptucjdugjme`
+- Project: self-hosted `api.lastfootball.pl`
 - Auth email/password
 - Migrations w `supabase/migrations/` (m.in. clubs identity, `first_match_completed_at`)
 

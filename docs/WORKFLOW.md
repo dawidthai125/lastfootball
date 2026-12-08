@@ -13,21 +13,21 @@ AUDIT → PLAN → OWNER GO → IMPLEMENT → VALIDATION → COMMIT → PUSH →
 
 Skrót narracyjny (AGENTS / Quick Start): `… → CI → CLOSE` oznacza **cały** blok CLOSE poniżej (nie pomijać PRODUCTION VERIFY ani DOCS\*).
 
-| Etap                  | Co się dzieje                                                     | Kod?  | Commit?     | Push? |
-| --------------------- | ----------------------------------------------------------------- | ----- | ----------- | ----- |
-| **AUDIT**             | Analiza repo / SSOT; luki i ryzyka                                | Nie   | Nie         | Nie   |
-| **PLAN**              | Zakres IN/OUT, pliki, testy, ryzyka                               | Nie   | Nie         | Nie   |
-| **OWNER GO**          | Akceptacja planu / commit / push / close (wielokrotnie)           | —     | —           | —     |
-| **IMPLEMENT**         | Kod lub docs wg PLAN                                              | Tak*  | Nie         | Nie   |
-| **VALIDATION**        | format / typecheck / lint / test / build                          | —     | Nie         | Nie   |
-| **COMMIT**            | Conventional Commit; tylko pliki EPIC                             | —     | Tak (po GO) | Nie   |
-| **PUSH**              | `git push` (po GO)                                                | —     | —           | Tak   |
-| **CI**                | Format · Typecheck · Lint · Test · Build · Secret scan = PASS     | —     | —           | —     |
-| **PRODUCTION VERIFY** | Vercel Ready · smoke ścieżki · migracje prod (jeśli w zakresie)   | —     | Nie         | —     |
-| **DOCS CLOSE**        | Sync SSOT (STATUS · ROADMAP · BASELINE · HANDOFF · CHANGELOG · …) | Docs* | Nie         | Nie   |
-| **DOCS COMMIT**       | Commit docs (po GO)                                               | —     | Tak (po GO) | Nie   |
-| **DOCS PUSH**         | Push docs (po GO)                                                 | —     | —           | Tak   |
-| **FINAL DOCS VERIFY** | CI tip docs · tip pin · EPIC FULLY CLOSED                         | —     | —           | —     |
+| Etap                  | Co się dzieje                                                        | Kod?  | Commit?     | Push? |
+| --------------------- | -------------------------------------------------------------------- | ----- | ----------- | ----- |
+| **AUDIT**             | Analiza repo / SSOT; luki i ryzyka                                   | Nie   | Nie         | Nie   |
+| **PLAN**              | Zakres IN/OUT, pliki, testy, ryzyka                                  | Nie   | Nie         | Nie   |
+| **OWNER GO**          | Akceptacja planu / commit / push / close (wielokrotnie)              | —     | —           | —     |
+| **IMPLEMENT**         | Kod lub docs wg PLAN                                                 | Tak*  | Nie         | Nie   |
+| **VALIDATION**        | format / typecheck / lint / test / build                             | —     | Nie         | Nie   |
+| **COMMIT**            | Conventional Commit; tylko pliki EPIC                                | —     | Tak (po GO) | Nie   |
+| **PUSH**              | `git push` (po GO)                                                   | —     | —           | Tak   |
+| **CI**                | Format · Typecheck · Lint · Test · Build · Secret scan = PASS        | —     | —           | —     |
+| **PRODUCTION VERIFY** | Deploy Contabo OK · smoke ścieżki · migracje prod (jeśli w zakresie) | —     | Nie         | —     |
+| **DOCS CLOSE**        | Sync SSOT (STATUS · ROADMAP · BASELINE · HANDOFF · CHANGELOG · …)    | Docs* | Nie         | Nie   |
+| **DOCS COMMIT**       | Commit docs (po GO)                                                  | —     | Tak (po GO) | Nie   |
+| **DOCS PUSH**         | Push docs (po GO)                                                    | —     | —           | Tak   |
+| **FINAL DOCS VERIFY** | CI tip docs · tip pin · EPIC FULLY CLOSED                            | —     | —           | —     |
 
 \* Docs-only EPIC: tylko dokumenty.  
 Owner GO pojawia się wielokrotnie (po PLAN, przed COMMIT, przed PUSH, przed DOCS CLOSE / COMMIT / PUSH).

@@ -47,7 +47,7 @@ git log -1 --oneline 021b06d            # LFE Spatial Motion Thin
 
 | Pole                        | Wartość                                                                         |
 | --------------------------- | ------------------------------------------------------------------------------- |
-| URL                         | https://lastfootball.vercel.app                                                 |
+| URL                         | https://www.lastfootball.pl                                                     |
 | Alias                       | https://lastfootball.pl                                                         |
 | Branch                      | `main`                                                                          |
 | **tip `main`**              | **`a428952`** — cup on the hub and calendar (Documentation tip = `4191b17`)     |
@@ -62,7 +62,7 @@ git log -1 --oneline 021b06d            # LFE Spatial Motion Thin
 | Presentation message        | `feat(ui): add in-app Invitation Layer thin (LFE-NOTIFICATIONS-01)`             |
 | Prior Presentation          | `9fd14fc` — LFE-UI-MOTION-01                                                    |
 | CI                          | **GREEN** on PR #5 (format, types, lint, test, build)                           |
-| Production                  | `0dcf95b` on `main` · Vercel completed (live decisions)                         |
+| Production                  | `0dcf95b` on `main` · Contabo (live decisions)                                  |
 | Decisions                   | **D1–D125** (D125 Invitation · D124 Career Phase · D123 Strength · D122 H-AGE)  |
 | **NEXT EPIC**               | Retirement / §22 push / Prime — each needs its own contract                     |
 | Status                      | Cup on hub `a428952` · Playable cup `a138fc5` · Academy 02 SCOPE LOCK           |
@@ -72,8 +72,8 @@ Master handoff: [`PROJECT_HANDOFF.md`](./PROJECT_HANDOFF.md).
 ## Stack
 
 - Next.js 15 (App Router) · TypeScript · Turbopack/dev
-- Supabase Auth + Postgres (`anoeimngwptucjdugjme`)
-- Vercel Production
+- Supabase Auth + Postgres (`self-hosted `api.lastfootball.pl``)
+- Contabo production (`lf-web`)
 - LFE `@lastfootball/lfe` · `0.9.1-match-ai01`
 
 ## Player path (verified)

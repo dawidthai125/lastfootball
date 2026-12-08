@@ -2,7 +2,7 @@
 
 ## Cel
 
-Szybki health check połączeń (GitHub / Vercel / Supabase).  
+Szybki health check połączeń (GitHub / Contabo / Supabase).  
 **Production Baseline:** wyłącznie [`AI/CURRENT_BASELINE.md`](./AI/CURRENT_BASELINE.md) — nie utrzymuj tu osobnego hasha.
 
 ## GitHub
@@ -15,12 +15,12 @@ Szybki health check połączeń (GitHub / Vercel / Supabase).
 | Production Baseline | [`AI/CURRENT_BASELINE.md`](./AI/CURRENT_BASELINE.md)   |
 | CI                  | Format · Typecheck · Lint · Test · Build · Secret scan |
 
-## Vercel / Supabase
+## Contabo / Supabase
 
 |            |                                                                 |
 | ---------- | --------------------------------------------------------------- |
-| Live       | https://lastfootball.vercel.app                                 |
-| Project    | `anoeimngwptucjdugjme`                                          |
+| Live       | https://www.lastfootball.pl                                     |
+| Project    | self-hosted `api.lastfootball.pl`                               |
 | Migrations | through `20260726040000_transfer_offers_counter` (TRANSFERS-08) |
 
 ## Last updated

@@ -14,13 +14,13 @@ Indeks dokumentacji. **Punkt startowy:** root [`AGENTS.md`](../AGENTS.md) → [`
 | **Documentation tip**       | **`d645888`** — LFE-CLUB-01 CLOSE (pin)                                                                                                                                    |
 | **Master handoff**          | [`AI/PROJECT_HANDOFF.md`](./AI/PROJECT_HANDOFF.md)                                                                                                                         |
 | **Status projektu**         | [`PROJECT_STATUS.md`](./PROJECT_STATUS.md) (SSOT)                                                                                                                          |
-| Production                  | https://lastfootball.vercel.app                                                                                                                                            |
+| Production                  | https://www.lastfootball.pl                                                                                                                                                |
 | Platform                    | Onboarding · First Match · Hub · League 22 · Finance · Players · Transfers 09 · Messages 01 · **Club 01** · Training · Academy · Scouting · Achievements · Ranking · Daily |
 | LFE / Match UI              | EPIC-1…7 · Live · Canvas · Replay · Post · Match Path immersive                                                                                                            |
 | GDD                         | GDD-01…**22** Thin · §26 CLOSED · next: **Owner GO**                                                                                                                       |
 | UI Presentation             | Guide §16 · §8 Motion · **UI P0** · **MOTION-01** · Landing · Branding · Auth UX                                                                                           |
 | Impl notes                  | [`implementation/`](./implementation/)                                                                                                                                     |
-| Infra                       | Supabase `anoeimngwptucjdugjme` · Vercel · CI GREEN                                                                                                                        |
+| Infra                       | self-hosted Supabase (`api.lastfootball.pl`) · Contabo · CI GREEN                                                                                                          |
 
 ## Jak czytać (AI)
 

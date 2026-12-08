@@ -14,7 +14,6 @@ function emptyToUndefined(value: unknown): unknown {
 const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).optional(),
-    VERCEL_ENV: z.enum(['development', 'preview', 'production']).optional(),
     NEXT_PUBLIC_APP_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
     NEXT_PUBLIC_SUPABASE_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
     NEXT_PUBLIC_SUPABASE_ANON_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
@@ -38,7 +37,6 @@ const envSchema = z
 
 const parsed = envSchema.safeParse({
   NODE_ENV: process.env.NODE_ENV,
-  VERCEL_ENV: process.env.VERCEL_ENV,
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
   NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
@@ -57,7 +55,6 @@ const data = parsed.data;
 
 export const env = {
   nodeEnv: data.NODE_ENV ?? 'development',
-  vercelEnv: data.VERCEL_ENV ?? null,
   appUrl: data.NEXT_PUBLIC_APP_URL ?? null,
   supabaseUrl: data.NEXT_PUBLIC_SUPABASE_URL ?? null,
   supabaseAnonKey: data.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? null,
@@ -72,7 +69,7 @@ export const env = {
   isSupabaseConfigured: Boolean(
     data.NEXT_PUBLIC_SUPABASE_URL && data.NEXT_PUBLIC_SUPABASE_ANON_KEY,
   ),
-  isProduction: data.NODE_ENV === 'production' || data.VERCEL_ENV === 'production',
+  isProduction: data.NODE_ENV === 'production',
 };
 
 export type AppEnv = typeof env;

@@ -3,53 +3,53 @@
 ## Overview
 
 ```
-GitHub (main / develop)
+GitHub (main)
     │
-    ├─ GitHub Actions CI  → format, typecheck, lint, test, build, secret scan
+    ├─ GitHub Actions CI (PRs) → format, typecheck, lint, test, build, secret scan
     │
-    └─ Vercel
-           ├─ Production  ← main   (fra1)
-           └─ Preview     ← PRs / develop
-                  │
-                  └─ Supabase (Auth, Postgres+RLS, Storage, Realtime, Edge)
+    └─ deploy-contabo.yml (push to main)
+           │  SSH
+           ▼
+      Contabo VPS (Germany)
+           ├─ Caddy (HTTPS)
+           ├─ lf-web  → www.lastfootball.pl
+           └─ self-hosted Supabase → api.lastfootball.pl
+                  (Auth, Postgres+RLS, pg_cron, Realtime)
+DNS: Cloudflare · E-mail: Resend
 ```
 
 ## Components
 
-| Layer          | Tool                    | Config                       |
-| -------------- | ----------------------- | ---------------------------- |
-| App            | Next.js 15 (`apps/web`) | `next.config.ts`             |
-| Engine package | `@lastfootball/lfe`     | `packages/lfe`               |
-| Domain DTOs    | `@lastfootball/domain`  | `packages/domain`            |
-| Hosting        | Vercel                  | `vercel.json`                |
-| DB / Auth      | Supabase                | `supabase/`                  |
-| CI             | GitHub Actions          | `.github/workflows/`         |
-| Env contract   | Zod                     | `apps/web/src/config/env.ts` |
+| Layer          | Tool                        | Config                                 |
+| -------------- | --------------------------- | -------------------------------------- |
+| App            | Next.js 15 (`apps/web`)     | `next.config.ts` (standalone output)   |
+| Engine package | `@lastfootball/lfe`         | `packages/lfe`                         |
+| Domain DTOs    | `@lastfootball/domain`      | `packages/domain`                      |
+| Hosting        | Contabo VPS, Docker + Caddy | `.github/workflows/deploy-contabo.yml` |
+| DB / Auth      | self-hosted Supabase        | `supabase/`                            |
+| CI             | GitHub Actions              | `.github/workflows/`                   |
+| Env contract   | Zod                         | `apps/web/src/config/env.ts`           |
 
 ## Environments
 
-| Name       | Branch   | URL                     | Supabase                            |
-| ---------- | -------- | ----------------------- | ----------------------------------- |
-| Local      | —        | `http://localhost:3000` | local CLI or remote dev project     |
-| Preview    | non-main | `*.vercel.app`          | shared preview project or branch DB |
-| Production | `main`   | custom domain           | production project                  |
+| Name       | Branch | URL                         | Database                    |
+| ---------- | ------ | --------------------------- | --------------------------- |
+| Local      | —      | `http://localhost:3000`     | local Supabase CLI          |
+| Production | `main` | https://www.lastfootball.pl | https://api.lastfootball.pl |
 
-## Rate limiting (plan — not implemented yet)
+There are no preview deployments.
 
-| Surface              | Approach (Epic+)                             |
-| -------------------- | -------------------------------------------- |
-| Auth endpoints       | Supabase built-in + dashboard rate limits    |
-| Server Actions / API | Vercel Firewall / Upstash Redis token bucket |
-| Match finalize       | per-user + per-match idempotency keys        |
-| Edge Functions       | Supabase + custom limits                     |
+## Rate limiting
 
-Until then: rely on platform defaults; no public mutation APIs in foundation.
+| Surface        | Approach                                    |
+| -------------- | ------------------------------------------- |
+| Auth endpoints | Supabase Auth limits + Cloudflare Turnstile |
+| Match finalize | per-user + per-match idempotency keys       |
 
-## Observability (later)
+## Observability
 
-- Vercel Analytics / Speed Insights (optional)
-- Supabase logs + Auth logs
-- Sentry (optional Epic+)
+- Container logs on the VPS (`docker logs lf-web`)
+- Supabase Auth / Postgres logs on the VPS
 
 ## Ownership boundaries
 

@@ -29,7 +29,7 @@ npx supabase db reset   # applies migrations + seed
 
 ## Remote
 
-1. Create project in Supabase Dashboard (EU preferred — align with Vercel `fra1`)
+1. Create project in Supabase Dashboard (production is self-hosted on Contabo)
 2. `npx supabase link --project-ref <ref>`
 3. `npx supabase db push`
-4. Copy URL + anon key to Vercel / `.env.local`
+4. Copy URL + anon key to `.env.local`

@@ -5,7 +5,7 @@
 - Node.js **≥ 20** (22 recommended; CI uses 22)
 - npm 10+
 - Git
-- Optional: [Supabase CLI](https://supabase.com/docs/guides/cli), [Vercel CLI](https://vercel.com/docs/cli), [GitHub CLI](https://cli.github.com/)
+- Optional: [Supabase CLI](https://supabase.com/docs/guides/cli), [GitHub CLI](https://cli.github.com/)
 
 ## Clone & install
 

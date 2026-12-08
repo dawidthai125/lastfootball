@@ -24,7 +24,7 @@ Czym jest Last Football, stack i granice fazy (orientacja).
 | Platforma         | Onboarding · First Match · Hub · League · Finance · Players · Transfers · Training            |
 | UX                | **UI P0 CLOSED** · Landing · Branding · Auth UX · Night Pitch Office · Guide §16 · IMPL-01…06 |
 | Silnik / Match UI | LFE `0.9.1-match-ai01` · Canvas · Replay · Post · Match Path                                  |
-| Prod              | https://lastfootball.vercel.app · UI P0 `54d0724` · Auth UX tip `9dc834a`                     |
+| Prod              | https://www.lastfootball.pl · UI P0 `54d0724` · Auth UX tip `9dc834a`                         |
 
 ## Opis działania (orientacja)
 

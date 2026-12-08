@@ -16,7 +16,7 @@ const contentSecurityPolicy = [
   "connect-src 'self' https://api.lastfootball.pl wss://api.lastfootball.pl https://challenges.cloudflare.com",
   'frame-src https://challenges.cloudflare.com',
   // Osadzanie tylko na stronie portfolio TajskiProjects
-  "frame-ancestors 'self' https://tajskiprojects.vercel.app https://tajskiprojects.pl https://www.tajskiprojects.pl",
+  "frame-ancestors 'self' https://tajskiprojects.pl https://www.tajskiprojects.pl",
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",

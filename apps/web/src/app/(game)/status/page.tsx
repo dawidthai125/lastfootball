@@ -37,8 +37,8 @@ export default async function EngineStatusPage() {
         <Panel title="Runtime">
           <dl className="grid grid-cols-2 gap-1.5 text-[12px]">
             <div>
-              <dt className="text-[10px] text-[var(--lf-faint)] uppercase">VERCEL_ENV</dt>
-              <dd className="font-mono">{env.vercelEnv ?? 'n/a'}</dd>
+              <dt className="text-[10px] text-[var(--lf-faint)] uppercase">NODE_ENV</dt>
+              <dd className="font-mono">{env.nodeEnv}</dd>
             </div>
             <div>
               <dt className="text-[10px] text-[var(--lf-faint)] uppercase">Checked at</dt>
