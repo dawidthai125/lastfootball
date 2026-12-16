@@ -9,4 +9,11 @@ export const OPERATOR = {
 } as const;
 
 /** Minimum age and how long letters to the contact address are kept. */
-export const LEGAL = { minAge: 16, lettersMonths: 12, since: '24 listopada 2026' } as const;
+export const LEGAL = {
+  minAge: 16,
+  lettersMonths: 12,
+  /** Terms in force since. */
+  since: '24 listopada 2026',
+  /** Privacy policy in force since; bump it with every change of its content. */
+  privacySince: '16 grudnia 2026',
+} as const;
