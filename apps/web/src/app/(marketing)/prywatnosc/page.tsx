@@ -75,6 +75,10 @@ export default function PrivacyPage() {
             Cloudflare: ochrona formularza rejestracji (Turnstile). Część danych Cloudflare
             przetwarza jako osobny administrator, żeby ulepszać wykrywanie botów.
           </li>
+          <li>
+            Cloudflare: także przechowywanie kopii zapasowych bazy poza naszym serwerem, w regionie
+            Europa Zachodnia. Kopie wysyłane od 15 grudnia 2026 szyfrujemy przed wysłaniem.
+          </li>
           <li>Dostawca skrzynki pocztowej, na którą trafiają listy do nas.</li>
         </ul>
         <p>
@@ -115,8 +119,10 @@ export default function PrivacyPage() {
       <LegalSection title="7. Usunięcie konta">
         <p>
           Konto usuniesz w Ustawieniach gry. Od razu znikają konto, klub, zawodnicy, wyniki i
-          powiadomienia. W tabelach innych graczy zostaje „Klub usunięty”. Kopie zapasowe dostawcy
-          bazy wygasają później, według jego ustawień.
+          powiadomienia. W tabelach innych graczy zostaje „Klub usunięty”. Codzienne kopie zapasowe
+          bazy kasujemy później: na naszym serwerze po około 14 dniach, a w Cloudflare po około 30
+          dniach. Osobno trzymamy na naszym serwerze jednorazową kopię bazy z 7 grudnia 2026,
+          zrobioną przy przenosinach gry. Nie kasuje się ona razem z codziennymi kopiami.
         </p>
       </LegalSection>
       <LegalSection title="8. Decyzje automatyczne">
@@ -127,7 +133,8 @@ export default function PrivacyPage() {
       </LegalSection>
       <LegalSection title="9. Zmiany">
         <p>
-          O istotnej zmianie uprzedzimy na stronie i e-mailem. Polityka obowiązuje od {LEGAL.since}.
+          O istotnej zmianie uprzedzimy na stronie i e-mailem. Polityka obowiązuje od{' '}
+          {LEGAL.privacySince}.
         </p>
       </LegalSection>
     </LegalPage>
