@@ -77,7 +77,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             Cloudflare: także przechowywanie kopii zapasowych bazy poza naszym serwerem, w regionie
-            Europa Zachodnia. Kopie wysyłane od 14 grudnia 2026 szyfrujemy przed wysłaniem.
+            Europa Zachodnia. Kopie wysyłane od 15 grudnia 2026 szyfrujemy przed wysłaniem.
           </li>
           <li>Dostawca skrzynki pocztowej, na którą trafiają listy do nas.</li>
         </ul>
@@ -121,7 +121,8 @@ export default function PrivacyPage() {
           Konto usuniesz w Ustawieniach gry. Od razu znikają konto, klub, zawodnicy, wyniki i
           powiadomienia. W tabelach innych graczy zostaje „Klub usunięty”. Codzienne kopie zapasowe
           bazy kasujemy później: na naszym serwerze po około 14 dniach, a w Cloudflare po około 30
-          dniach.
+          dniach. Osobno trzymamy na naszym serwerze jednorazową kopię bazy z 7 grudnia 2026,
+          zrobioną przy przenosinach gry. Nie kasuje się ona razem z codziennymi kopiami.
         </p>
       </LegalSection>
       <LegalSection title="8. Decyzje automatyczne">

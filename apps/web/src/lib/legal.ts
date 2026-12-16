@@ -15,5 +15,5 @@ export const LEGAL = {
   /** Terms in force since. */
   since: '24 listopada 2026',
   /** Privacy policy in force since; bump it with every change of its content. */
-  privacySince: '16 grudnia 2026',
+  privacySince: '17 grudnia 2026',
 } as const;
