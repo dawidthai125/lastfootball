@@ -122,7 +122,8 @@ export default function PrivacyPage() {
           powiadomienia. W tabelach innych graczy zostaje „Klub usunięty”. Codzienne kopie zapasowe
           bazy kasujemy później: na naszym serwerze po około 14 dniach, a w Cloudflare po około 30
           dniach. Osobno trzymamy na naszym serwerze jednorazową kopię bazy z 7 grudnia 2026,
-          zrobioną przy przenosinach gry. Nie kasuje się ona razem z codziennymi kopiami.
+          zrobioną przy przenosinach gry. Nie kasuje się ona razem z codziennymi kopiami: usuniemy
+          ją 7 stycznia 2027.
         </p>
       </LegalSection>
       <LegalSection title="8. Decyzje automatyczne">
