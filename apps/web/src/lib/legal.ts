@@ -13,7 +13,11 @@ export const LEGAL = {
   minAge: 16,
   lettersMonths: 12,
   /** Terms in force since. */
-  since: '24 listopada 2026',
+  since: '4 stycznia 2027',
+  /** The version in force until then. */
+  previousSince: '24 listopada 2026',
   /** Privacy policy in force since; bump it with every change of its content. */
-  privacySince: '17 grudnia 2026',
+  privacySince: '4 stycznia 2027',
+  /** The version in force until then. */
+  previousPrivacySince: '17 grudnia 2026',
 } as const;
