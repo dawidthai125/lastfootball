@@ -42,6 +42,14 @@ so a restart clears them and a second process would need a shared store.
 The client address is the **last** entry of `X-Forwarded-For`, written by our own proxy. A caller can
 set the earlier entries and `X-Real-IP` freely, so they must not be trusted.
 
+## Store purchases
+
+- The phone's word is never enough: the server asks Apple or Google about every purchase
+- One store transaction belongs to one account (unique row, decided in one database call)
+- Refund messages must carry a valid Apple signature or a Google token of our own Pub/Sub account, and even then only tell the server to ask the store again
+- Sandbox purchases are accepted because App Review uses them; only testers added by the owner can make them
+- `store_purchases` is closed to players. After account deletion the row stays without the player
+
 ## Checklist before production traffic
 
 - [ ] Branch protection on `main`

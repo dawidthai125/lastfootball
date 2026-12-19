@@ -45,6 +45,14 @@ Odpowiedź: `{ "data": … }` albo `{ "error": { "code", "message" } }`. Żaden 
 | `GET·POST /training`                      | trening                                                  |
 | `DELETE /account`                         | usunięcie konta: hasło i słowo `USUŃ`                    |
 
+Zakupy (wyłączone, dopóki serwer nie ma kluczy sklepów; migracja `20261219100000_store_purchases.sql`):
+
+| Metoda i ścieżka                                 | Co robi                                                                           |
+| ------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `GET /shop`                                      | produkty i to, co gracz już ma; ceny podaje sklep w telefonie                     |
+| `POST /purchases/verify`                         | sprawdza zakup w sklepie i przypisuje go do konta; służy też do „Przywróć zakupy” |
+| `POST /purchases/notifications/apple`, `/google` | zwroty zgłoszone przez sklep; stan zawsze czytany ponownie ze sklepu              |
+
 Kody błędów: 400 złe dane, 401 brak sesji, 404 nie ma lub nie Twoje, 409 nie teraz, 422 odmowa reguły
 gry, 429 limit (`Retry-After`), 503 chwilowa awaria (aplikacja nie wylogowuje gracza).
 
