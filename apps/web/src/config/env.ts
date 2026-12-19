@@ -22,6 +22,16 @@ const envSchema = z
     RESEND_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     NOTIFY_FROM: z.preprocess(emptyToUndefined, z.string().min(3).optional()),
     CONTACT_FORWARD_TO: z.preprocess(emptyToUndefined, z.string().min(3).optional()),
+    APPLE_IAP_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
+    APPLE_IAP_KEY_ID: z.preprocess(emptyToUndefined, z.string().optional()),
+    APPLE_IAP_ISSUER_ID: z.preprocess(emptyToUndefined, z.string().optional()),
+    APPLE_BUNDLE_ID: z.preprocess(emptyToUndefined, z.string().optional()),
+    APPLE_APP_ID: z.preprocess(emptyToUndefined, z.coerce.number().int().positive().optional()),
+    GOOGLE_PLAY_PACKAGE: z.preprocess(emptyToUndefined, z.string().optional()),
+    GOOGLE_PLAY_CLIENT_EMAIL: z.preprocess(emptyToUndefined, z.string().optional()),
+    GOOGLE_PLAY_PRIVATE_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
+    GOOGLE_PLAY_PUSH_AUDIENCE: z.preprocess(emptyToUndefined, z.string().optional()),
+    GOOGLE_PLAY_PUSH_EMAIL: z.preprocess(emptyToUndefined, z.string().optional()),
   })
   .superRefine((data, ctx) => {
     const hasUrl = Boolean(data.NEXT_PUBLIC_SUPABASE_URL);
@@ -45,6 +55,16 @@ const parsed = envSchema.safeParse({
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   NOTIFY_FROM: process.env.NOTIFY_FROM,
   CONTACT_FORWARD_TO: process.env.CONTACT_FORWARD_TO,
+  APPLE_IAP_KEY: process.env.APPLE_IAP_KEY,
+  APPLE_IAP_KEY_ID: process.env.APPLE_IAP_KEY_ID,
+  APPLE_IAP_ISSUER_ID: process.env.APPLE_IAP_ISSUER_ID,
+  APPLE_BUNDLE_ID: process.env.APPLE_BUNDLE_ID,
+  APPLE_APP_ID: process.env.APPLE_APP_ID,
+  GOOGLE_PLAY_PACKAGE: process.env.GOOGLE_PLAY_PACKAGE,
+  GOOGLE_PLAY_CLIENT_EMAIL: process.env.GOOGLE_PLAY_CLIENT_EMAIL,
+  GOOGLE_PLAY_PRIVATE_KEY: process.env.GOOGLE_PLAY_PRIVATE_KEY,
+  GOOGLE_PLAY_PUSH_AUDIENCE: process.env.GOOGLE_PLAY_PUSH_AUDIENCE,
+  GOOGLE_PLAY_PUSH_EMAIL: process.env.GOOGLE_PLAY_PUSH_EMAIL,
 });
 
 if (!parsed.success) {
@@ -52,6 +72,40 @@ if (!parsed.success) {
 }
 
 const data = parsed.data;
+
+/** Keys are stored in one line, with `\\n` instead of line breaks. */
+const pem = (value: string) => value.replaceAll('\\n', '\n');
+
+/** Each store is on only when all its keys are set. Without them purchases answer "off". */
+const appleStore =
+  data.APPLE_IAP_KEY &&
+  data.APPLE_IAP_KEY_ID &&
+  data.APPLE_IAP_ISSUER_ID &&
+  data.APPLE_BUNDLE_ID &&
+  data.APPLE_APP_ID
+    ? {
+        key: pem(data.APPLE_IAP_KEY),
+        keyId: data.APPLE_IAP_KEY_ID,
+        issuerId: data.APPLE_IAP_ISSUER_ID,
+        bundleId: data.APPLE_BUNDLE_ID,
+        appId: data.APPLE_APP_ID,
+      }
+    : null;
+
+const googleStore =
+  data.GOOGLE_PLAY_PACKAGE &&
+  data.GOOGLE_PLAY_CLIENT_EMAIL &&
+  data.GOOGLE_PLAY_PRIVATE_KEY &&
+  data.GOOGLE_PLAY_PUSH_AUDIENCE &&
+  data.GOOGLE_PLAY_PUSH_EMAIL
+    ? {
+        packageName: data.GOOGLE_PLAY_PACKAGE,
+        clientEmail: data.GOOGLE_PLAY_CLIENT_EMAIL,
+        privateKey: pem(data.GOOGLE_PLAY_PRIVATE_KEY),
+        pushAudience: data.GOOGLE_PLAY_PUSH_AUDIENCE,
+        pushEmail: data.GOOGLE_PLAY_PUSH_EMAIL,
+      }
+    : null;
 
 export const env = {
   nodeEnv: data.NODE_ENV ?? 'development',
@@ -66,6 +120,10 @@ export const env = {
   notifyFrom: data.NOTIFY_FROM ?? null,
   /** Server-only. Where letters to the contact address go. Never in the repository. */
   contactForwardTo: data.CONTACT_FORWARD_TO ?? null,
+  /** Server-only. */
+  appleStore,
+  /** Server-only. */
+  googleStore,
   isSupabaseConfigured: Boolean(
     data.NEXT_PUBLIC_SUPABASE_URL && data.NEXT_PUBLIC_SUPABASE_ANON_KEY,
   ),

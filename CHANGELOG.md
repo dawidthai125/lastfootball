@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (MOBILE-APP-01, stage 2)
+
+- Store purchases on the server: check, restore, refunds from Apple and Google · migration `20261219100000_store_purchases.sql` · off until the store keys are set
+
 ### Added (MOBILE-APP-01, stage 1)
 
 - `/api/v1` for the phone app: session, club, squad, matches, table, training, account deletion · same server actions as the site · PLAN `MOBILE-APP-01-PLAN.md`

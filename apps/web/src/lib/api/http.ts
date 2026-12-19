@@ -12,6 +12,7 @@ export const API_ERRORS = {
   rejected: [422, 'Nie udało się. Sprawdź dane.'],
   rate_limited: [429, 'Zbyt wiele prób. Spróbuj za chwilę.'],
   server_error: [500, 'Coś poszło nie tak. Spróbuj ponownie.'],
+  shop_off: [503, 'Zakupy są jeszcze wyłączone.'],
   unavailable: [503, 'Usługa jest teraz niedostępna. Spróbuj za chwilę.'],
 } as const satisfies Record<string, readonly [number, string]>;
 
