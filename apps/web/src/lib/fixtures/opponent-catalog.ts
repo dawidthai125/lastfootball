@@ -12,16 +12,16 @@ export type OpponentClub = {
 /** Fixed IV-liga style rivals — 11 AI (+ player = 12 clubs / GDD §10). */
 export const OPPONENT_CATALOG: readonly OpponentClub[] = [
   { id: 'opp-wilki-polnocy', name: 'Wilki Północy', shortName: 'WLP' },
-  { id: 'opp-stal-brzeg', name: 'Stal Brzeg', shortName: 'STB' },
-  { id: 'opp-legia-malych', name: 'Legia Małych', shortName: 'LGM' },
+  { id: 'opp-stal-brzeg', name: 'Czaple Brzegu', shortName: 'CZB' },
+  { id: 'opp-legia-malych', name: 'Żbiki Leśne', shortName: 'ZBL' },
   { id: 'opp-grom-zachod', name: 'Grom Zachód', shortName: 'GRZ' },
-  { id: 'opp-portowcy', name: 'Portowcy', shortName: 'POR' },
+  { id: 'opp-portowcy', name: 'Latarnicy', shortName: 'LAT' },
   { id: 'opp-sokoly', name: 'Sokoły', shortName: 'SOK' },
-  { id: 'opp-hutnik', name: 'Hutnik Doliny', shortName: 'HUT' },
+  { id: 'opp-hutnik', name: 'Bobry Doliny', shortName: 'BOD' },
   { id: 'opp-bialy-orzel', name: 'Biały Orzeł', shortName: 'BOR' },
-  { id: 'opp-motor-pola', name: 'Motor Pola', shortName: 'MTP' },
-  { id: 'opp-wisla-mala', name: 'Wisła Mała', shortName: 'WSM' },
-  { id: 'opp-legia-rzeczna', name: 'Legia Rzeczna', shortName: 'LGR' },
+  { id: 'opp-motor-pola', name: 'Żurawie Pola', shortName: 'ZUP' },
+  { id: 'opp-wisla-mala', name: 'Mała Fala', shortName: 'MLF' },
+  { id: 'opp-legia-rzeczna', name: 'Wydry Rzeczne', shortName: 'WYR' },
 ] as const;
 
 /** Opponents in one round-robin leg (catalog size). */

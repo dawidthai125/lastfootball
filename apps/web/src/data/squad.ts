@@ -138,7 +138,7 @@ export const SQUAD_PLAYERS: SquadPlayer[] = [
     },
     history: [
       'Sezon 1 · 8 meczów · 2 gole',
-      'Debiut: kolejka 3 vs Wisła Północ',
+      'Debiut: kolejka 3 vs Fala Północ',
       'Akademia: FC Lastovia U19',
     ],
   },

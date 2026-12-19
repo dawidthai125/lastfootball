@@ -13,11 +13,11 @@ export const INCOMING_THIN = {
 } as const;
 
 const AI_BUYER_LABELS = [
-  'Orzeł Grodzisk',
-  'Wisła Nysa',
-  'Stal Mława',
-  'Hutnik Ostróda',
-  'Unia Rawicz',
+  'Orły Grodu',
+  'Fala Zakola',
+  'Rysie Mokradeł',
+  'Kuny Ostoi',
+  'Sarny Równin',
 ] as const;
 
 const AI_PRESETS: readonly OfferPreset[] = ['low', 'normal', 'high'];
