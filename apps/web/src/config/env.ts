@@ -32,6 +32,7 @@ const envSchema = z
     GOOGLE_PLAY_PRIVATE_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
     GOOGLE_PLAY_PUSH_AUDIENCE: z.preprocess(emptyToUndefined, z.string().optional()),
     GOOGLE_PLAY_PUSH_EMAIL: z.preprocess(emptyToUndefined, z.string().optional()),
+    SHOP_OPEN_FOR: z.preprocess(emptyToUndefined, z.string().optional()),
   })
   .superRefine((data, ctx) => {
     const hasUrl = Boolean(data.NEXT_PUBLIC_SUPABASE_URL);
@@ -65,6 +66,7 @@ const parsed = envSchema.safeParse({
   GOOGLE_PLAY_PRIVATE_KEY: process.env.GOOGLE_PLAY_PRIVATE_KEY,
   GOOGLE_PLAY_PUSH_AUDIENCE: process.env.GOOGLE_PLAY_PUSH_AUDIENCE,
   GOOGLE_PLAY_PUSH_EMAIL: process.env.GOOGLE_PLAY_PUSH_EMAIL,
+  SHOP_OPEN_FOR: process.env.SHOP_OPEN_FOR,
 });
 
 if (!parsed.success) {
@@ -124,6 +126,11 @@ export const env = {
   appleStore,
   /** Server-only. */
   googleStore,
+  /** Server-only. Who may buy: account ids after commas, or `all`. Nobody when not set. */
+  shopOpenFor: (data.SHOP_OPEN_FOR ?? '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean),
   isSupabaseConfigured: Boolean(
     data.NEXT_PUBLIC_SUPABASE_URL && data.NEXT_PUBLIC_SUPABASE_ANON_KEY,
   ),
