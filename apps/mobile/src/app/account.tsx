@@ -1,5 +1,6 @@
 import { openBrowserAsync } from 'expo-web-browser';
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
+import type { TextInput } from 'react-native';
 
 import { SITE_URL } from '@/lib/config';
 import { api, useAction, useGame } from '@/lib/game';
@@ -12,6 +13,7 @@ export default function AccountScreen() {
   const { busy, error, run } = useAction();
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState('');
+  const confirmField = useRef<ComponentRef<typeof TextInput>>(null);
   const [confirm, setConfirm] = useState('');
 
   return (
@@ -47,8 +49,12 @@ export default function AccountScreen() {
               autoCapitalize="none"
               autoComplete="current-password"
               textContentType="password"
+              returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => confirmField.current?.focus()}
             />
             <Field
+              ref={confirmField}
               label={`Wpisz słowo ${WORD}`}
               value={confirm}
               onChangeText={setConfirm}

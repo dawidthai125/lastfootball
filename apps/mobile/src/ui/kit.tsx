@@ -61,12 +61,13 @@ export function Page({
   refreshing?: boolean;
   footer?: ReactNode;
 }) {
-  const { page, space: keyboard } = useKeyboardSpace();
+  const { page, space: keyboard, column } = useKeyboardSpace();
+  const beside = column ? ({ width: column, alignSelf: 'flex-start' } as const) : null;
   return (
     <View ref={page} collapsable={false} style={[styles.page, { paddingBottom: keyboard }]}>
       <SafeAreaView style={styles.page} edges={edges}>
         <ScrollView
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[styles.content, beside]}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
           refreshControl={
@@ -81,7 +82,7 @@ export function Page({
         >
           {children}
         </ScrollView>
-        {footer ? <View style={styles.footer}>{footer}</View> : null}
+        {footer ? <View style={[styles.footer, beside]}>{footer}</View> : null}
       </SafeAreaView>
     </View>
   );
