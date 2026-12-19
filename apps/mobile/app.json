@@ -3,7 +3,7 @@
     "name": "Last Football",
     "slug": "lastfootball",
     "scheme": "lastfootball",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#07111c",
@@ -15,7 +15,7 @@
     },
     "android": {
       "package": "pl.lastfootball.app",
-      "versionCode": 1,
+      "versionCode": 3,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",

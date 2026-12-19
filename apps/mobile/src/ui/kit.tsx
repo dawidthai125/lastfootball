@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentRef, ReactNode, Ref } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -15,6 +15,7 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 
 import { CRESTS } from './crests';
+import { useKeyboardSpace } from './keyboard';
 import { color, font, space, TOUCH } from './theme';
 
 type Tone = 'plain' | 'gold' | 'ok' | 'warn' | 'danger';
@@ -60,22 +61,29 @@ export function Page({
   refreshing?: boolean;
   footer?: ReactNode;
 }) {
+  const { page, space: keyboard } = useKeyboardSpace();
   return (
-    <SafeAreaView style={styles.page} edges={edges}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
-        refreshControl={
-          onRefresh ? (
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.gold} />
-          ) : undefined
-        }
-      >
-        {children}
-      </ScrollView>
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
-    </SafeAreaView>
+    <View ref={page} collapsable={false} style={[styles.page, { paddingBottom: keyboard }]}>
+      <SafeAreaView style={styles.page} edges={edges}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+          refreshControl={
+            onRefresh ? (
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                tintColor={color.gold}
+              />
+            ) : undefined
+          }
+        >
+          {children}
+        </ScrollView>
+        {footer ? <View style={styles.footer}>{footer}</View> : null}
+      </SafeAreaView>
+    </View>
   );
 }
 
@@ -129,14 +137,16 @@ export function Button({
 export function Field({
   label,
   hint,
+  ref,
   ...input
-}: TextInputProps & { label: string; hint?: string }) {
+}: TextInputProps & { label: string; hint?: string; ref?: Ref<ComponentRef<typeof TextInput>> }) {
   return (
     <View style={styles.field}>
       <Body bold small>
         {label}
       </Body>
       <TextInput
+        ref={ref}
         accessibilityLabel={label}
         placeholderTextColor={color.muted}
         {...input}
