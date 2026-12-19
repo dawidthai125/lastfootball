@@ -8,10 +8,11 @@ import { after } from 'next/server';
 
 import type { AuthActionState, ConfirmEmailState } from '@/lib/auth/types';
 import { accountMailReady } from '@/lib/auth/account-mail';
+import { mapAuthError } from '@/lib/auth/auth-errors';
 import { consentError } from '@/lib/auth/consent';
 import { confirmEmailToken, issueConfirmLink } from '@/lib/auth/email-confirm';
 import { isResetToken, sendResetLetter, takeResetSlot } from '@/lib/auth/password-reset';
-import { MIN_PASSWORD, passwordProblem } from '@/lib/auth/password-policy';
+import { passwordProblem } from '@/lib/auth/password-policy';
 import { getAuthUser, getPostAuthPath, sanitizeNextPath } from '@/lib/auth/session';
 import { clientIpFromHeaders, signupBlockMessage } from '@/lib/auth/signup-gate';
 import { takeSignupSlot } from '@/lib/auth/signup-throttle';
@@ -21,21 +22,6 @@ import { forgetPushDevice } from '@/lib/notifications/devices';
 import { isPushEndpoint } from '@/lib/notifications/push-endpoint';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
-
-function mapAuthError(message: string): string {
-  const m = message.toLowerCase();
-  if (m.includes('invalid login credentials')) return 'Nieprawidłowy email lub hasło.';
-  if (m.includes('already') && m.includes('register'))
-    return 'Konto z tym emailem już istnieje. Zaloguj się.';
-  if (m.includes('banned')) return 'Konto jest zablokowane. Napisz na kontakt@lastfootball.pl.';
-  if (m.includes('weak') || m.includes('pwned') || m.includes('leaked')) {
-    return 'To hasło jest zbyt łatwe albo wyciekło. Wybierz inne.';
-  }
-  if (m.includes('password')) return `Hasło nie spełnia wymagań (min. ${MIN_PASSWORD} znaków).`;
-  if (m.includes('rate')) return 'Zbyt wiele prób. Spróbuj za chwilę.';
-  if (m.includes('invalid') && m.includes('email')) return 'Podaj poprawny adres email.';
-  return 'Nie udało się dokończyć. Spróbuj ponownie.';
-}
 
 export async function signInWithPassword(
   _prev: AuthActionState,

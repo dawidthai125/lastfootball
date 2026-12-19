@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (MOBILE-APP-01, stage 1)
+
+- `/api/v1` for the phone app: session, club, squad, matches, table, training, account deletion · same server actions as the site · PLAN `MOBILE-APP-01-PLAN.md`
+
+### Security
+
+- Sign-up and password-reset limits use the address written by our proxy, not a header the caller can set
+
 ### Docs (LFE-NOTIFICATIONS-01 CLOSE)
 
 - Sync HANDOFF · CURRENT_BASELINE · PROJECT_STATUS · ROADMAP · INVITATIONS · MESSAGES · HUB · MODULE_MAP · D125 · Presentation tip `54ae7b3` · next **Owner GO → Canvas REUSE / ACADEMY-02 / Retirement / §22 push / Prime**

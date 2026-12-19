@@ -1,0 +1,427 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+/** The real routes and the real database client, over a small copy of the two servers behind. */
+
+type Row = Record<string, unknown>;
+
+const state = vi.hoisted(() => ({
+  tables: {} as Record<string, Row[]>,
+  users: {} as Record<string, { id: string; email: string }>,
+  authDown: false,
+  writes: [] as string[],
+}));
+
+vi.mock('@/config/env', () => ({
+  env: {
+    isSupabaseConfigured: true,
+    supabaseUrl: 'http://supabase.test',
+    supabaseAnonKey: 'anon-key',
+    supabaseServiceRoleKey: 'service-key',
+  },
+}));
+vi.mock('next/headers', () => ({
+  cookies: async () => {
+    throw new Error('the api must not read cookies');
+  },
+  headers: async () => new Headers(),
+}));
+vi.mock('next/cache', () => ({ revalidatePath: () => undefined }));
+
+import { DELETE as deleteAccount } from '@/app/api/v1/account/route';
+import { POST as login } from '@/app/api/v1/auth/login/route';
+import { POST as refresh } from '@/app/api/v1/auth/refresh/route';
+import { GET as readClub } from '@/app/api/v1/club/route';
+import { GET as me } from '@/app/api/v1/me/route';
+import { GET as readMatch } from '@/app/api/v1/matches/[id]/route';
+import { POST as playMatch } from '@/app/api/v1/matches/[id]/play/route';
+import { GET as readMatches } from '@/app/api/v1/matches/route';
+import { PUT as saveLineup } from '@/app/api/v1/squad/lineup/route';
+import { GET as readSquad } from '@/app/api/v1/squad/route';
+import { GET as readTable } from '@/app/api/v1/table/route';
+import { GET as readTraining, POST as train } from '@/app/api/v1/training/route';
+import { apiLimiter, API_LIMITS } from '@/lib/api/rate-limit';
+import { buildStarterPlayerInserts } from '@/lib/squad/build-player-inserts';
+
+const ANNA = 'token-anna-000000000000';
+const BOREK = 'token-borek-00000000000';
+const ids = (digit: number) => `${String(digit).repeat(8)}-0000-4000-8000-000000000000`;
+const ANNA_CLUB = ids(1);
+const BOREK_CLUB = ids(2);
+const ANNA_MATCH = ids(3);
+const BOREK_MATCH = ids(4);
+
+const reply = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  });
+
+function matches(row: Row, column: string, filter: string): boolean {
+  const [op, ...rest] = filter.split('.');
+  const value = rest.join('.');
+  if (op === 'eq') return String(row[column]) === value;
+  if (op === 'is') return value === 'null' ? row[column] == null : String(row[column]) === value;
+  if (op === 'in') return value.slice(1, -1).split(',').includes(String(row[column]));
+  return true;
+}
+
+async function backend(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const request = new Request(input, init);
+  const url = new URL(request.url);
+  const bearer = request.headers.get('authorization')?.replace('Bearer ', '') ?? '';
+  if (url.pathname.startsWith('/auth/v1')) {
+    if (state.authDown) return reply({ message: 'down' }, 503);
+    if (url.pathname === '/auth/v1/user') {
+      const user = state.users[bearer];
+      return user ? reply(user) : reply({ code: 403, msg: 'bad jwt' }, 403);
+    }
+    if (url.pathname === '/auth/v1/token') {
+      const body = (await request.json()) as Record<string, string>;
+      const good = body.password === 'dobre-haslo' || body.refresh_token === 'refresh-good';
+      if (!good) {
+        return reply(
+          { code: 400, error_code: 'invalid_credentials', msg: 'Invalid login credentials' },
+          400,
+        );
+      }
+      return reply({
+        access_token: ANNA,
+        refresh_token: 'refresh-next',
+        token_type: 'bearer',
+        expires_in: 3600,
+        user: state.users[ANNA],
+      });
+    }
+    return new Response(null, { status: 204 });
+  }
+  if (request.method !== 'GET') {
+    state.writes.push(`${request.method} ${url.pathname}`);
+    return new Response(null, { status: 204 });
+  }
+  const rows = (state.tables[url.pathname.split('/').at(-1)!] ?? []).filter((row) =>
+    [...url.searchParams].every(
+      ([key, value]) =>
+        ['select', 'order', 'limit', 'offset', 'or'].includes(key) || matches(row, key, value),
+    ),
+  );
+  if (request.headers.get('accept')?.includes('vnd.pgrst.object')) {
+    return rows.length === 1
+      ? reply(rows[0])
+      : reply({ code: 'PGRST116', details: `The result contains ${rows.length} rows` }, 406);
+  }
+  return reply(rows);
+}
+
+const club = (id: string, owner: string, name: string): Row => ({
+  id,
+  owner_id: owner,
+  name,
+  short_name: name.slice(0, 3).toUpperCase(),
+  primary_color: '#1F5C38',
+  secondary_color: '#C4A35A',
+  crest_template_id: 'DEFAULT',
+  created_at: '2026-12-01T10:00:00Z',
+  first_match_completed_at: '2026-12-01T11:00:00Z',
+  cash_balance: 500_000,
+  last_training_on: null,
+  season_number: 1,
+  season_phase: 'offseason',
+  league_tier: null,
+});
+
+const fixture = (id: string, clubId: string): Row => ({
+  id,
+  club_id: clubId,
+  matchday: 1,
+  competition: 'league',
+  opponent_club_id: 'ai-1',
+  is_home: true,
+  status: 'upcoming',
+  home_score: null,
+  away_score: null,
+  played_at: null,
+  created_at: '2026-12-01T10:00:00Z',
+});
+
+const squad = (clubId: string, digit: string): Row[] =>
+  (buildStarterPlayerInserts(clubId) as unknown as Row[]).map((row, index) => ({
+    version: 1,
+    ...row,
+    // Same shape as in the database: short texts, not UUIDs.
+    id: `s-${digit.repeat(8)}-${index}`,
+    departed_at: null,
+  }));
+
+type Handler = (
+  request: Request,
+  context: { params: Promise<Record<string, string>> },
+) => Promise<Response>;
+
+async function call(
+  handler: Handler,
+  options: {
+    token?: string;
+    body?: unknown;
+    method?: string;
+    id?: string;
+    headers?: Record<string, string>;
+  } = {},
+) {
+  const method = options.method ?? (options.body === undefined ? 'GET' : 'POST');
+  const response = await handler(
+    new Request('http://app.test/api/v1/x', {
+      method,
+      headers: {
+        'x-forwarded-for': '203.0.113.5',
+        ...(options.token ? { authorization: `Bearer ${options.token}` } : {}),
+        ...options.headers,
+      },
+      ...(options.body === undefined
+        ? {}
+        : {
+            body: typeof options.body === 'string' ? options.body : JSON.stringify(options.body),
+          }),
+    }),
+    { params: Promise.resolve<Record<string, string>>(options.id ? { id: options.id } : {}) },
+  );
+  return {
+    status: response.status,
+    headers: response.headers,
+    body: (await response.json()) as {
+      data?: Record<string, unknown>;
+      error?: { code: string; message: string };
+    },
+  };
+}
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn(backend));
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  apiLimiter.clear();
+  state.authDown = false;
+  state.writes = [];
+  state.users = {
+    [ANNA]: { id: 'u-anna', email: 'anna@example.com' },
+    [BOREK]: { id: 'u-borek', email: 'borek@example.com' },
+  };
+  state.tables = {
+    clubs: [club(ANNA_CLUB, 'u-anna', 'Anna FC'), club(BOREK_CLUB, 'u-borek', 'Borek FC')],
+    fixtures: [fixture(ANNA_MATCH, ANNA_CLUB), fixture(BOREK_MATCH, BOREK_CLUB)],
+    players: [...squad(ANNA_CLUB, 'a'), ...squad(BOREK_CLUB, 'b')],
+  };
+});
+
+const PRIVATE: [string, Handler, unknown?, string?][] = [
+  ['GET me', me],
+  ['GET club', readClub],
+  ['GET squad', readSquad],
+  ['PUT lineup', saveLineup, { starterIds: [] }, 'PUT'],
+  ['GET matches', readMatches],
+  ['GET match', readMatch],
+  ['POST play', playMatch, {}],
+  ['GET table', readTable],
+  ['GET training', readTraining],
+  ['POST training', train, { focusId: 'tactics', intensityId: 'light' }],
+  ['DELETE account', deleteAccount, { password: 'x', confirm: 'USUŃ' }, 'DELETE'],
+];
+
+describe('api/v1 sign-in', () => {
+  it('gives a session for the right password and nothing but that', async () => {
+    const good = await call(login, {
+      body: { email: 'anna@example.com', password: 'dobre-haslo' },
+    });
+    expect(good.status).toBe(200);
+    expect(good.body.data).toEqual({
+      session: {
+        accessToken: ANNA,
+        refreshToken: 'refresh-next',
+        expiresAt: expect.any(Number),
+      },
+    });
+    expect(good.headers.get('cache-control')).toBe('no-store');
+    expect(good.headers.get('set-cookie')).toBeNull();
+  });
+
+  it('answers the same for a wrong password, and stops guessing', async () => {
+    const guess = () => call(login, { body: { email: 'anna@example.com', password: 'zle' } });
+    const first = await guess();
+    expect(first.status).toBe(401);
+    expect(first.body.error?.message).toBe('Nieprawidłowy email lub hasło.');
+    for (let i = 1; i < API_LIMITS.loginPair.limit; i += 1) await guess();
+    const refused = await guess();
+    expect(refused.status).toBe(429);
+    expect(Number(refused.headers.get('retry-after'))).toBeGreaterThan(0);
+  });
+
+  it('does not let an invented x-real-ip or forwarded entry reset the limit', async () => {
+    let last = 0;
+    for (let i = 0; i <= API_LIMITS.loginPair.limit; i += 1) {
+      const answer = await call(login, {
+        body: { email: 'anna@example.com', password: 'zle' },
+        headers: { 'x-real-ip': `10.0.0.${i}`, 'x-forwarded-for': `10.0.1.${i}, 203.0.113.5` },
+      });
+      last = answer.status;
+    }
+    expect(last).toBe(429);
+  });
+
+  it('refreshes a session, refuses an old one and keeps it when the server is down', async () => {
+    const body = { refreshToken: 'refresh-good' };
+    expect((await call(refresh, { body })).status).toBe(200);
+    expect((await call(refresh, { body: { refreshToken: 'refresh-used' } })).status).toBe(401);
+    state.authDown = true;
+    expect((await call(refresh, { body: { refreshToken: 'refresh-used' } })).status).toBe(503);
+  });
+
+  it('refuses broken, oversized and unexpected bodies', async () => {
+    expect((await call(login, { body: '{' })).status).toBe(400);
+    expect((await call(login, { body: { email: 'a@b.pl', password: 'x', admin: true } })).status) //
+      .toBe(400);
+    expect((await call(login, { body: 'x'.repeat(20_000) })).status).toBe(413);
+  });
+});
+
+describe('api/v1 permissions', () => {
+  it.each(PRIVATE)('%s needs a token', async (_name, handler, body, method) => {
+    const none = await call(handler, { body, method, id: ANNA_MATCH });
+    expect([none.status, none.body.error?.code]).toEqual([401, 'unauthorized']);
+    const cookie = await call(handler, {
+      body,
+      method,
+      id: ANNA_MATCH,
+      headers: { cookie: `sb-api-auth-token=${ANNA}` },
+    });
+    expect(cookie.status).toBe(401);
+    const forged = await call(handler, {
+      body,
+      method,
+      id: ANNA_MATCH,
+      token: 'token-forged-0000000000',
+    });
+    expect(forged.status).toBe(401);
+    expect(state.writes).toEqual([]);
+  });
+
+  it('gives each player only the own club, also at the same time', async () => {
+    const answers = await Promise.all(
+      [ANNA, BOREK, ANNA, BOREK].map((token) => call(readClub, { token })),
+    );
+    expect(answers.map((a) => (a.body.data?.club as Row).id)).toEqual([
+      ANNA_CLUB,
+      BOREK_CLUB,
+      ANNA_CLUB,
+      BOREK_CLUB,
+    ]);
+  });
+
+  it('lists only own players and own matches', async () => {
+    const own = await call(readSquad, { token: ANNA });
+    const players = own.body.data?.players as { id: string }[];
+    expect(players.length).toBeGreaterThanOrEqual(11);
+    expect(players.every((p) => p.id.startsWith('s-aaaaaaaa'))).toBe(true);
+    const list = await call(readMatches, { token: ANNA });
+    expect((list.body.data?.matches as Row[]).map((m) => m.id)).toEqual([ANNA_MATCH]);
+  });
+
+  it('hides a match of another club and never plays it', async () => {
+    expect((await call(readMatch, { token: ANNA, id: ANNA_MATCH })).status).toBe(200);
+    expect((await call(readMatch, { token: ANNA, id: BOREK_MATCH })).status).toBe(404);
+    const play = await call(playMatch, { token: ANNA, id: BOREK_MATCH, body: {} });
+    expect(play.status).toBe(404);
+    const odd = await call(readMatch, { token: ANNA, id: 'x,club_id.neq.1' });
+    expect(odd.status).toBe(404);
+    expect(state.writes).toEqual([]);
+  });
+
+  it('saves a line-up of own players', async () => {
+    const own = await call(readSquad, { token: ANNA });
+    const starters = (own.body.data?.players as { id: string; starter: boolean }[])
+      .filter((p) => p.starter)
+      .map((p) => p.id);
+    expect(starters).toHaveLength(11);
+    const answer = await call(saveLineup, {
+      token: ANNA,
+      method: 'PUT',
+      body: { starterIds: starters },
+    });
+    expect(answer.status).toBe(200);
+    expect(state.writes).toEqual(['POST /rest/v1/rpc/save_starting_xi']);
+  });
+
+  it('refuses a line-up with players of another club', async () => {
+    const mine = state.tables.players!.filter((p) => p.club_id === ANNA_CLUB).slice(0, 10);
+    const foreign = state.tables.players!.find((p) => p.club_id === BOREK_CLUB)!;
+    const answer = await call(saveLineup, {
+      token: ANNA,
+      method: 'PUT',
+      body: { starterIds: [...mine, foreign].map((p) => p.id) },
+    });
+    expect(answer.status).toBe(422);
+    expect(answer.body.error?.message).toBe('Wybrani zawodnicy nie należą do Twojej kadry.');
+    expect(state.writes).toEqual([]);
+  });
+
+  it('does not accept a club id from the caller', async () => {
+    const answer = await call(train, {
+      token: ANNA,
+      body: { focusId: 'tactics', intensityId: 'light', clubId: BOREK_CLUB },
+    });
+    expect(answer.status).toBe(400);
+  });
+
+  it('deletes nothing without the typed word or with a wrong password', async () => {
+    const word = await call(deleteAccount, {
+      token: ANNA,
+      method: 'DELETE',
+      body: { password: 'dobre-haslo', confirm: 'tak' },
+    });
+    expect(word.status).toBe(422);
+    const password = await call(deleteAccount, {
+      token: ANNA,
+      method: 'DELETE',
+      body: { password: 'zle', confirm: 'USUŃ' },
+    });
+    expect(password.body.error?.message).toBe('Nieprawidłowe hasło.');
+    expect(state.writes).toEqual([]);
+  });
+
+  it('does not sign the player out when the sign-in server is down', async () => {
+    state.authDown = true;
+    expect((await call(me, { token: ANNA })).status).toBe(503);
+  });
+
+  it('limits one account without touching another', async () => {
+    for (let i = 0; i < API_LIMITS.write.limit; i += 1) {
+      await call(train, { token: ANNA, body: {} });
+    }
+    expect((await call(train, { token: ANNA, body: {} })).status).toBe(429);
+    expect((await call(train, { token: BOREK, body: {} })).status).toBe(400);
+  });
+});
+
+describe('api/v1 steps', () => {
+  it('sends a new account to the club form, then to the first match', async () => {
+    state.tables.clubs = [];
+    expect((await call(me, { token: ANNA })).body.data?.step).toBe('create_club');
+    expect((await call(readSquad, { token: ANNA })).body.error?.code).toBe('no_club');
+    state.tables.clubs = [
+      { ...club(ANNA_CLUB, 'u-anna', 'Anna FC'), first_match_completed_at: null },
+    ];
+    expect((await call(me, { token: ANNA })).body.data?.step).toBe('first_match');
+    expect((await call(readTable, { token: ANNA })).body.error?.code).toBe('first_match');
+    expect((await call(readSquad, { token: ANNA })).status).toBe(200);
+  });
+
+  it('answers a repeated play with the stored score instead of a second match', async () => {
+    Object.assign(state.tables.fixtures![0]!, { status: 'played', home_score: 2, away_score: 1 });
+    const again = await call(playMatch, { token: ANNA, id: ANNA_MATCH, body: {} });
+    expect(again.body.data).toEqual({ score: { home: 2, away: 1 }, isHome: true });
+    expect(state.writes).toEqual([]);
+  });
+
+  it('shows the table of the own league with one own row', async () => {
+    const table = await call(readTable, { token: ANNA });
+    const rows = table.body.data?.rows as { isMine: boolean; name: string }[];
+    expect(rows.filter((row) => row.isMine).map((row) => row.name)).toEqual(['Anna FC']);
+  });
+});
