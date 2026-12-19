@@ -10,9 +10,8 @@ workflows:
     integrations:
       app_store_connect: ObronaStrozy
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: pl.lastfootball.app
+      groups:
+        - lastfootball_ios # CERTIFICATE_PRIVATE_KEY: key of the shared distribution certificate
       node: 24
       xcode: 27.2
       vars:
@@ -29,7 +28,12 @@ workflows:
       - name: Pods
         script: cd ios && pod install
       - name: Signing
-        script: xcode-project use-profiles --project ios/LastFootball.xcodeproj
+        script: |
+          set -e
+          keychain initialize
+          app-store-connect fetch-signing-files pl.lastfootball.app --type IOS_APP_STORE
+          keychain add-certificates
+          xcode-project use-profiles --project ios/LastFootball.xcodeproj
       - name: Build
         script: xcode-project build-ipa --workspace ios/LastFootball.xcworkspace --scheme LastFootball
     artifacts:
