@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Last Football",
+    "slug": "lastfootball",
+    "scheme": "lastfootball",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#07111c",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "pl.lastfootball.app",
+      "supportsTablet": false,
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "pl.lastfootball.app",
+      "versionCode": 1,
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0b1118"
+      }
+    },
+    "web": { "bundler": "metro", "output": "single" },
+    "plugins": [
+      "expo-router",
+      ["expo-secure-store", { "configureAndroidBackup": true, "faceIDPermission": false }],
+      [
+        "expo-splash-screen",
+        { "image": "./assets/splash.png", "backgroundColor": "#07111c", "imageWidth": 120 }
+      ],
+      "expo-font",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-iap",
+      ["expo-build-properties", { "ios": { "deploymentTarget": "16.4" } }]
+    ]
+  }
+}

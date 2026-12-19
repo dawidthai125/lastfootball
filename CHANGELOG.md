@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (MOBILE-APP-01, stage 3)
+
+- Phone app in `apps/mobile` (Expo): sign-in, club, squad, matches, table, training, shop, account deletion · not in the stores · screens in `docs/implementation/mobile-screens/`
+- `/api/v1`: the first match answers with its score
+
 ### Added (MOBILE-APP-01, stage 2)
 
 - Store purchases on the server: check, restore, refunds from Apple and Google · migration `20261219100000_store_purchases.sql` · off until the store keys are set

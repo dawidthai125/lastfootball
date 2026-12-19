@@ -27,7 +27,9 @@ export const POST = clubRoute(
         { error: null },
         formOf({ managerLog: NO_DECISIONS, stay: '1' }),
       );
-      return first.error ? failFromAction(first.error) : ok({ score: null });
+      return first.error
+        ? failFromAction(first.error)
+        : ok({ score: first.score ?? null, isHome: true });
     }
     if (!club.firstMatchCompletedAt) return fail('first_match');
 
