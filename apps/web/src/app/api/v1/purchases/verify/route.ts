@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import { env } from '@/config/env';
 import { fail, ok, readBody } from '@/lib/api/http';
 import { userRoute, WRITE } from '@/lib/api/route';
+import { storesFor } from '@/lib/shop/access';
 import { readAppleTransaction } from '@/lib/shop/apple';
 import { findProduct } from '@/lib/shop/catalog';
 import { acknowledgeGoogle, readGooglePurchase } from '@/lib/shop/google';
@@ -20,7 +20,7 @@ export const POST = userRoute(WRITE, async ({ request, user }) => {
   const body = await readBody(request, Body);
   if ('refusal' in body) return body.refusal;
   const proof = body.value;
-  if (!(proof.store === 'apple' ? env.appleStore : env.googleStore)) return fail('shop_off');
+  if (!storesFor(user.id)[proof.store]) return fail('shop_off');
 
   const google = proof.store === 'google' ? await readGooglePurchase(proof.purchaseToken) : null;
   const purchase =

@@ -45,7 +45,8 @@ Odpowiedź: `{ "data": … }` albo `{ "error": { "code", "message" } }`. Żaden 
 | `GET·POST /training`                      | trening                                                  |
 | `DELETE /account`                         | usunięcie konta: hasło i słowo `USUŃ`                    |
 
-Zakupy (wyłączone, dopóki serwer nie ma kluczy sklepów; migracja `20261219100000_store_purchases.sql`):
+Zakupy (wyłączone, dopóki serwer nie ma kluczy sklepów; `SHOP_OPEN_FOR` mówi, kto je widzi: lista kont
+albo `all`, puste = nikt; migracja `20261219100000_store_purchases.sql`):
 
 | Metoda i ścieżka                                 | Co robi                                                                           |
 | ------------------------------------------------ | --------------------------------------------------------------------------------- |
