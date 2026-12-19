@@ -42,12 +42,15 @@ export function createLocalSignupGuard(limit: number, windowMs: number) {
   };
 }
 
+/**
+ * The last forwarded address is the one our own proxy wrote. `x-real-ip` and earlier entries come
+ * from the client and can be made up, so they only serve a setup without a proxy.
+ */
 export function clientIpFromHeaders(headerList: { get(name: string): string | null }): string {
+  const last = headerList.get('x-forwarded-for')?.split(',').at(-1)?.trim();
+  if (last) return last.slice(0, 64);
   const real = headerList.get('x-real-ip')?.trim();
   if (real) return real.slice(0, 64);
-  const forwarded = headerList.get('x-forwarded-for');
-  const first = forwarded?.split(',')[0]?.trim();
-  if (first) return first.slice(0, 64);
   return 'unknown';
 }
 

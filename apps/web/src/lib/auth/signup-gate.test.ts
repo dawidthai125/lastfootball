@@ -55,17 +55,17 @@ describe('local signup guard', () => {
 });
 
 describe('client ip', () => {
-  it('prefers the platform real ip over a forwarded list', () => {
+  it('takes the address our own proxy wrote, not the ones the client sent', () => {
     const headers = new Headers({
-      'x-real-ip': '203.0.113.8',
-      'x-forwarded-for': '198.51.100.4, 203.0.113.8',
+      'x-real-ip': '1.1.1.1',
+      'x-forwarded-for': '2.2.2.2, 203.0.113.8',
     });
     expect(clientIpFromHeaders(headers)).toBe('203.0.113.8');
   });
 
-  it('uses the first forwarded address when real ip is absent', () => {
-    const headers = new Headers({ 'x-forwarded-for': ' 198.51.100.4 , 10.0.0.1' });
-    expect(clientIpFromHeaders(headers)).toBe('198.51.100.4');
+  it('uses the real ip only without a forwarded address', () => {
+    expect(clientIpFromHeaders(new Headers({ 'x-real-ip': '198.51.100.4' }))).toBe('198.51.100.4');
+    expect(clientIpFromHeaders(new Headers())).toBe('unknown');
   });
 });
 

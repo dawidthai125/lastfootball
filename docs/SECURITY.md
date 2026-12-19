@@ -19,6 +19,9 @@
 - No custom public REST CORS surface in foundation
 - When Edge Functions / API routes are added: explicit allowlist of app origins only
 
+- `/api/v1` sends no CORS headers: the phone app does not need them, and other sites must not call it
+- `/api/v1` accepts only a Bearer token, never cookies, so it needs no CSRF protection
+
 ## Auth flow (planned)
 
 1. Supabase Auth (email magic link / password)
@@ -30,7 +33,14 @@ Not implemented in this bootstrap (no game UI).
 
 ## Rate limiting (plan)
 
-See `docs/INFRASTRUCTURE.md`. Priority when first mutation APIs ship.
+See `docs/INFRASTRUCTURE.md`.
+
+`/api/v1` (phone app) has limits in `apps/web/src/lib/api/rate-limit.ts`: per address, per account
+for sign-in, and per player for reads and writes. They live in the memory of the single web process,
+so a restart clears them and a second process would need a shared store.
+
+The client address is the **last** entry of `X-Forwarded-For`, written by our own proxy. A caller can
+set the earlier entries and `X-Real-IP` freely, so they must not be trusted.
 
 ## Checklist before production traffic
 

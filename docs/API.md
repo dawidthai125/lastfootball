@@ -27,6 +27,27 @@ Szczegóły w dokumentach powiązanych — tu tylko mapa.
 | Replay           | ten sam                                                | `createReplayBuffer`, `createReplayController`                               |
 | Barrel           | `gameplay/index.ts`                                    | re-export powyżej                                                            |
 
+## Aplikacja na telefon (`apps/web/src/app/api/v1`)
+
+Plan: [implementation/MOBILE-APP-01-PLAN.md](./implementation/MOBILE-APP-01-PLAN.md).
+Każde żądanie poza logowaniem wymaga `Authorization: Bearer <token>`; ciasteczka nie działają.
+Odpowiedź: `{ "data": … }` albo `{ "error": { "code", "message" } }`. Żaden punkt nie przyjmuje id klubu.
+
+| Metoda i ścieżka                          | Co robi                                                  |
+| ----------------------------------------- | -------------------------------------------------------- |
+| `POST /auth/login`, `/refresh`, `/logout` | sesja telefonu; wylogowanie kończy tylko tę sesję        |
+| `GET /me`                                 | następny krok: `create_club`, `first_match` albo `ready` |
+| `GET /club/options`, `GET·POST /club`     | kolory i herby, klub, założenie klubu                    |
+| `GET /squad`, `PUT /squad/lineup`         | kadra i jedenastka                                       |
+| `GET /matches`, `GET /matches/:id`        | terminarz i mecz                                         |
+| `POST /matches/:id/play`                  | rozegranie meczu na serwerze; `first` to pierwszy mecz   |
+| `GET /table`                              | tabela ligi                                              |
+| `GET·POST /training`                      | trening                                                  |
+| `DELETE /account`                         | usunięcie konta: hasło i słowo `USUŃ`                    |
+
+Kody błędów: 400 złe dane, 401 brak sesji, 404 nie ma lub nie Twoje, 409 nie teraz, 422 odmowa reguły
+gry, 429 limit (`Retry-After`), 503 chwilowa awaria (aplikacja nie wylogowuje gracza).
+
 ## Post Match (`apps/web/src/components/match/post-match`)
 
 |      |                                                                                        |
