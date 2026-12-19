@@ -2,6 +2,7 @@
  * What the phone app may sell. Names the same as in both stores. Bought once, kept for good.
  * Nothing here may change a result, a level, prestige or training (GDD §27).
  * A product stays inactive until the owner approves it, and its effect works in the game.
+ * Who may see an active product is decided by `SHOP_OPEN_FOR` on the server (see access.ts).
  */
 export type ShopProduct = {
   readonly id: string;
@@ -15,7 +16,7 @@ export const SHOP_PRODUCTS: readonly ShopProduct[] = [
     id: 'supporter_badge',
     name: 'Odznaka kibica',
     description: 'Złota odznaka przy nazwie Twojego klubu w aplikacji. Nie zmienia gry.',
-    active: false,
+    active: true,
   },
 ];
 

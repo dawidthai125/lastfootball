@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { View } from 'react-native';
+import { useRef, useState, type ComponentRef } from 'react';
+import { View, type TextInput } from 'react-native';
 
 import { api, useAction, useGame, useLoad } from '@/lib/game';
+import { useKept } from '@/lib/kept';
 import type { ClubOptions } from '@/lib/types';
 import { Button, Card, Crest, Failure, Field, Loading, Notice, Option, Page } from '@/ui/kit';
 
@@ -10,8 +11,9 @@ export default function CreateClub() {
   const { refresh } = useGame();
   const { data, error: loadError, reload } = useLoad<ClubOptions>('/club/options');
   const { busy, error, run } = useAction();
-  const [name, setName] = useState('');
-  const [shortName, setShortName] = useState('');
+  const [name, setName] = useKept('club.name');
+  const shortNameField = useRef<ComponentRef<typeof TextInput>>(null);
+  const [shortName, setShortName] = useKept('club.short');
   const [colorId, setColorId] = useState<string | null>(null);
   const [crestId, setCrestId] = useState<string | null>(null);
 
@@ -31,6 +33,8 @@ export default function CreateClub() {
         crestTemplateId: crest.id,
       });
       await refresh();
+      setName('');
+      setShortName('');
     });
 
   return (
@@ -54,8 +58,12 @@ export default function CreateClub() {
           value={name}
           onChangeText={setName}
           maxLength={24}
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => shortNameField.current?.focus()}
         />
         <Field
+          ref={shortNameField}
           label="Skrót"
           hint="3–4 litery lub cyfry"
           value={shortName}

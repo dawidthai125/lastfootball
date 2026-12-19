@@ -1,6 +1,6 @@
-import { env } from '@/config/env';
 import { fail, ok } from '@/lib/api/http';
 import { READ, userRoute } from '@/lib/api/route';
+import { storesFor } from '@/lib/shop/access';
 import { SHOP_PRODUCTS } from '@/lib/shop/catalog';
 import { ownedProducts } from '@/lib/shop/purchases';
 
@@ -8,7 +8,8 @@ export const dynamic = 'force-dynamic';
 
 /** Prices come from the store itself, in the currency of the player. */
 export const GET = userRoute(READ, async ({ user }) => {
-  const stores = { apple: env.appleStore !== null, google: env.googleStore !== null };
+  const access = storesFor(user.id);
+  const stores = { apple: access.apple !== null, google: access.google !== null };
   if (!stores.apple && !stores.google) {
     return ok({ stores, accountToken: user.id, products: [] });
   }

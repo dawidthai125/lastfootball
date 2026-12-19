@@ -400,7 +400,7 @@ Zasada: **nie pełne zdjęcia**. Tylko subtelne warstwy (opacity niska, blur/mas
 │   ░░ subtelna murawa / gabinet wash ░░                      │
 │                                                             │
 │   HERB + NAZWA KLUBU                    (tożsamość)         │
-│   „Jutro 18:00 · vs Orzeł Grodzisk”     (sprawa)            │
+│   „Jutro 18:00 · vs Orły Grodu”         (sprawa)            │
 │                                                             │
 │   ┌──────────────────────────────────────────────┐          │
 │   │  PRIMARY (gold foil):  Przygotuj mecz        │          │

@@ -36,7 +36,7 @@ function nextFixture(): FixtureDto {
     matchday: 2,
     competition: 'league',
     opponentClubId: 'opp-legia-rzeczna',
-    opponent: { id: 'opp-legia-rzeczna', name: 'Legia Rzeczna', shortName: 'LRZ' },
+    opponent: { id: 'opp-legia-rzeczna', name: 'Wydry Rzeczne', shortName: 'WYR' },
     isHome: true,
     status: 'upcoming',
     homeScore: null,
@@ -50,13 +50,13 @@ describe('buildWelcomeMessage kickoff block', () => {
   it('uses the block sentence and drops the pitch invitation', () => {
     const message = buildWelcomeMessage(club(), nextFixture(), day);
     expect(message.subject).toBe('Kolejka 2 czeka');
-    expect(message.body).toBe(`${day} Następny rywal: Legia Rzeczna.`);
+    expect(message.body).toBe(`${day} Następny rywal: Wydry Rzeczne.`);
     expect(message.body).not.toContain('wyjdź na boisko');
     expect(message.body).not.toContain('Przygotuj skład');
   });
 
   it('keeps the pitch sentence when the kickoff sentence is null or empty', () => {
-    const expected = `Następny rywal: Legia Rzeczna. ${pitch}`;
+    const expected = `Następny rywal: Wydry Rzeczne. ${pitch}`;
     expect(buildWelcomeMessage(club(), nextFixture(), null).body).toBe(expected);
     expect(buildWelcomeMessage(club(), nextFixture(), '').body).toBe(expected);
     expect(buildWelcomeMessage(club(), nextFixture()).body).toBe(expected);

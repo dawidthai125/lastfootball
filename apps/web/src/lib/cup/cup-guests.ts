@@ -9,29 +9,29 @@ export type CupGuest = {
 /** Four higher-tier guests. Liga I uses narrative wildcards (GDD §11.3). */
 const GUESTS_FROM_III: readonly CupGuest[] = [
   { id: 'cup-iii-orly-metropolii', name: 'Orły Metropolii', shortName: 'ORL' },
-  { id: 'cup-iii-stal-centrum', name: 'Stal Centrum', shortName: 'STC' },
+  { id: 'cup-iii-stal-centrum', name: 'Tygrysy Centrum', shortName: 'TGC' },
   { id: 'cup-iii-port-poludnie', name: 'Port Południe', shortName: 'PPO' },
-  { id: 'cup-iii-gornik-wies', name: 'Górnik Wieś', shortName: 'GRW' },
+  { id: 'cup-iii-gornik-wies', name: 'Borsuki Gaju', shortName: 'BSG' },
 ];
 
 const GUESTS_FROM_II: readonly CupGuest[] = [
-  { id: 'cup-ii-korona-traktu', name: 'Korona Traktu', shortName: 'KTR' },
-  { id: 'cup-ii-unia-brzegu', name: 'Unia Brzegu', shortName: 'UNB' },
+  { id: 'cup-ii-korona-traktu', name: 'Rumaki Traktu', shortName: 'RMT' },
+  { id: 'cup-ii-unia-brzegu', name: 'Foki Wybrzeża', shortName: 'FOW' },
   { id: 'cup-ii-sokol-wzgorz', name: 'Sokół Wzgórz', shortName: 'SWZ' },
-  { id: 'cup-ii-chemik-rzeki', name: 'Chemik Rzeki', shortName: 'CHR' },
+  { id: 'cup-ii-chemik-rzeki', name: 'Pstrągi Rzeki', shortName: 'PSR' },
 ];
 
 const GUESTS_FROM_I: readonly CupGuest[] = [
-  { id: 'cup-i-legia-stolicy', name: 'Legia Stolicy', shortName: 'LGS' },
-  { id: 'cup-i-wisla-korony', name: 'Wisła Korony', shortName: 'WSK' },
-  { id: 'cup-i-lech-zachodu', name: 'Lech Zachodu', shortName: 'LCZ' },
-  { id: 'cup-i-pogon-portu', name: 'Pogoń Portu', shortName: 'PGP' },
+  { id: 'cup-i-legia-stolicy', name: 'Lwy Stolicy', shortName: 'LWS' },
+  { id: 'cup-i-wisla-korony', name: 'Rycerze Korony', shortName: 'RYK' },
+  { id: 'cup-i-lech-zachodu', name: 'Bizony Zachodu', shortName: 'BIZ' },
+  { id: 'cup-i-pogon-portu', name: 'Delfiny Portu', shortName: 'DEP' },
 ];
 
 const WILDCARDS: readonly CupGuest[] = [
   { id: 'cup-wild-orly-nocy', name: 'Orły Nocy', shortName: 'ORN' },
-  { id: 'cup-wild-stal-imperium', name: 'Stal Imperium', shortName: 'STI' },
-  { id: 'cup-wild-motor-korony', name: 'Motor Korony', shortName: 'MTK' },
+  { id: 'cup-wild-stal-imperium', name: 'Tytani Imperium', shortName: 'TYI' },
+  { id: 'cup-wild-motor-korony', name: 'Pantery Korony', shortName: 'PAK' },
   { id: 'cup-wild-bialy-grom', name: 'Biały Grom', shortName: 'BGR' },
 ];
 

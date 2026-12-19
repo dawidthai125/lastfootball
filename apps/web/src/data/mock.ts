@@ -27,7 +27,7 @@ export const dashboardMock = {
     supporters: 12_400,
   },
   nextMatch: {
-    opponent: 'Orzeł Grodzisk',
+    opponent: 'Orły Grodu',
     opponentShort: 'ORG',
     competition: 'Liga · kolejka 12',
     when: 'Jutro 18:00',
@@ -41,17 +41,17 @@ export const dashboardMock = {
     { name: 'P. Lis', detail: 'Kontuzja barku · 1 dzień' },
   ],
   recentResults: [
-    { opp: 'Wisła Północ', score: '2:1', result: 'W' as const },
-    { opp: 'Stal Portowa', score: '0:0', result: 'R' as const },
-    { opp: 'Górnik Wschód', score: '1:3', result: 'P' as const },
-    { opp: 'Lechia Południe', score: '2:0', result: 'W' as const },
+    { opp: 'Fala Północ', score: '2:1', result: 'W' as const },
+    { opp: 'Mewy Portowe', score: '0:0', result: 'R' as const },
+    { opp: 'Gronostaje Wschód', score: '1:3', result: 'P' as const },
+    { opp: 'Lamparty Południe', score: '2:0', result: 'W' as const },
   ],
   standingsPreview: [
     { pos: 1, club: 'Victoria Harbor', pts: 28, gd: 12, self: false },
     { pos: 2, club: 'Atletyk Centrum', pts: 26, gd: 9, self: false },
-    { pos: 3, club: 'Orzeł Grodzisk', pts: 24, gd: 5, self: false },
+    { pos: 3, club: 'Orły Grodu', pts: 24, gd: 5, self: false },
     { pos: 4, club: 'FC Lastovia', pts: 22, gd: 4, self: true },
-    { pos: 5, club: 'Wisła Północ', pts: 21, gd: 2, self: false },
+    { pos: 5, club: 'Fala Północ', pts: 21, gd: 2, self: false },
   ],
   dailyTasks: [
     { id: 't1', label: 'Ukończ sesję treningową', done: false, reward: '+15 energii' },
