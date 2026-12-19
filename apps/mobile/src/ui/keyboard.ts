@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Keyboard, Platform, type View } from 'react-native';
+import { Keyboard, Platform, useWindowDimensions, type View } from 'react-native';
 
 /** True while the phone keyboard is open. */
 export function useKeyboardOpen(): boolean {
@@ -22,12 +22,26 @@ export function coveredBy(view: { y: number; height: number }, keyboardTop: numb
 }
 
 /**
+ * A floating keyboard (tablets) takes no space at the bottom, so Android reports no height for it.
+ * In landscape it opens over the right half: the page then moves to the left half.
+ */
+export function columnBeside(
+  keyboardHeight: number | null,
+  window: { width: number; height: number },
+): number | null {
+  const floats = keyboardHeight !== null && keyboardHeight <= 0;
+  return floats && window.width > window.height ? Math.floor(window.width / 2) : null;
+}
+
+/**
  * Android draws the app under the keyboard (edge to edge), so a page must leave the space itself.
  * The iPhone does it alone with `automaticallyAdjustKeyboardInsets`.
  */
 export function useKeyboardSpace() {
   const page = useRef<ComponentRef<typeof View>>(null);
   const [space, setSpace] = useState(0);
+  const [height, setHeight] = useState<number | null>(null);
+  const window = useWindowDimensions();
   const onShow = useCallback((top: number) => {
     page.current?.measureInWindow((_x, y, _width, height) =>
       setSpace(coveredBy({ y, height }, top)),
@@ -35,12 +49,18 @@ export function useKeyboardSpace() {
   }, []);
   useEffect(() => {
     if (Platform.OS !== 'android') return;
-    const shown = Keyboard.addListener('keyboardDidShow', (e) => onShow(e.endCoordinates.screenY));
-    const hidden = Keyboard.addListener('keyboardDidHide', () => setSpace(0));
+    const shown = Keyboard.addListener('keyboardDidShow', (e) => {
+      setHeight(e.endCoordinates.height);
+      onShow(e.endCoordinates.screenY);
+    });
+    const hidden = Keyboard.addListener('keyboardDidHide', () => {
+      setHeight(null);
+      setSpace(0);
+    });
     return () => {
       shown.remove();
       hidden.remove();
     };
   }, [onShow]);
-  return { page, space };
+  return { page, space, column: columnBeside(height, window) };
 }
