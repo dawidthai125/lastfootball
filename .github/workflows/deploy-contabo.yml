@@ -9,6 +9,7 @@ on:
       - '**'
       - '!docs/**'
       - '!supabase/**'
+      - '!apps/mobile/**'
       - '!**/*.md'
       - '!**/*.test.*'
       - '!.github/**'

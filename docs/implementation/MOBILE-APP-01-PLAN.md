@@ -30,7 +30,7 @@ flowchart LR
 | ---------------- | --------------------------------------------------------- | -------------------------------------------- |
 | Logowanie        | e-mail i hasło; rejestracja i nowe hasło otwierają stronę | `POST auth/login`, `auth/refresh`            |
 | Zakładanie klubu | nazwa, skrót, kolory, herb                                | `GET club/options`, `POST club`              |
-| Pierwszy mecz    | jeden przycisk                                            | `POST matches/first/play`                    |
+| Pierwszy mecz    | jeden przycisk, potem wynik                               | `POST matches/first/play`                    |
 | Klub (start)     | następny mecz, finanse, stan                              | `GET me`, `GET matches`                      |
 | Skład            | kadra, jedenastka                                         | `GET squad`, `PUT squad/lineup`              |
 | Mecze i mecz     | terminarz, wynik, rozegranie meczu                        | `GET matches`, `GET/POST matches/:id(/play)` |
@@ -55,6 +55,8 @@ logowanie Apple i Google, powiadomienia push, praca bez internetu.
 Brakowało: logowania tokenem, limitów zapytań, odpowiedzi JSON i zakupów.
 
 ## Etapy
+
+Zrobione: 1, 2 (wyłączone), 3 (kod aplikacji). Dalej potrzebna zgoda właściciela.
 
 | Etap | Wynik                                                       | Warunek                          |
 | ---- | ----------------------------------------------------------- | -------------------------------- |

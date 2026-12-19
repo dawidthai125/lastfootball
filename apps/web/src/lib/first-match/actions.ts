@@ -54,6 +54,7 @@ export async function completeFirstMatch(
 
   const row = club as { id: string; first_match_completed_at: string | null };
 
+  let played: CompleteFirstMatchState['score'];
   if (!row.first_match_completed_at) {
     const { data: developed } = await serverDb(supabase)
       .from('match_development_log')
@@ -136,6 +137,7 @@ export async function completeFirstMatch(
         return { error: dev.error };
       }
       await recordFanMood(row.id, result);
+      played = { home: score.home, away: score.away };
     }
 
     const { error: updErr } = await serverDb(supabase)
@@ -154,6 +156,6 @@ export async function completeFirstMatch(
   // LFE-LEAGUE-01: seed Thin A fixtures after Hub unlock (idempotent).
   await ensureClubFixtures(row.id);
 
-  if (formData.get('stay') === '1') return { error: null };
+  if (formData.get('stay') === '1') return { error: null, score: played };
   redirect(FIRST_MATCH_PATHS.welcome);
 }

@@ -96,6 +96,7 @@ async function backend(input: RequestInfo | URL, init?: RequestInit): Promise<Re
   }
   if (request.method !== 'GET') {
     state.writes.push(`${request.method} ${url.pathname}`);
+    if (url.pathname.endsWith('/rpc/apply_match_development')) return reply({ ok: true });
     return new Response(null, { status: 204 });
   }
   const rows = (state.tables[url.pathname.split('/').at(-1)!] ?? []).filter((row) =>
@@ -417,6 +418,17 @@ describe('api/v1 steps', () => {
     const again = await call(playMatch, { token: ANNA, id: ANNA_MATCH, body: {} });
     expect(again.body.data).toEqual({ score: { home: 2, away: 1 }, isHome: true });
     expect(state.writes).toEqual([]);
+  });
+
+  it('plays the first match on the server and tells its score', async () => {
+    state.tables.clubs!.find((row) => row.id === ANNA_CLUB)!.first_match_completed_at = null;
+    const first = await call(playMatch, { token: ANNA, id: 'first', body: {} });
+    expect(first.status).toBe(200);
+    expect(first.body.data).toEqual({
+      score: { home: expect.any(Number), away: expect.any(Number) },
+      isHome: true,
+    });
+    expect(state.writes).toContain('PATCH /rest/v1/clubs');
   });
 
   it('shows the table of the own league with one own row', async () => {
