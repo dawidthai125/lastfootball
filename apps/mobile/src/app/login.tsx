@@ -1,56 +1,71 @@
 import { openBrowserAsync } from 'expo-web-browser';
 import { useRef, useState, type ComponentRef } from 'react';
-import { View, type TextInput } from 'react-native';
+import { useWindowDimensions, View, type TextInput } from 'react-native';
 
 import { SITE_URL } from '@/lib/config';
 import { useAction, useGame } from '@/lib/game';
+import { useKept } from '@/lib/kept';
 import { Body, Button, Crest, Field, Heading, Notice, Page } from '@/ui/kit';
-import { useKeyboardOpen } from '@/ui/keyboard';
+import { lowAndWide, useKeyboardHeight } from '@/ui/keyboard';
+import { space } from '@/ui/theme';
 
 export default function Login() {
   const { signIn } = useGame();
   const { busy, error, run } = useAction();
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useKept('login.email');
   const [password, setPassword] = useState('');
   const passwordField = useRef<ComponentRef<typeof TextInput>>(null);
   // Without the crest both fields and the button fit above the keyboard.
-  const typing = useKeyboardOpen();
-  const submit = () => void run(() => signIn(email.trim(), password));
+  const keyboard = useKeyboardHeight();
+  const typing = keyboard !== null;
+  const low = lowAndWide(keyboard, useWindowDimensions());
+  const submit = () =>
+    void run(async () => {
+      await signIn(email.trim(), password);
+      setEmail('');
+    });
 
   return (
     <Page edges={['top', 'left', 'right', 'bottom']}>
-      <View style={{ alignItems: 'center', gap: 8, paddingVertical: typing ? 0 : 24 }}>
-        {typing ? null : <Crest id="DEFAULT" size={88} />}
-        <Heading>Last Football</Heading>
-        <Body tone="muted" style={{ textAlign: 'center' }}>
-          Zaloguj się tym samym kontem co na stronie.
-        </Body>
+      {low ? null : (
+        <View style={{ alignItems: 'center', gap: 8, paddingVertical: typing ? 0 : 24 }}>
+          {typing ? null : <Crest id="DEFAULT" size={88} />}
+          <Heading>Last Football</Heading>
+          <Body tone="muted" style={{ textAlign: 'center' }}>
+            Zaloguj się tym samym kontem co na stronie.
+          </Body>
+        </View>
+      )}
+      {/* One native view in both layouts, so the field being typed in keeps the keyboard. */}
+      <View collapsable={false} style={{ flexDirection: low ? 'row' : 'column', gap: space.lg }}>
+        <Field
+          style={low ? { flex: 1 } : null}
+          label="E-mail"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          autoComplete="email"
+          autoCorrect={false}
+          keyboardType="email-address"
+          textContentType="username"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => passwordField.current?.focus()}
+        />
+        <Field
+          ref={passwordField}
+          style={low ? { flex: 1 } : null}
+          label="Hasło"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          autoCapitalize="none"
+          autoComplete="current-password"
+          textContentType="password"
+          returnKeyType="go"
+          onSubmitEditing={submit}
+        />
       </View>
-      <Field
-        label="E-mail"
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        autoComplete="email"
-        autoCorrect={false}
-        keyboardType="email-address"
-        textContentType="username"
-        returnKeyType="next"
-        submitBehavior="submit"
-        onSubmitEditing={() => passwordField.current?.focus()}
-      />
-      <Field
-        ref={passwordField}
-        label="Hasło"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        autoCapitalize="none"
-        autoComplete="current-password"
-        textContentType="password"
-        returnKeyType="go"
-        onSubmitEditing={submit}
-      />
       <Notice text={error} />
       <Button
         label="Zaloguj się"

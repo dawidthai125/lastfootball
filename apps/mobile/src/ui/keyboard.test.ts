@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('react-native', () => ({ Keyboard: {}, Platform: { OS: 'android' } }));
 
-import { columnBeside, coveredBy } from './keyboard';
+import { columnBeside, coveredBy, lowAndWide } from './keyboard';
 
 describe('space for the keyboard', () => {
   it('is the covered part of the page, also above a tab bar', () => {
@@ -30,5 +30,15 @@ describe('column beside a floating keyboard', () => {
     expect(columnBeside(300, landscape)).toBeNull();
     expect(columnBeside(0, portrait)).toBeNull();
     expect(columnBeside(null, landscape)).toBeNull();
+  });
+});
+
+describe('low and wide strip above a docked keyboard', () => {
+  it('is on only for a docked keyboard on a wide screen in landscape', () => {
+    expect(lowAndWide(400, { width: 1100, height: 690 })).toBe(true);
+    expect(lowAndWide(0, { width: 1100, height: 690 })).toBe(false);
+    expect(lowAndWide(null, { width: 1100, height: 690 })).toBe(false);
+    expect(lowAndWide(400, { width: 690, height: 1100 })).toBe(false);
+    expect(lowAndWide(300, { width: 412, height: 400 })).toBe(false);
   });
 });

@@ -1,18 +1,20 @@
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, Platform, useWindowDimensions, type View } from 'react-native';
 
-/** True while the phone keyboard is open. */
-export function useKeyboardOpen(): boolean {
-  const [open, setOpen] = useState(false);
+/** Height of the open keyboard. Null while it is closed, zero or less when it floats. */
+export function useKeyboardHeight(): number | null {
+  const [height, setHeight] = useState<number | null>(null);
   useEffect(() => {
-    const shown = Keyboard.addListener('keyboardDidShow', () => setOpen(true));
-    const hidden = Keyboard.addListener('keyboardDidHide', () => setOpen(false));
+    const shown = Keyboard.addListener('keyboardDidShow', (e) =>
+      setHeight(e.endCoordinates.height),
+    );
+    const hidden = Keyboard.addListener('keyboardDidHide', () => setHeight(null));
     return () => {
       shown.remove();
       hidden.remove();
     };
   }, []);
-  return open;
+  return height;
 }
 
 /** How much of a view the keyboard covers. Zero when the system already made the view smaller. */
@@ -31,6 +33,18 @@ export function columnBeside(
 ): number | null {
   const floats = keyboardHeight !== null && keyboardHeight <= 0;
   return floats && window.width > window.height ? Math.floor(window.width / 2) : null;
+}
+
+/**
+ * A docked keyboard on a tablet in landscape leaves a low, wide strip. Two fields next to each
+ * other, a message and the button fit in it without scrolling; one under the other they do not.
+ */
+export function lowAndWide(
+  keyboardHeight: number | null,
+  window: { width: number; height: number },
+): boolean {
+  const docked = keyboardHeight !== null && keyboardHeight > 0;
+  return docked && window.width >= 600 && window.width > window.height;
 }
 
 /**

@@ -8,8 +8,10 @@ import {
   Text,
   TextInput,
   View,
+  type StyleProp,
   type TextInputProps,
   type TextProps,
+  type ViewStyle,
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
@@ -63,9 +65,11 @@ export function Page({
 }) {
   const { page, space: keyboard, column } = useKeyboardSpace();
   const beside = column ? ({ width: column, alignSelf: 'flex-start' } as const) : null;
+  // The keyboard already covers the system bar at the bottom: no second space for it.
+  const safe = keyboard > 0 ? edges.filter((edge) => edge !== 'bottom') : edges;
   return (
     <View ref={page} collapsable={false} style={[styles.page, { paddingBottom: keyboard }]}>
-      <SafeAreaView style={styles.page} edges={edges}>
+      <SafeAreaView style={styles.page} edges={safe}>
         <ScrollView
           contentContainerStyle={[styles.content, beside]}
           keyboardShouldPersistTaps="handled"
@@ -139,10 +143,16 @@ export function Field({
   label,
   hint,
   ref,
+  style,
   ...input
-}: TextInputProps & { label: string; hint?: string; ref?: Ref<ComponentRef<typeof TextInput>> }) {
+}: Omit<TextInputProps, 'style'> & {
+  style?: StyleProp<ViewStyle>;
+  label: string;
+  hint?: string;
+  ref?: Ref<ComponentRef<typeof TextInput>>;
+}) {
   return (
-    <View style={styles.field}>
+    <View style={[styles.field, style]}>
       <Body bold small>
         {label}
       </Body>

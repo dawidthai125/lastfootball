@@ -15,7 +15,7 @@
     },
     "android": {
       "package": "pl.lastfootball.app",
-      "versionCode": 4,
+      "versionCode": 5,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
