@@ -36,6 +36,12 @@
   list-style: disc;
 }
 
+.lf-legal ol {
+  margin: 0 0 var(--lf-space-3);
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+
 .lf-legal li {
   margin-bottom: var(--lf-space-2);
 }

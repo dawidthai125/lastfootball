@@ -13,6 +13,7 @@ const PUBLIC_PREFIXES = [
   '/auth',
   '/regulamin',
   '/prywatnosc',
+  '/usuniecie-konta',
   '/jak-grac',
   '/status',
 ];

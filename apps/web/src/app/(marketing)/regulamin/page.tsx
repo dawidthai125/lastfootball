@@ -19,15 +19,17 @@ export default function TermsPage() {
       </LegalSection>
       <LegalSection title="2. Czym jest gra">
         <p>
-          Last Football to przeglądarkowy menedżer piłkarski. Gra jest bezpłatna. Waluta, zawodnicy,
-          nagrody i trofea istnieją tylko w grze: nie mają wartości pieniężnej i nie można ich
-          wymienić na pieniądze ani sprzedać. W grze nie ma zakładów ani płatnych losowań.
+          Last Football to menedżer piłkarski w przeglądarce i w aplikacji na telefon. Gra jest
+          bezpłatna. W aplikacji możesz kupić dodatki (punkt 7). Waluta, zawodnicy, nagrody i trofea
+          istnieją tylko w grze: nie mają wartości pieniężnej i nie można ich wymienić na pieniądze
+          ani sprzedać. W grze nie ma zakładów ani płatnych losowań.
         </p>
       </LegalSection>
       <LegalSection title="3. Czego potrzebujesz">
         <p>
-          Aktualnej przeglądarki, połączenia z internetem i adresu e-mail. Grać mogą osoby, które
-          ukończyły {LEGAL.minAge} lat. Potwierdzasz to przy zakładaniu konta.
+          Aktualnej przeglądarki albo naszej aplikacji na telefon (Android lub iPhone), połączenia z
+          internetem i adresu e-mail. Grać mogą osoby, które ukończyły {LEGAL.minAge} lat.
+          Potwierdzasz to przy zakładaniu konta.
         </p>
       </LegalSection>
       <LegalSection title="4. Konto">
@@ -53,20 +55,46 @@ export default function TermsPage() {
           zgłosisz też bezprawną treść: podaj, gdzie jest i dlaczego jest bezprawna.
         </p>
       </LegalSection>
-      <LegalSection title="7. Zmiany i przerwy w grze">
+      <LegalSection title="7. Zakupy w aplikacji">
+        <ul>
+          <li>
+            Dodatki są dobrowolne. Nie zmieniają wyników, poziomu ani treningu. Opis i pełną cenę
+            widzisz przed zakupem.
+          </li>
+          <li>
+            Płatność obsługuje sklep, z którego masz aplikację: App Store (Apple) albo Google Play.
+            Obowiązują też zasady tego sklepu. Nie widzimy numeru Twojej karty.
+          </li>
+          <li>
+            Kupujesz raz, bez abonamentu. Dodatek działa na koncie gry, na którym go kupisz, dopóki
+            masz to konto i dopóki prowadzimy grę. Pojawia się od razu po potwierdzeniu przez sklep.
+          </li>
+          <li>
+            Po zmianie telefonu użyj w aplikacji przycisku „Przywróć zakupy”. Po usunięciu konta gry
+            możesz tak przenieść zakup na swoje nowe konto.
+          </li>
+          <li>
+            O zwrot poprosisz w sklepie, w którym kupujesz, albo napisz do nas: <ContactLink />. Po
+            zwrocie dodatek znika z konta.
+          </li>
+          <li>Jeśli nie masz 18 lat, kupuj za zgodą rodzica lub opiekuna.</li>
+        </ul>
+      </LegalSection>
+      <LegalSection title="8. Zmiany i przerwy w grze">
         <p>
           Grę rozwijamy: zmieniamy zasady, liczby i funkcje, naprawiamy błędy i robimy przerwy
           techniczne. Jeśli zakończymy grę, uprzedzimy co najmniej 30 dni wcześniej na stronie i
           e-mailem.
         </p>
       </LegalSection>
-      <LegalSection title="8. Rezygnacja">
+      <LegalSection title="9. Rezygnacja">
         <p>
-          Umowę możesz zakończyć w każdej chwili: konto usuniesz w Ustawieniach. Konsument może też
-          odstąpić od umowy w ciągu 14 dni bez podania powodu, pisząc na <ContactLink />.
+          Umowę możesz zakończyć w każdej chwili: konto usuniesz w Ustawieniach na stronie albo w
+          aplikacji. Konsument może też odstąpić od umowy, także od zakupu dodatku, w ciągu 14 dni
+          bez podania powodu, pisząc na <ContactLink />.
         </p>
       </LegalSection>
-      <LegalSection title="9. Reklamacje">
+      <LegalSection title="10. Reklamacje">
         <p>
           Reklamację wyślij na <ContactLink />: podaj adres e-mail konta i opisz problem.
           Odpowiadamy w ciągu 14 dni. Nic w regulaminie nie ogranicza praw konsumenta wynikających z
@@ -75,20 +103,20 @@ export default function TermsPage() {
           uokik.gov.pl).
         </p>
       </LegalSection>
-      <LegalSection title="10. Prawa do gry">
+      <LegalSection title="11. Prawa do gry">
         <p>
           Kod, grafika, nazwa i treści gry należą do nas lub naszych licencjodawców. Możesz z nich
           korzystać, grając. Zawodnicy i kluby sterowane przez komputer są zmyśleni.
         </p>
       </LegalSection>
-      <LegalSection title="11. Zmiana regulaminu">
+      <LegalSection title="12. Zmiana regulaminu">
         <p>
           O zmianie uprzedzimy co najmniej 14 dni wcześniej na stronie i e-mailem, z podaniem
           powodu: zmiana prawa, nowa funkcja, bezpieczeństwo albo poprawa błędu. Jeśli się nie
           zgadzasz, możesz usunąć konto.
         </p>
       </LegalSection>
-      <LegalSection title="12. Prawo">
+      <LegalSection title="13. Prawo">
         <p>
           Obowiązuje prawo polskie. Konsument zachowuje ochronę, którą daje mu prawo kraju jego
           zamieszkania. Regulamin obowiązuje od {LEGAL.since}.

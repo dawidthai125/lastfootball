@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 import { ContactLink, LegalPage, LegalSection, OperatorLine } from '@/components/legal/LegalPage';
 import { LEGAL } from '@/lib/legal';
@@ -25,6 +26,13 @@ export default function PrivacyPage() {
           <li>
             <strong>Gra:</strong> klub i przebieg gry. Do działania gry (umowa, lit. b). Do
             usunięcia konta.
+          </li>
+          <li>
+            <strong>Zakupy w aplikacji:</strong> sklep, produkt, numer transakcji, data i stan
+            zakupu (np. zwrot). Do przyznania dodatku, przywrócenia go i obsługi zwrotu (umowa, lit.
+            b). Nie dostajemy numeru karty. Po usunięciu konta zostaje sam wpis o transakcji, bez
+            powiązania z kontem, żeby rozpoznać zwrot i nie przyznać jednego zakupu dwa razy
+            (uzasadniony interes, lit. f), dopóki sklep pozwala ten zakup przywrócić.
           </li>
           <li>
             <strong>Dni gry:</strong> dni, w których konto grało. Do zliczania powrotów graczy
@@ -79,13 +87,20 @@ export default function PrivacyPage() {
             Cloudflare: także przechowywanie kopii zapasowych bazy poza naszym serwerem, w regionie
             Europa Zachodnia. Kopie wysyłane od 15 grudnia 2026 szyfrujemy przed wysłaniem.
           </li>
+          <li>
+            Apple i Google: tylko gdy masz aplikację. Dostarczają ją, przyjmują płatności i zwroty.
+            Przy zakupie przekazujemy im techniczny numer Twojego konta w grze, a potem sprawdzamy u
+            nich numer transakcji. Dane w swoich sklepach przetwarzają jako osobni administratorzy,
+            według własnych polityk prywatności.
+          </li>
           <li>Dostawca skrzynki pocztowej, na którą trafiają listy do nas.</li>
         </ul>
         <p>
-          Bazę i serwery gry wybraliśmy w Unii Europejskiej. Resend i Cloudflare to jednak firmy z
-          USA, więc dane mogą być tam przekazywane lub dostępne. Podstawą są standardowe klauzule
-          umowne Komisji Europejskiej, a w przypadku dostawców certyfikowanych także Ramy ochrony
-          danych UE–USA. Kopię zabezpieczeń dostaniesz, pisząc na <ContactLink />.
+          Bazę i serwery gry wybraliśmy w Unii Europejskiej. Resend, Cloudflare, Apple i Google to
+          jednak firmy z USA, więc dane mogą być tam przekazywane lub dostępne. Podstawą są
+          standardowe klauzule umowne Komisji Europejskiej, a w przypadku dostawców certyfikowanych
+          także Ramy ochrony danych UE–USA. Kopię zabezpieczeń dostaniesz, pisząc na <ContactLink />
+          .
         </p>
       </LegalSection>
       <LegalSection title="4. Co widzą inni gracze">
@@ -96,13 +111,17 @@ export default function PrivacyPage() {
           danych osobowych w nazwie klubu.
         </p>
       </LegalSection>
-      <LegalSection title="5. Ciasteczka i pamięć przeglądarki">
+      <LegalSection title="5. Ciasteczka i pamięć urządzenia">
         <ul>
           <li>logowanie: niezbędne do gry,</li>
           <li>kod zaproszenia z linku od znajomego: do 30 dni,</li>
           <li>
             pamięć przeglądarki: zapis kreatora klubu, zamknięte okienka i ostatni dzień gry na
             urządzeniu,
+          </li>
+          <li>
+            aplikacja na telefonie: dane logowania w zabezpieczonej pamięci telefonu, do
+            wylogowania,
           </li>
           <li>Cloudflare Turnstile: tylko to, co potrzebne do sprawdzenia przy rejestracji.</li>
         </ul>
@@ -118,12 +137,13 @@ export default function PrivacyPage() {
       </LegalSection>
       <LegalSection title="7. Usunięcie konta">
         <p>
-          Konto usuniesz w Ustawieniach gry. Od razu znikają konto, klub, zawodnicy, wyniki i
-          powiadomienia. W tabelach innych graczy zostaje „Klub usunięty”. Codzienne kopie zapasowe
-          bazy kasujemy później: na naszym serwerze po około 14 dniach, a w Cloudflare po około 30
-          dniach. Osobno trzymamy na naszym serwerze jednorazową kopię bazy z 7 grudnia 2026,
-          zrobioną przy przenosinach gry. Nie kasuje się ona razem z codziennymi kopiami: usuniemy
-          ją 7 stycznia 2027.
+          Konto usuniesz w Ustawieniach gry na stronie albo w aplikacji, krok po kroku:{' '}
+          <Link href="/usuniecie-konta">jak usunąć konto</Link>. Od razu znikają konto, klub,
+          zawodnicy, wyniki i powiadomienia. W tabelach innych graczy zostaje „Klub usunięty”.
+          Codzienne kopie zapasowe bazy kasujemy później: na naszym serwerze po około 14 dniach, a w
+          Cloudflare po około 30 dniach. Osobno trzymamy na naszym serwerze jednorazową kopię bazy z
+          7 grudnia 2026, zrobioną przy przenosinach gry. Nie kasuje się ona razem z codziennymi
+          kopiami: usuniemy ją 7 stycznia 2027.
         </p>
       </LegalSection>
       <LegalSection title="8. Decyzje automatyczne">
