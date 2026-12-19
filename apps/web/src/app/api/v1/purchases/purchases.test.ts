@@ -4,6 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 /** Fake stores and a fake database. No real purchase, no key of a real account. */
 const world = vi.hoisted(() => ({
   env: {} as Record<string, unknown>,
+  openFor: ['all'] as string[],
   users: {} as Record<string, string>,
   google: {} as Record<string, Record<string, unknown>>,
   googleDown: false,
@@ -25,6 +26,9 @@ vi.mock('@/config/env', () => ({
     },
     get googleStore() {
       return world.env.google ?? null;
+    },
+    get shopOpenFor() {
+      return world.openFor;
     },
   },
 }));
@@ -238,6 +242,7 @@ beforeEach(async () => {
         pushEmail: 'push@example.test',
       },
     },
+    openFor: ['all'],
     users: { [ANNA]: ANNA_ID, [BOREK]: BOREK_ID },
     google: { [GOOGLE_TX]: googlePurchase({ obfuscatedExternalAccountId: ANNA_ID }) },
     apple: { '2000000000000001': applePurchase({ appAccountToken: ANNA_ID }) },
@@ -265,6 +270,31 @@ describe('purchases while the stores are not set up', () => {
   it('needs a signed-in player', async () => {
     expect((await call(shop, null)).status).toBe(401);
     expect((await call(verify, null, byGoogle(GOOGLE_TX))).status).toBe(401);
+  });
+});
+
+describe('before the launch', () => {
+  it.each([
+    ['nobody is on the list', []],
+    ['only another account is on the list', [BOREK_ID]],
+  ])('hides the products when %s', async (_name, list) => {
+    world.openFor = list;
+    expect((await call(shop, ANNA)).data).toMatchObject({
+      stores: { apple: false, google: false },
+      products: [],
+    });
+    expect((await call(verify, ANNA, byGoogle(GOOGLE_TX))).error?.code).toBe('shop_off');
+    expect((await call(verify, ANNA, byApple(APPLE_TX))).error?.code).toBe('shop_off');
+    expect(world.rows).toEqual([]);
+  });
+
+  it('sells to a test account', async () => {
+    world.openFor = [ANNA_ID];
+    expect((await call(shop, ANNA)).data).toMatchObject({
+      stores: { apple: true, google: true },
+      products: [{ id: BADGE, onSale: true, owned: false }],
+    });
+    expect((await call(verify, ANNA, byApple(APPLE_TX))).status).toBe(200);
   });
 });
 
