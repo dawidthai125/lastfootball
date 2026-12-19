@@ -155,7 +155,8 @@ export default function PrivacyPage() {
       <LegalSection title="9. Zmiany">
         <p>
           O istotnej zmianie uprzedzimy na stronie i e-mailem. Polityka obowiązuje od{' '}
-          {LEGAL.privacySince}.
+          {LEGAL.privacySince}. Do tego dnia obowiązuje wersja z {LEGAL.previousPrivacySince}, bez
+          zakupów w aplikacji oraz bez Apple i Google.
         </p>
       </LegalSection>
     </LegalPage>

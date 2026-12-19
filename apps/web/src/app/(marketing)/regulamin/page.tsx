@@ -119,7 +119,9 @@ export default function TermsPage() {
       <LegalSection title="13. Prawo">
         <p>
           Obowiązuje prawo polskie. Konsument zachowuje ochronę, którą daje mu prawo kraju jego
-          zamieszkania. Regulamin obowiązuje od {LEGAL.since}.
+          zamieszkania. Regulamin obowiązuje od {LEGAL.since}. Do tego dnia obowiązuje wersja z{' '}
+          {LEGAL.previousSince}, bez aplikacji na telefon i bez punktu 7. Powód zmiany: nowa
+          funkcja, czyli aplikacja na telefon z zakupami.
         </p>
       </LegalSection>
     </LegalPage>
