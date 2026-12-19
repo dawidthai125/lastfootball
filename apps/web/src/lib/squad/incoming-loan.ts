@@ -14,11 +14,11 @@ export type IncomingLoanOffer = {
 };
 
 const PARTNERS = [
-  'Orzeł Grodzisk',
-  'Wisła Północ',
+  'Orły Grodu',
+  'Fala Północ',
   'Atletyk Centrum',
   'Wilki Północy',
-  'Legia Rzeczna',
+  'Wydry Rzeczne',
 ] as const;
 
 const TEMPLATES: readonly {

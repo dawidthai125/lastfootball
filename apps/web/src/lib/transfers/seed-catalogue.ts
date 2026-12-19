@@ -32,7 +32,7 @@ export function seedTransferCatalogue(clubId: string): readonly TransferCatalogu
       role: 'RW',
       age: 22,
       skill: 64,
-      clubLabel: 'Orzeł Grodzisk',
+      clubLabel: 'Orły Grodu',
     },
     {
       name: 'P. Stoper',
@@ -40,7 +40,7 @@ export function seedTransferCatalogue(clubId: string): readonly TransferCatalogu
       role: 'CB',
       age: 28,
       skill: 66,
-      clubLabel: 'Wisła Północ',
+      clubLabel: 'Fala Północ',
     },
     {
       name: 'A. Pomoc',
@@ -72,7 +72,7 @@ export function seedTransferCatalogue(clubId: string): readonly TransferCatalogu
       role: 'RB',
       age: 27,
       skill: 63,
-      clubLabel: 'Legia Rzeczna',
+      clubLabel: 'Wydry Rzeczne',
     },
     {
       name: 'S. Wolny',
@@ -88,7 +88,7 @@ export function seedTransferCatalogue(clubId: string): readonly TransferCatalogu
       role: 'LW',
       age: 20,
       skill: 59,
-      clubLabel: 'Orzeł Grodzisk',
+      clubLabel: 'Orły Grodu',
     },
     {
       name: 'F. Stoper',
@@ -96,7 +96,7 @@ export function seedTransferCatalogue(clubId: string): readonly TransferCatalogu
       role: 'CB',
       age: 31,
       skill: 70,
-      clubLabel: 'Wisła Północ',
+      clubLabel: 'Fala Północ',
     },
     {
       name: 'G. Bramka',

@@ -67,14 +67,14 @@ export type LiveIconId = keyof typeof LIVE_ICON_FILES;
 /** Optional full-name → crest key for standings / labels without shortName */
 export const CLUB_NAME_TO_CREST: Record<string, CrestKey> = {
   'FC Lastovia': 'FCL',
-  'Orzeł Grodzisk': 'ORG',
-  'Lechia Południe': 'LPD',
-  'Górnik Wschód': 'GW',
+  'Orły Grodu': 'ORG',
+  'Lamparty Południe': 'LPD',
+  'Gronostaje Wschód': 'GW',
   'Akademia Nord': 'AN',
   'Atletyk Centrum': 'ATC',
   'Victoria Harbor': 'VH',
-  'Wisła Północ': 'DEFAULT',
-  'Stal Portowa': 'DEFAULT',
+  'Fala Północ': 'DEFAULT',
+  'Mewy Portowe': 'DEFAULT',
 };
 
 export function assetUrl(relativePath: string): string {

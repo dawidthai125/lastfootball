@@ -107,7 +107,7 @@ describe('LFE-POST-MATCH-01', () => {
         { type: 'MATCH_END', tick: 500, payload: { minute: 90 } },
       ],
       homeName: 'FC Lastovia',
-      awayName: 'Orzeł Grodzisk',
+      awayName: 'Orły Grodu',
       homeShort: 'FCL',
       awayShort: 'ORG',
     });
@@ -153,7 +153,7 @@ describe('LFE-POST-MATCH-01', () => {
     const base = {
       matchState: fakeState(1, 0),
       homeName: 'FC Lastovia',
-      awayName: 'Orzeł Grodzisk',
+      awayName: 'Orły Grodu',
       homeShort: 'FCL',
       awayShort: 'ORG',
     };
@@ -171,7 +171,7 @@ describe('LFE-POST-MATCH-01', () => {
       matchState: fakeState(1, 0),
       events: [{ type: 'MATCH_END', tick: 1, payload: { minute: 90 } }],
       homeName: 'FC Lastovia',
-      awayName: 'Orzeł Grodzisk',
+      awayName: 'Orły Grodu',
       homeShort: 'FCL',
       awayShort: 'ORG',
     });
