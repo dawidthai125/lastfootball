@@ -4,7 +4,7 @@ import { serverDb } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
 
 import { env } from '@/config/env';
-import { utcDateString } from '@/lib/fixtures/played-unlock';
+import { gameDateString } from '@/lib/fixtures/played-unlock';
 import { OPEN_MATCH_ERROR, openMatchOf } from '@/lib/match/kickoff-store';
 import { loanBlock, loanUntilDate, loanWage, recallWage } from '@/lib/squad/loan';
 import { createClient } from '@/lib/supabase/server';
@@ -78,7 +78,7 @@ export async function savePlayerLoan(_prev: LoanState, formData: FormData): Prom
       .from('players')
       .update({
         on_loan: true,
-        loan_until: loanUntilDate(utcDateString()),
+        loan_until: loanUntilDate(gameDateString()),
         wage_bank: current,
         wage: loanWage(current),
         starter: false,

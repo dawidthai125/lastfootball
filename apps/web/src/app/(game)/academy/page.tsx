@@ -5,7 +5,7 @@ import { resolveClubAcademy } from '@/lib/academy';
 import { loadAcademyRecords } from '@/lib/academy/store';
 import { getManagerClub } from '@/lib/club/get-manager-club';
 import { listClubFixtures } from '@/lib/fixtures';
-import { utcDateString } from '@/lib/fixtures/played-unlock';
+import { gameDateString } from '@/lib/fixtures/played-unlock';
 import { resolveHubPhase } from '@/lib/hub';
 import { listClubPlayers } from '@/lib/squad/get-players';
 import { loadScoutReports } from '@/lib/scouting/load-reports';
@@ -41,7 +41,7 @@ export default async function AcademyPage() {
           waitDays: records.waitDays,
           cash: club.cashBalance,
           seasonNumber: club.seasonNumber,
-          today: utcDateString(),
+          today: gameDateString(),
         }
       : undefined,
   );

@@ -1,7 +1,7 @@
 import { serverDb } from '@/lib/supabase/admin';
 import { env } from '@/config/env';
 import { warsawDateKey } from '@/lib/fixtures/matchday-gate';
-import { utcDateString } from '@/lib/fixtures/played-unlock';
+import { gameDateString } from '@/lib/fixtures/played-unlock';
 import { mapPlayerRow, type PlayerDbRow } from '@/lib/squad/map-player';
 import { reconcileExpiredIntl } from '@/lib/squad/reconcile-intl';
 import { reconcileExpiredLoans } from '@/lib/squad/reconcile-loans';
@@ -53,7 +53,7 @@ function stopOnFailedRead(error: { readonly code?: string } | null): void {
  */
 export async function listClubPlayers(
   clubId: string,
-  restDay: string = utcDateString(),
+  restDay: string = gameDateString(),
   matchDay: string = warsawDateKey(new Date()),
 ): Promise<PlayerRowDto[]> {
   if (!env.isSupabaseConfigured) return [];
@@ -102,7 +102,7 @@ export async function listClubPlayers(
     }
   }
 
-  const today = utcDateString();
+  const today = gameDateString();
   const mapped = (result.data as PlayerDbRow[]).map((row) =>
     mapPlayerRow({ ...row, ...depthById.get(row.id) }, restDay, matchDay),
   );

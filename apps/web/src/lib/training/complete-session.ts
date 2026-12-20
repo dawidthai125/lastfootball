@@ -1,7 +1,7 @@
 import { retryDeadlock } from '@/lib/supabase/retry-deadlock';
 import { serverDb } from '@/lib/supabase/admin';
 import type { createClient } from '@/lib/supabase/server';
-import { utcDateString } from '@/lib/fixtures/played-unlock';
+import { gameDateString } from '@/lib/fixtures/played-unlock';
 import {
   applyTrainingSessionEffects,
   summarizeTrainingSessionEffects,
@@ -57,7 +57,7 @@ export async function completeTrainingSession(
     sessionCap?: number;
   },
 ): Promise<CompleteTrainingResult> {
-  const today = input.today ?? utcDateString();
+  const today = input.today ?? gameDateString();
   // A player on loan trains with the other club, as in the individual session (D158).
   const seniors = filterSeniorPlayers(input.activePlayers).filter((p) => p.onLoan !== true);
   const resolved = resolveClubTraining({

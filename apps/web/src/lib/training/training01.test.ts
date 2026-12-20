@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { countPlayedInList, hasPlayedUnlock, utcDateString } from '@/lib/fixtures/played-unlock';
+import { countPlayedInList, hasPlayedUnlock, gameDateString } from '@/lib/fixtures/played-unlock';
 import { buildStarterPlayerInserts } from '@/lib/squad/build-player-inserts';
 import { mapPlayerRow, type PlayerDbRow } from '@/lib/squad/map-player';
 import type { PlayerRowDto } from '@/lib/squad/types';
@@ -51,8 +51,15 @@ describe('played unlock helper', () => {
     ).toBe(2);
   });
 
-  it('utcDateString is YYYY-MM-DD', () => {
-    expect(utcDateString(new Date('2026-07-25T15:30:00.000Z'))).toBe('2026-07-25');
+  it('gameDateString is YYYY-MM-DD', () => {
+    expect(gameDateString(new Date('2026-07-25T15:30:00.000Z'))).toBe('2026-07-25');
+  });
+
+  it('gameDateString turns over at Polish midnight, winter and summer', () => {
+    expect(gameDateString(new Date('2026-12-20T22:59:00.000Z'))).toBe('2026-12-20');
+    expect(gameDateString(new Date('2026-12-20T23:00:00.000Z'))).toBe('2026-12-21');
+    expect(gameDateString(new Date('2026-07-24T21:59:00.000Z'))).toBe('2026-07-24');
+    expect(gameDateString(new Date('2026-07-24T22:00:00.000Z'))).toBe('2026-07-25');
   });
 });
 

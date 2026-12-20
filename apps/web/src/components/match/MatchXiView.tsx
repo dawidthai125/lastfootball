@@ -18,7 +18,7 @@ import {
   sortXiPlayers,
   validateStartingXi,
 } from '@/lib/squad/validate-starting-xi';
-import { utcDateString } from '@/lib/fixtures/played-unlock';
+import { gameDateString } from '@/lib/fixtures/played-unlock';
 import { matchLivePath, matchPrePath } from '@/lib/match/match-path';
 import { withShape } from '@/lib/match/our-formation';
 import { UI_COPY } from '@/lib/ui/copy';
@@ -31,7 +31,7 @@ import './match-xi.css';
 export function MatchXiView({
   matchId,
   players: initialPlayers,
-  todayUtc = utcDateString(),
+  todayUtc = gameDateString(),
   shape = '4-4-2',
 }: {
   matchId: string;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { ClubDto } from '@/lib/club/types';
 import type { FixtureDto } from '@/lib/fixtures/types';
-import { utcDateString } from '@/lib/fixtures/played-unlock';
+import { gameDateString } from '@/lib/fixtures/played-unlock';
 import {
   resolveClubDailyGoal,
   resolveHubSession,
@@ -238,8 +238,8 @@ describe('resolveClubDailyGoal', () => {
     expect(a.goal).toEqual(b.goal);
   });
 
-  it('reuses utcDateString shape for todayUtc', () => {
-    expect(utcDateString(new Date('2026-07-30T18:00:00.000Z'))).toBe('2026-07-30');
+  it('reuses gameDateString shape for todayUtc', () => {
+    expect(gameDateString(new Date('2026-07-30T18:00:00.000Z'))).toBe('2026-07-30');
     const c = club();
     void c;
   });

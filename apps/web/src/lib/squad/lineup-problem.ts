@@ -1,5 +1,5 @@
 import type { LeagueTier } from '@/lib/league/league-tier';
-import { utcDateString } from '@/lib/fixtures/played-unlock';
+import { gameDateString } from '@/lib/fixtures/played-unlock';
 import { emergencyJunior, missingRole } from '@/lib/squad/emergency-junior';
 import { resolveClubSquad } from '@/lib/squad/resolve-club-squad';
 import { filterSeniorPlayers, type PlayerRowDto } from '@/lib/squad/types';
@@ -16,7 +16,7 @@ import {
 export function lineupProblem(
   clubId: string,
   rows: readonly PlayerRowDto[],
-  today: string = utcDateString(),
+  today: string = gameDateString(),
 ): string | null {
   const starters = resolveClubSquad({ id: clubId }, rows).players.filter((p) => p.starter);
   return validateStartingXi(starters, today).errors[0] ?? null;
@@ -29,7 +29,7 @@ export function lineupProblem(
 export function repairLineup(
   clubId: string,
   rows: readonly PlayerRowDto[],
-  today: string = utcDateString(),
+  today: string = gameDateString(),
 ): PlayerRowDto[] {
   if (!lineupProblem(clubId, rows, today)) return [...rows];
   const squad = resolveClubSquad({ id: clubId }, rows).players;
@@ -56,7 +56,7 @@ export function fillLineup(
   clubId: string,
   tier: LeagueTier,
   rows: readonly PlayerRowDto[],
-  today: string = utcDateString(),
+  today: string = gameDateString(),
 ): PlayerRowDto[] {
   const squad = [...rows];
   const worn = new Set(rows.map((row) => row.shirtNumber));

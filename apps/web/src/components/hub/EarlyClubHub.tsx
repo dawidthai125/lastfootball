@@ -6,7 +6,7 @@ import { SeasonFarewellHost } from '@/components/season/SeasonFarewellHost';
 import { SeasonReportView } from '@/components/season/SeasonReportView';
 import type { ClubDto } from '@/lib/club/types';
 import { kickoffBlockReason } from '@/lib/fixtures/kickoff-gate';
-import { utcDateString } from '@/lib/fixtures/played-unlock';
+import { gameDateString } from '@/lib/fixtures/played-unlock';
 import type { FixtureDto } from '@/lib/fixtures/types';
 import {
   buildLastMatchStrip,
@@ -51,7 +51,7 @@ export function EarlyClubHub({
   cashLabel = null,
   trainingUnlocked = false,
   playedCount = 0,
-  todayUtc = utcDateString(),
+  todayUtc = gameDateString(),
   seasonReport = null,
   departurePreview = null,
   retirementFarewell = null,

@@ -23,7 +23,7 @@ import {
   getNextFixture,
   hasPlayedUnlock,
   unlockPlayedCount,
-  utcDateString,
+  gameDateString,
 } from '@/lib/fixtures';
 import { FIRST_MATCH_PATHS } from '@/lib/first-match/constants';
 import { loadAcademyUpkeep } from '@/lib/academy/read-level';
@@ -77,7 +77,7 @@ export default async function HubPage() {
   const seasonReport =
     phase === 'OFFSEASON' ? resolveSeasonReport(table, club.seasonNumber, club.leagueTier) : null;
 
-  const todayUtc = utcDateString();
+  const todayUtc = gameDateString();
   const [movements, emailGate, activePlayers, farewellFlash] = await Promise.all([
     listClubFinanceMovements(club.id),
     loadEmailGate(club.ownerId),

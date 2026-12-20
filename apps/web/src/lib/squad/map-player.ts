@@ -1,5 +1,5 @@
 import { warsawDateKey } from '@/lib/fixtures/matchday-gate';
-import { utcDateString } from '@/lib/fixtures/played-unlock';
+import { gameDateString } from '@/lib/fixtures/played-unlock';
 import { restedEnergy, restedStatus, servedAbsence } from '@/lib/squad/rest';
 import { isPersonality } from '@/lib/squad/depth';
 import { resolvePlayerPotential } from '@/lib/squad/potential';
@@ -70,10 +70,10 @@ function mapStatus(raw: string): PlayerStatus {
   return 'READY';
 }
 
-/** Energy rests by UTC days, a pause is served by Warsaw days, the days of matches. */
+/** Energy rests by game days (Polish time), a pause is served by Warsaw days, the days of matches. */
 export function mapPlayerRow(
   row: PlayerDbRow,
-  today: string = utcDateString(),
+  today: string = gameDateString(),
   matchDay: string = warsawDateKey(new Date()),
 ): PlayerRowDto {
   const energy =

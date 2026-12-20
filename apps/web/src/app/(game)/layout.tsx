@@ -23,7 +23,7 @@ import { juniorAgeNote } from '@/lib/academy/levels';
 import { loadAcademyUpkeep } from '@/lib/academy/read-level';
 import { resolveClubFinance } from '@/lib/finance';
 import { listClubFinanceMovements } from '@/lib/finance/get-movements';
-import { utcDateString } from '@/lib/fixtures/played-unlock';
+import { gameDateString } from '@/lib/fixtures/played-unlock';
 import { loadMatchEvents } from '@/lib/messages/load-match-events';
 import { resolveClubMessages, type ClubMessagesDto } from '@/lib/messages';
 import {
@@ -93,7 +93,7 @@ export default async function GameLayout({ children }: { children: ReactNode }) 
       hasFixtures,
     });
 
-    const today = utcDateString();
+    const today = gameDateString();
     const [activePlayers, h2hOffers, farewellFlash, movements, board, upkeep, matchEvents] =
       await Promise.all([
         listClubPlayers(club.id),

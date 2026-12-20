@@ -9,7 +9,7 @@ import { loadAcademyUpkeep } from '@/lib/academy/read-level';
 import { resolveClubFinance } from '@/lib/finance';
 import { listClubFinanceMovements } from '@/lib/finance/get-movements';
 import { listClubFixtures } from '@/lib/fixtures/get-fixture';
-import { utcDateString } from '@/lib/fixtures/played-unlock';
+import { gameDateString } from '@/lib/fixtures/played-unlock';
 import { loadMatchEvents } from '@/lib/messages/load-match-events';
 import { resolveClubMessages } from '@/lib/messages';
 import {
@@ -39,7 +39,7 @@ export default async function MessagesPage() {
   if (!club) redirect('/welcome');
 
   const supabase = await createClient();
-  const today = utcDateString();
+  const today = gameDateString();
   const [activePlayers, h2hOffers, farewellFlash, movements, fixtures, upkeep, matchEvents] =
     await Promise.all([
       listClubPlayers(club.id),

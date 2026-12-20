@@ -1,4 +1,4 @@
-import { utcDateString } from '@/lib/fixtures/played-unlock';
+import { gameDateString } from '@/lib/fixtures/played-unlock';
 import type { PitchRole } from '@lastfootball/lfe';
 
 import type { ClubDto } from '@/lib/club/types';
@@ -221,7 +221,7 @@ export const MATCH_BENCH_MAX = 7;
 
 export function resolveMatchBench(
   rows: readonly PlayerRowDto[],
-  today: string = utcDateString(),
+  today: string = gameDateString(),
 ): readonly RosterPlayerSeed[] {
   return (
     filterSeniorPlayers(rows)

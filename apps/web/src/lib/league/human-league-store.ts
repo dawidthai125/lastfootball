@@ -5,7 +5,7 @@ import { env } from '@/config/env';
 import type { ClubDto } from '@/lib/club/types';
 import type { FixtureDto } from '@/lib/fixtures/types';
 import { OPPONENT_CATALOG } from '@/lib/fixtures/opponent-catalog';
-import { utcDateString } from '@/lib/fixtures/played-unlock';
+import { gameDateString } from '@/lib/fixtures/played-unlock';
 import { parseLeagueTier } from '@/lib/league/league-tier';
 import { humanDayBlockReason, warsawDateKey } from '@/lib/fixtures/matchday-gate';
 import { createSessionFromLeagueFixture } from '@/lib/fixtures/create-session';
@@ -447,7 +447,7 @@ function withoutExpiredLoans(rows: readonly PlayerRowDto[]): PlayerRowDto[] {
         wage: row.wage ?? 0,
         wageBank: row.wageBank ?? null,
       })),
-      utcDateString(),
+      gameDateString(),
     ).map((patch) => [patch.id, patch.kind]),
   );
   return rows

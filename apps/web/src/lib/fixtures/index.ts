@@ -23,7 +23,7 @@ export {
   hasPlayedUnlock,
   unlockPlayedCount,
   countPlayedInList,
-  utcDateString,
+  gameDateString,
 } from '@/lib/fixtures/played-unlock';
 export { countClubPlayedFixtures } from '@/lib/fixtures/count-played';
 export { COMPLETE_FIXTURE_INITIAL } from '@/lib/fixtures/action-types';

@@ -5,7 +5,7 @@ import { TransfersView } from '@/components/transfers/TransfersView';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { getManagerClub } from '@/lib/club/get-manager-club';
 import { countPlayedInList, ensureClubFixtures, unlockPlayedCount } from '@/lib/fixtures';
-import { utcDateString } from '@/lib/fixtures/played-unlock';
+import { gameDateString } from '@/lib/fixtures/played-unlock';
 import { resolveIncomingLoanOffers } from '@/lib/squad/incoming-loan';
 import { listClubPlayers } from '@/lib/squad/get-players';
 import { filterSeniorPlayers } from '@/lib/squad/types';
@@ -62,7 +62,7 @@ export default async function TransfersPage() {
     clubId: club.id,
     transferWindowOpen: club.transferWindowOpen,
     roster: filterSeniorPlayers(activePlayers),
-    today: utcDateString(),
+    today: gameDateString(),
   });
 
   return (
