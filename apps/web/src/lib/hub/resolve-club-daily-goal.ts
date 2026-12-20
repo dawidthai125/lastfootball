@@ -23,7 +23,7 @@ export type ResolveClubDailyGoalInput = {
   readonly hasFixtures?: boolean;
   readonly trainingUnlocked: boolean;
   readonly lastTrainingOn: string | null;
-  /** UTC `YYYY-MM-DD` — injected for determinism (REUSE `utcDateString`). */
+  /** Game day `YYYY-MM-DD` (Polish time) — injected for determinism (REUSE `gameDateString`). */
   readonly todayUtc: string;
   /** Email deadline from loadEmailGate. Default false. */
   readonly matchesBlocked?: boolean;
@@ -111,7 +111,7 @@ export function resolveClubDailyGoal(input: ResolveClubDailyGoalInput): ClubDail
   const desk = messagesDeskGoal(input, primary);
   if (desk) return desk;
 
-  // P3 — training available today (UTC slot; soft-lock aware)
+  // P3 — training available today (game-day slot; soft-lock aware)
   if (trainingUnlocked && lastTrainingOn !== todayUtc) {
     return goal('training', UI_COPY.dailyGoalTraining, '/training', primary);
   }

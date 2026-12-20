@@ -278,7 +278,7 @@ const TRAIN_ERRORS: Readonly<Record<string, string>> = {
   cash: 'Za mało środków w kasie.',
 };
 
-/** One junior a UTC day, +1 in one group. Like individual training, it leaves skill alone. */
+/** One junior a game day (Polish time), +1 in one group. Like individual training, it leaves skill alone. */
 export async function trainAcademyJunior(
   _prev: AcademyActionState,
   formData: FormData,

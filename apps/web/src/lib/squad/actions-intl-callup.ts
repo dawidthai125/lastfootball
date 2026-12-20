@@ -4,7 +4,7 @@ import { serverDb } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
 
 import { env } from '@/config/env';
-import { utcDateString } from '@/lib/fixtures/played-unlock';
+import { gameDateString } from '@/lib/fixtures/played-unlock';
 import { resolveIntlCallup } from '@/lib/squad/intl-callup';
 import { createClient } from '@/lib/supabase/server';
 
@@ -26,7 +26,7 @@ export async function acceptIntlCallup(_prev: IntlState, formData: FormData): Pr
     .maybeSingle();
   const clubId = (club as { id: string } | null)?.id;
   if (!clubId) return { error: 'Nie znaleziono klubu.' };
-  const today = utcDateString();
+  const today = gameDateString();
   const { data: players, error: readErr } = await supabase
     .from('players')
     .select('id, name, skill, nationality, starter, on_loan, loaned_in, intl_absent_until')

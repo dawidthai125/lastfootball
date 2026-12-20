@@ -48,7 +48,7 @@ export type TrainingDto = {
   readonly playedRequired: number;
   readonly canTrain: boolean;
   readonly lockReason: TrainingLockReason;
-  /** UTC calendar day for the current slot (`YYYY-MM-DD`). */
+  /** Game calendar day (Polish time) for the current slot (`YYYY-MM-DD`). */
   readonly today: string;
   /** Club SSOT last training day, or null. */
   readonly lastTrainingOn: string | null;

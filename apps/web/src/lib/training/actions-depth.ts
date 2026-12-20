@@ -12,7 +12,7 @@ import { env } from '@/config/env';
 import { readClubBuild } from '@/lib/club/read-build';
 import { countClubPlayedFixtures } from '@/lib/fixtures/count-played';
 import { warsawDateKey } from '@/lib/fixtures/matchday-gate';
-import { hasPlayedUnlock, unlockPlayedCount, utcDateString } from '@/lib/fixtures/played-unlock';
+import { hasPlayedUnlock, unlockPlayedCount, gameDateString } from '@/lib/fixtures/played-unlock';
 import { TRAINING_THIN } from '@/lib/training/types';
 import { hireOnce, individualStep, isPressTone, pressDelta, STAFF_FEE } from '@/lib/squad/depth';
 import type { TrainingActionState } from '@/lib/training/action-types';
@@ -196,13 +196,13 @@ async function trainOnce(
     return { error: 'Trening nie jest jeszcze odblokowany.' };
   }
   const column = GROUP_COLUMN[group];
-  const rested = restedEnergy(row.energy, row.energy_on, utcDateString());
+  const rested = restedEnergy(row.energy, row.energy_on, gameDateString());
   const step = individualStep({
     energy: rested,
     group: row[column],
     potential: row.potential,
     lastOn: row.last_individual_on,
-    today: utcDateString(),
+    today: gameDateString(),
   });
   if (!step.ok) {
     return {
@@ -219,7 +219,7 @@ async function trainOnce(
       {
         p_club_id: clubId,
         p_player_id: playerId,
-        p_today: utcDateString(),
+        p_today: gameDateString(),
         p_group: group,
         p_value: step.group,
         p_energy: step.energy,

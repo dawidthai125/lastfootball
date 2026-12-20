@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 
 import { env } from '@/config/env';
 import { getManagerClub } from '@/lib/club/get-manager-club';
-import { utcDateString } from '@/lib/fixtures/played-unlock';
+import { gameDateString } from '@/lib/fixtures/played-unlock';
 import { emergencyJunior, emergencyNeed } from '@/lib/squad/emergency-junior';
 import type { EmergencyJuniorState } from '@/lib/squad/emergency-action-state';
 import { listClubPlayers } from '@/lib/squad/get-players';
@@ -27,7 +27,7 @@ export async function callEmergencyJunior(): Promise<EmergencyJuniorState> {
   if (!rows) return { error: 'Nie udało się odczytać kadry. Spróbuj ponownie.' };
   const seniors = filterSeniorPlayers(rows);
   const squad = seniors.length > 0 ? resolveClubSquad(club, seniors).players : [];
-  const role = emergencyNeed(squad, utcDateString());
+  const role = emergencyNeed(squad, gameDateString());
   if (!role) return { error: NOT_NEEDED };
   if (role === 'recall') return { error: RECALL };
   const admin = tryAdminClient();

@@ -29,7 +29,33 @@ export function countPlayedInList(fixtures: readonly { readonly status: string }
   return n;
 }
 
-/** UTC calendar date `YYYY-MM-DD` (Training Thin day slot). */
-export function utcDateString(date: Date = new Date()): string {
-  return date.toISOString().slice(0, 10);
+/** Time zone of the game calendar: daily limits reset at Polish midnight. */
+export const GAME_TIME_ZONE = 'Europe/Warsaw';
+
+const GAME_PARTS = new Intl.DateTimeFormat('en-GB', {
+  timeZone: GAME_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+function gameParts(date: Date): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of GAME_PARTS.formatToParts(date)) out[part.type] = part.value;
+  return out;
+}
+
+/** Game calendar day `YYYY-MM-DD` in Polish time (training, energy, academy day slot). */
+export function gameDateString(date: Date = new Date()): string {
+  const p = gameParts(date);
+  return `${p.year}-${p.month}-${p.day}`;
+}
+
+/** Minutes since Polish midnight. */
+export function gameMinutesOfDay(date: Date = new Date()): number {
+  const p = gameParts(date);
+  return Number(p.hour) * 60 + Number(p.minute);
 }

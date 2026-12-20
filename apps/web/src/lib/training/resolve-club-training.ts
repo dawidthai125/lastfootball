@@ -1,4 +1,4 @@
-import { hasPlayedUnlock, utcDateString } from '@/lib/fixtures/played-unlock';
+import { hasPlayedUnlock, gameDateString } from '@/lib/fixtures/played-unlock';
 import { resolveMoraleHint } from '@/lib/squad/morale-hint';
 import type { PlayerRowDto } from '@/lib/squad/types';
 import { filterSeniorPlayers } from '@/lib/squad/types';
@@ -58,7 +58,7 @@ function readinessOf(players: readonly PlayerRowDto[]): TrainingReadinessDto {
  */
 export function resolveClubTraining(input: ResolveClubTrainingInput): TrainingDto {
   const seniors = filterSeniorPlayers(input.activePlayers);
-  const today = input.today ?? utcDateString();
+  const today = input.today ?? gameDateString();
   const unlocked = hasPlayedUnlock(input.playedCount, TRAINING_THIN.UNLOCK_AFTER_PLAYED);
   const readiness = readinessOf(seniors.filter((p) => p.onLoan !== true));
 

@@ -2,6 +2,7 @@ import type { EngineEvent, FormationCode, MatchSession, MatchState } from '@last
 import { createPauseMatchCommand, createResumeMatchCommand } from '@lastfootball/lfe';
 
 import type { Fixture } from '@/data/fixtures';
+import { gameDateString } from '@/lib/fixtures/played-unlock';
 import type { LiveEventKind, LiveMatchBundle } from '@/data/fixtures';
 import { createSessionFromFirstMatch } from '@/lib/first-match/create-session';
 import { FIRST_MATCH_ID } from '@/lib/first-match/constants';
@@ -104,8 +105,8 @@ export class LiveMatchRuntime {
   readonly shell: LiveMatchBundle;
   readonly replayBuffer: ReplayBuffer;
   readonly replay: ReplayController;
-  /** UTC day the match opened on; see kickoffDay(). */
-  readonly startedOn = new Date().toISOString().slice(0, 10);
+  /** Game day (Polish time) the match opened on; see kickoffDay(). */
+  readonly startedOn = gameDateString();
 
   /** Minute the match went on from, or null for a match from the start. */
   resumedMinute: number | null = null;

@@ -90,7 +90,7 @@ export type PlayerRowDto = {
   readonly joinedAt?: string | null;
   /** Matches in the starting eleven since he joined the seniors (D134). */
   readonly seniorMatches?: number;
-  /** UTC day of the last academy training. */
+  /** Game day (Polish time) of the last academy training. */
   readonly academyTrainedOn?: string | null;
   readonly academyGain?: number;
   readonly academyGainSeason?: number | null;

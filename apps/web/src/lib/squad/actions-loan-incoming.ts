@@ -4,7 +4,7 @@ import { serverDb, tryAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
 
 import { env } from '@/config/env';
-import { utcDateString } from '@/lib/fixtures/played-unlock';
+import { gameDateString } from '@/lib/fixtures/played-unlock';
 import { OPEN_MATCH_PLAYER_ERROR, playsInOpenMatch } from '@/lib/match/kickoff-store';
 import {
   incomingLoanBlock,
@@ -87,7 +87,7 @@ export async function acceptIncomingLoan(
       loanedIn: r.loaned_in === true,
       loanPartnerLabel: r.loan_partner_label,
     })),
-    today: utcDateString(),
+    today: gameDateString(),
   }).find((o) => o.offerId === offerId);
   if (!offer) return { error: OFFER_GONE };
   // Ids of players who left stay taken, their numbers do not.
