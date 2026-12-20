@@ -8,7 +8,7 @@ import type { Matches } from '@/lib/types';
 import { useShop } from '@/shop/context';
 import { Body, Button, Card, Crest, Fact, Heading, Notice, Page } from '@/ui/kit';
 import { MatchSides } from '@/ui/match-card';
-import { color } from '@/ui/theme';
+import { color, TAB_EDGES } from '@/ui/theme';
 
 export default function ClubScreen() {
   const club = useClub();
@@ -21,6 +21,7 @@ export default function ClubScreen() {
 
   return (
     <Page
+      edges={TAB_EDGES}
       onRefresh={() => {
         void refresh();
         void reload();

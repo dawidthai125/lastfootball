@@ -49,10 +49,13 @@ export function Body({
   );
 }
 
-/** One scrolling page. Screens under the native title bar leave the top edge to it. */
+/**
+ * One scrolling page. Screens under the native title bar leave the top edge to it, and tabs leave
+ * the bottom edge to the tab bar. A footer takes the bottom edge, so its colour reaches the end.
+ */
 export function Page({
   children,
-  edges = ['left', 'right'],
+  edges = ['left', 'right', 'bottom'],
   onRefresh,
   refreshing = false,
   footer,
@@ -66,7 +69,8 @@ export function Page({
   const { page, space: keyboard, column } = useKeyboardSpace();
   const beside = column ? ({ width: column, alignSelf: 'flex-start' } as const) : null;
   // The keyboard already covers the system bar at the bottom: no second space for it.
-  const safe = keyboard > 0 ? edges.filter((edge) => edge !== 'bottom') : edges;
+  const system = keyboard === 0 && edges.includes('bottom');
+  const safe = system && !footer ? edges : edges.filter((edge) => edge !== 'bottom');
   return (
     <View ref={page} collapsable={false} style={[styles.page, { paddingBottom: keyboard }]}>
       <SafeAreaView style={styles.page} edges={safe}>
@@ -86,7 +90,11 @@ export function Page({
         >
           {children}
         </ScrollView>
-        {footer ? <View style={[styles.footer, beside]}>{footer}</View> : null}
+        {footer ? (
+          <SafeAreaView edges={system ? ['bottom'] : []} style={[styles.footer, beside]}>
+            {footer}
+          </SafeAreaView>
+        ) : null}
       </SafeAreaView>
     </View>
   );

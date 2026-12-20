@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Body, Page } from '@/ui/kit';
-import { color, space } from '@/ui/theme';
+import { color, space, TAB_EDGES } from '@/ui/theme';
 
 const LINKS: readonly {
   readonly href: '/training' | '/shop' | '/account';
@@ -29,7 +29,7 @@ const LINKS: readonly {
 
 export default function MoreScreen() {
   return (
-    <Page>
+    <Page edges={TAB_EDGES}>
       {LINKS.map(({ href, title, text, icon }) => (
         <Pressable
           key={href}

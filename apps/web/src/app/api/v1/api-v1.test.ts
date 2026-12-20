@@ -420,6 +420,26 @@ describe('api/v1 steps', () => {
     expect(state.writes).toEqual([]);
   });
 
+  it.each(['INJURED', 'SUSPENDED'])(
+    'blocks a match with a starter who is %s, and opens it without one',
+    async (status) => {
+      const starter = state.tables.players!.find(
+        (row) => row.club_id === ANNA_CLUB && row.starter,
+      )!;
+      const read = async () => (await call(readMatch, { token: ANNA, id: ANNA_MATCH })).body.data;
+      expect((await read())?.block).toBeNull();
+
+      starter.status = status;
+      const block = (await read())?.block;
+      expect(block).toContain('kontuzji lub zawieszenia');
+      expect((await call(readSquad, { token: ANNA })).body.data?.lineupProblem).toBe(block);
+      const play = await call(playMatch, { token: ANNA, id: ANNA_MATCH, body: {} });
+      expect(play.status).toBe(409);
+      expect(play.body.error).toEqual({ code: 'conflict', message: block });
+      expect(state.writes).toEqual([]);
+    },
+  );
+
   it('plays the first match on the server and tells its score', async () => {
     state.tables.clubs!.find((row) => row.id === ANNA_CLUB)!.first_match_completed_at = null;
     const first = await call(playMatch, { token: ANNA, id: 'first', body: {} });

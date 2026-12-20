@@ -24,5 +24,13 @@ export const font = {
   bold: 'SourceSans3_600SemiBold',
 } as const;
 
+/** The edges of a page in a tab: the tab bar already stands above the system bar. */
+export const TAB_EDGES = ['left', 'right'] as const;
+
+/** Width of a column of short texts. It grows with the text size of the phone, so none wraps. */
+export function columnWidth(least: number, text: number, fontScale: number): number {
+  return Math.max(least, Math.ceil(text * fontScale));
+}
+
 /** The smallest touch target, in dp. */
 export const TOUCH = 48;

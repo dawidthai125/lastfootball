@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
+import { Pressable, SectionList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { playerNote } from '@/lib/format';
 import { api, useAction, useLoad } from '@/lib/game';
 import { canStart, LINEUP_SIZE, sameLineup, startersOf, toggleStarter } from '@/lib/lineup';
 import type { Player, Squad } from '@/lib/types';
 import { Body, Button, Failure, Loading, Notice } from '@/ui/kit';
-import { color, font, space, TOUCH } from '@/ui/theme';
+import { color, columnWidth, font, space, TOUCH } from '@/ui/theme';
 
 export default function SquadScreen() {
   const { data, error, loading, reload } = useLoad<Squad>('/squad');
@@ -108,6 +108,14 @@ function PlayerRow({
   locked: boolean;
   onPress: () => void;
 }) {
+  const { fontScale, width } = useWindowDimensions();
+  // Big text on a phone: the energy goes under the name, or names would break in the middle.
+  const narrow = width / fontScale < 300;
+  const energy = (
+    <Body small tone={player.energy < 50 ? 'warn' : 'muted'}>
+      energia {player.energy}
+    </Body>
+  );
   const note = playerNote(player);
   return (
     <Pressable
@@ -119,7 +127,9 @@ function PlayerRow({
       onPress={onPress}
       style={[styles.row, on && { borderColor: color.gold }, locked && !on && styles.locked]}
     >
-      <Text style={styles.position}>{player.position}</Text>
+      <Text style={[styles.position, { width: columnWidth(36, 24, fontScale) }]}>
+        {player.position}
+      </Text>
       <View style={{ flex: 1 }}>
         <Body bold tone="text">
           {player.name}
@@ -128,12 +138,11 @@ function PlayerRow({
         <Body small tone={note ? 'warn' : 'muted'}>
           {note ?? `${player.age} l. · nr ${player.shirtNumber}`}
         </Body>
+        {narrow ? energy : null}
       </View>
       <View style={styles.numbers}>
         <Text style={styles.skill}>{player.skill}</Text>
-        <Body small tone={player.energy < 50 ? 'warn' : 'muted'}>
-          energia {player.energy}
-        </Body>
+        {narrow ? null : energy}
       </View>
       <Text style={[styles.mark, { color: on ? color.gold : color.border }]}>{on ? '●' : '○'}</Text>
     </Pressable>
@@ -154,7 +163,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.panel,
   },
   locked: { opacity: 0.6 },
-  position: { width: 36, color: color.gold, fontFamily: font.heading, fontSize: 14 },
+  position: { color: color.gold, fontFamily: font.heading, fontSize: 14 },
   numbers: { alignItems: 'flex-end' },
   skill: { color: color.text, fontFamily: font.heading, fontSize: 18 },
   mark: { fontSize: 20 },
