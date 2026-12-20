@@ -108,7 +108,14 @@ function PlayerRow({
   locked: boolean;
   onPress: () => void;
 }) {
-  const { fontScale } = useWindowDimensions();
+  const { fontScale, width } = useWindowDimensions();
+  // Big text on a phone: the energy goes under the name, or names would break in the middle.
+  const narrow = width / fontScale < 300;
+  const energy = (
+    <Body small tone={player.energy < 50 ? 'warn' : 'muted'}>
+      energia {player.energy}
+    </Body>
+  );
   const note = playerNote(player);
   return (
     <Pressable
@@ -131,12 +138,11 @@ function PlayerRow({
         <Body small tone={note ? 'warn' : 'muted'}>
           {note ?? `${player.age} l. · nr ${player.shirtNumber}`}
         </Body>
+        {narrow ? energy : null}
       </View>
       <View style={styles.numbers}>
         <Text style={styles.skill}>{player.skill}</Text>
-        <Body small tone={player.energy < 50 ? 'warn' : 'muted'}>
-          energia {player.energy}
-        </Body>
+        {narrow ? null : energy}
       </View>
       <Text style={[styles.mark, { color: on ? color.gold : color.border }]}>{on ? '●' : '○'}</Text>
     </Pressable>
