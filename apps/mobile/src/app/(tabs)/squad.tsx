@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
+import { Pressable, SectionList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { playerNote } from '@/lib/format';
 import { api, useAction, useLoad } from '@/lib/game';
 import { canStart, LINEUP_SIZE, sameLineup, startersOf, toggleStarter } from '@/lib/lineup';
 import type { Player, Squad } from '@/lib/types';
 import { Body, Button, Failure, Loading, Notice } from '@/ui/kit';
-import { color, font, space, TOUCH } from '@/ui/theme';
+import { color, columnWidth, font, space, TOUCH } from '@/ui/theme';
 
 export default function SquadScreen() {
   const { data, error, loading, reload } = useLoad<Squad>('/squad');
@@ -108,6 +108,7 @@ function PlayerRow({
   locked: boolean;
   onPress: () => void;
 }) {
+  const { fontScale } = useWindowDimensions();
   const note = playerNote(player);
   return (
     <Pressable
@@ -119,7 +120,9 @@ function PlayerRow({
       onPress={onPress}
       style={[styles.row, on && { borderColor: color.gold }, locked && !on && styles.locked]}
     >
-      <Text style={styles.position}>{player.position}</Text>
+      <Text style={[styles.position, { width: columnWidth(36, 24, fontScale) }]}>
+        {player.position}
+      </Text>
       <View style={{ flex: 1 }}>
         <Body bold tone="text">
           {player.name}
@@ -154,7 +157,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.panel,
   },
   locked: { opacity: 0.6 },
-  position: { width: 36, color: color.gold, fontFamily: font.heading, fontSize: 14 },
+  position: { color: color.gold, fontFamily: font.heading, fontSize: 14 },
   numbers: { alignItems: 'flex-end' },
   skill: { color: color.text, fontFamily: font.heading, fontSize: 18 },
   mark: { fontSize: 20 },
