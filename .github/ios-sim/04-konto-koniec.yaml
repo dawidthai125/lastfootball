@@ -64,13 +64,13 @@ appId: pl.lastfootball.app
 - inputText: "USUŃ"
 - waitForAnimationToEnd:
     timeout: 8000
+- swipe:
+    start: "50%,42%"
+    end: "50%,16%"
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 8000
 - takeScreenshot: "23-usuwanie"
-- hideKeyboard:
-    optional: true
-- scrollUntilVisible:
-    element: "Usuń konto na zawsze"
-    direction: DOWN
-    timeout: 30000
 - tapOn:
     text: "Usuń konto na zawsze"
 - extendedWaitUntil:
