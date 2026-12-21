@@ -24,10 +24,10 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 24 }
       - id: app
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: ${{ env.APP }}
-          key: sim-app-${{ hashFiles('apps/mobile/src/**', 'apps/mobile/app.json', 'apps/mobile/package-lock.json') }}
+          key: sim-app-signed-${{ hashFiles('apps/mobile/src/**', 'apps/mobile/app.json', 'apps/mobile/package-lock.json') }}
       - name: Build
         if: steps.app.outputs.cache-hit != 'true'
         working-directory: apps/mobile
@@ -38,14 +38,22 @@ jobs:
           (cd ios && pod install)
           xcodebuild build -workspace ios/LastFootball.xcworkspace -scheme LastFootball \
             -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build/sim ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath build/sim ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM='' \
             COMPILER_INDEX_STORE_ENABLE=NO DEBUG_INFORMATION_FORMAT=dwarf GCC_OPTIMIZATION_LEVEL=0 \
             SWIFT_OPTIMIZATION_LEVEL=-Onone > /tmp/build.log 2>&1 || { tail -60 /tmp/build.log; exit 1; }
+      - name: Signature
+        run: codesign -dv --entitlements - "$APP" 2>&1 | head -20
+      - if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.APP }}
+          key: ${{ steps.app.outputs.cache-primary-key }}
       - name: Maestro
         run: |
           curl -fsSL -o /tmp/m.zip https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip
           unzip -q /tmp/m.zip -d "$HOME" && echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
       - name: Play
+        timeout-minutes: 25
         run: |
           mkdir -p out && cd out
           node ../.github/ios-sim/fake-api.mjs > server.log 2>&1 &
@@ -57,12 +65,14 @@ jobs:
           xcrun simctl io "$ID" recordVideo --codec=h264 --force film.mov & REC=$!
           bad=0
           for f in ../.github/ios-sim/0*.yaml; do
-            maestro --device "$ID" test "$f" 2>&1 | tee -a maestro.log | tail -60
-            [ "${PIPESTATUS[0]}" = 0 ] || { bad=1; n=$(basename "$f" .yaml); xcrun simctl io "$ID" screenshot "blad-$n.png"; maestro --device "$ID" hierarchy > "blad-$n.json" 2>/dev/null || true; }
+            date -u +"%T $f" | tee -a czasy.log
+            perl -e 'alarm 360; exec @ARGV' maestro --device "$ID" test "$f" 2>&1 | tee -a maestro.log | tail -60
+            [ "${PIPESTATUS[0]}" = 0 ] || { bad=1; n=$(basename "$f" .yaml); xcrun simctl io "$ID" screenshot "blad-$n.png"; maestro --device "$ID" hierarchy > "blad-$n.json" 2>/dev/null || true; [ "$n" = 01-konto ] && break; }
           done
-          kill -INT $REC; wait $REC || true
+          kill -INT $REC; for i in $(seq 20); do kill -0 $REC 2>/dev/null || break; sleep 1; done; kill -9 $REC 2>/dev/null || true
           cp -R "$HOME/Library/Logs/DiagnosticReports" crashes 2>/dev/null || true
-          find ../ -name '[0-9][0-9]-*.png' -not -path '*/node_modules/*' -not -path '*/out/*' -exec cp {} . \; || true
+          find "$HOME/.maestro/tests" . ../ -maxdepth 6 -name '[0-9][0-9]-*.png' -not -path '*/docs/*' -not -path '*/node_modules/*' -exec cp -n {} . \; 2>/dev/null || true
+          xcrun simctl spawn "$ID" log show --last 25m --style compact --predicate 'process == "LastFootball" AND messageType >= 16' 2>/dev/null | tail -300 > app.log || true
           cat api.log; ls; exit $bad
       - uses: actions/upload-artifact@v4
         if: always()
