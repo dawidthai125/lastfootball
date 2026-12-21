@@ -87,6 +87,8 @@ function Screens() {
       <Stack.Protected redirectTo={home} guard={step === 'ready'}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="match/[id]" options={{ title: 'Mecz' }} />
+        <Stack.Screen name="rival/[id]" options={{ title: 'Klub rywala' }} />
+        <Stack.Screen name="hidden-clubs" options={{ title: 'Ukryte kluby' }} />
         <Stack.Screen name="training" options={{ title: 'Trening' }} />
         <Stack.Screen name="shop" options={{ title: 'Sklep' }} />
       </Stack.Protected>

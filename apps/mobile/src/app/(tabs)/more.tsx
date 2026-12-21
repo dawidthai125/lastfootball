@@ -7,7 +7,7 @@ import { Body, Page } from '@/ui/kit';
 import { color, space, TAB_EDGES } from '@/ui/theme';
 
 const LINKS: readonly {
-  readonly href: '/training' | '/shop' | '/account';
+  readonly href: '/training' | '/shop' | '/hidden-clubs' | '/account';
   readonly title: string;
   readonly text: string;
   readonly icon: ComponentProps<typeof Ionicons>['name'];
@@ -19,6 +19,12 @@ const LINKS: readonly {
     icon: 'barbell-outline',
   },
   { href: '/shop', title: 'Sklep', text: 'Dodatki, które nie zmieniają gry', icon: 'cart-outline' },
+  {
+    href: '/hidden-clubs',
+    title: 'Ukryte kluby',
+    text: 'Kluby graczy, których nazw nie chcesz widzieć',
+    icon: 'eye-off-outline',
+  },
   {
     href: '/account',
     title: 'Konto',

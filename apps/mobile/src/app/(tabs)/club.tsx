@@ -7,7 +7,7 @@ import { useClub, useGame, useLoad } from '@/lib/game';
 import type { Matches } from '@/lib/types';
 import { useShop } from '@/shop/context';
 import { Body, Button, Card, Crest, Fact, Heading, Notice, Page } from '@/ui/kit';
-import { MatchSides } from '@/ui/match-card';
+import { MatchSides, RivalButton } from '@/ui/match-card';
 import { color, TAB_EDGES } from '@/ui/theme';
 
 export default function ClubScreen() {
@@ -58,6 +58,7 @@ export default function ClubScreen() {
         <>
           <Heading style={{ fontSize: 18 }}>Następny mecz</Heading>
           <MatchSides match={next} club={club} />
+          <RivalButton match={next} />
           {data?.nextMatchBlock ? <Notice tone="warn" text={data.nextMatchBlock} /> : null}
           <Button
             label="Przejdź do meczu"

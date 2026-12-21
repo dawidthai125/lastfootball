@@ -4,6 +4,7 @@ import type { ClubDto } from '@/lib/club/types';
 import { toUiFixture } from '@/lib/fixtures/to-ui-fixture';
 import type { FixtureDto } from '@/lib/fixtures/types';
 import { resolveLeagueTierLabel } from '@/lib/league/league-tier';
+import { playerRivalId, withoutHiddenName } from '@/lib/moderation/hidden-clubs';
 import type { SquadPlayerDto } from '@/lib/squad/types';
 
 /** What the phone gets. Fields are named one by one, so nothing new leaks by accident. */
@@ -56,14 +57,22 @@ export function playerView(player: SquadPlayerDto) {
   };
 }
 
-export function matchView(dto: FixtureDto, club: ClubDto) {
+export function matchView(source: FixtureDto, club: ClubDto, hidden: ReadonlySet<string>) {
+  const dto = withoutHiddenName(source, hidden);
+  const rivalId = playerRivalId(dto);
   const fixture = toUiFixture(dto, club);
   return {
     id: dto.id,
     round: fixture.whenLabel,
     competition: dto.competition,
     competitionLabel: fixture.competitionLabel,
-    opponent: { name: dto.opponent.name, shortName: dto.opponent.shortName },
+    opponent: {
+      name: dto.opponent.name,
+      shortName: dto.opponent.shortName,
+      /** Only for a club of another player: it can be reported and hidden. */
+      playerClubId: rivalId,
+      hidden: rivalId !== null && hidden.has(rivalId),
+    },
     isHome: dto.isHome,
     stadium: fixture.stadium,
     status: dto.status,

@@ -21,6 +21,7 @@
 
 - `/api/v1` sends no CORS headers: the phone app does not need them, and other sites must not call it
 - `/api/v1` accepts only a Bearer token, never cookies, so it needs no CSRF protection
+- Report and hide in `/api/v1` name a match of the caller, never a club id; `hidden_clubs` is readable only by the server
 
 ## Auth flow (planned)
 

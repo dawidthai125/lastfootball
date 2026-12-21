@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { api, useAction, useClub, useGame, useLoad } from '@/lib/game';
 import type { Match, PlayResult } from '@/lib/types';
 import { Body, Button, Card, Failure, Loading, Notice, Option, Page } from '@/ui/kit';
-import { MatchSides, outcomeText } from '@/ui/match-card';
+import { MatchSides, outcomeText, RivalButton } from '@/ui/match-card';
 
 const FORMATIONS = ['4-4-2', '4-3-3'] as const;
 
@@ -31,6 +31,7 @@ export default function MatchScreen() {
           {outcome.label}
         </Body>
       ) : null}
+      <RivalButton match={match} />
       {match.note ? <Body tone="muted">{match.note}</Body> : null}
       {match.status === 'played' ? null : block ? (
         <>

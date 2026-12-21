@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (MOBILE-APP-01, report and hide)
+
+- Phone app: report or hide the club of another player from the match list, the match and the club screen · list of hidden clubs with undo · migration `20261221120000_hidden_clubs.sql` before the deploy
+- Codemagic: workflow for a simulator build, no signing and no store
+
 ### Added (MOBILE-APP-01, stage 3)
 
 - Phone app in `apps/mobile` (Expo): sign-in, club, squad, matches, table, training, shop, account deletion · not in the stores · screens in `docs/implementation/mobile-screens/`
