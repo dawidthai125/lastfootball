@@ -1,0 +1,95 @@
+appId: pl.lastfootball.app
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Przejdź do meczu"
+    timeout: 30000
+- tapOn:
+    text: "Mecze.*"
+- extendedWaitUntil:
+    visible: ".*Orły Testowe – Klub Symulator.*"
+    timeout: 30000
+- takeScreenshot: "06-mecze-flaga"
+- tapOn:
+    text: "Zgłoś lub ukryj klub Orły Testowe"
+- extendedWaitUntil:
+    visible: "Zgłoś klub"
+    timeout: 30000
+- takeScreenshot: "07-klub-rywala"
+- tapOn:
+    text: "Zgłoś klub"
+- extendedWaitUntil:
+    visible: "Wyślij zgłoszenie"
+    timeout: 30000
+- tapOn:
+    text: "Nieuczciwa gra"
+- tapOn:
+    text: "Co się stało.*"
+    index: 1
+- inputText: "Test zgloszenia"
+- pressKey: Enter
+- takeScreenshot: "08-zgloszenie"
+- scrollUntilVisible:
+    element: "Wyślij zgłoszenie"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: "Wyślij zgłoszenie"
+- extendedWaitUntil:
+    visible: "Dziękujemy. Sprawdzimy to."
+    timeout: 30000
+- takeScreenshot: "09-wyslane"
+- scrollUntilVisible:
+    element: "Ukryj klub"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: "Ukryj klub"
+- extendedWaitUntil:
+    visible: "Pokaż klub"
+    timeout: 30000
+- takeScreenshot: "10-ukryty"
+- tapOn:
+    point: "8%,9%"
+- extendedWaitUntil:
+    visible: ".*Ukryty klub – Klub Symulator.*"
+    timeout: 30000
+- assertNotVisible: ".*Orły Testowe.*"
+- takeScreenshot: "11-lista-ukryta"
+- tapOn:
+    text: ".*Ukryty klub – Klub Symulator.*"
+- extendedWaitUntil:
+    visible: "Pokaż lub zgłoś klub"
+    timeout: 30000
+- assertNotVisible: ".*Orły.*"
+- takeScreenshot: "12-mecz-ukryty"
+- tapOn:
+    point: "8%,9%"
+- stopApp
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Przejdź do meczu"
+    timeout: 30000
+- tapOn:
+    text: "Więcej.*"
+- tapOn:
+    text: "Ukryte kluby.*"
+- extendedWaitUntil:
+    visible: "Orły Testowe"
+    timeout: 30000
+- takeScreenshot: "13-ukryte-kluby"
+- tapOn:
+    text: "Pokaż klub"
+- extendedWaitUntil:
+    visible: "Nie ukrywasz żadnego klubu."
+    timeout: 30000
+- takeScreenshot: "14-pokazany"
+- tapOn:
+    point: "8%,9%"
+- tapOn:
+    text: "Mecze.*"
+- extendedWaitUntil:
+    visible: ".*Orły Testowe – Klub Symulator.*"
+    timeout: 30000

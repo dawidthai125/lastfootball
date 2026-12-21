@@ -1,0 +1,59 @@
+appId: pl.lastfootball.app
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "Zaloguj się"
+    timeout: 30000
+- takeScreenshot: "01-logowanie"
+- tapOn:
+    text: "E-mail"
+    index: 1
+- inputText: "kibic@example.test"
+- tapOn:
+    text: "Hasło"
+    index: 1
+- inputText: "zle"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Nieprawidłowy e-mail lub hasło."
+    timeout: 30000
+- takeScreenshot: "02-zle-haslo"
+- tapOn:
+    text: "Hasło"
+    index: 1
+- eraseText: 20
+- inputText: "probne-haslo-1"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Nazwa klubu"
+    timeout: 30000
+- tapOn:
+    text: "Nazwa klubu"
+    index: 1
+- inputText: "Klub Symulator"
+- tapOn:
+    text: "Skrót"
+    index: 1
+- inputText: "SYM"
+- hideKeyboard:
+    optional: true
+- takeScreenshot: "03-zakladanie"
+- tapOn:
+    text: "Załóż klub"
+- extendedWaitUntil:
+    visible: "Zagraj pierwszy mecz"
+    timeout: 30000
+- takeScreenshot: "04-pierwszy-mecz"
+- tapOn:
+    text: "Zagraj pierwszy mecz"
+- extendedWaitUntil:
+    visible: "Wejdź do klubu"
+    timeout: 30000
+- tapOn:
+    text: "Wejdź do klubu"
+- extendedWaitUntil:
+    visible: "Przejdź do meczu"
+    timeout: 30000
+- takeScreenshot: "05-klub"

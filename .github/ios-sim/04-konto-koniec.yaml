@@ -1,0 +1,80 @@
+appId: pl.lastfootball.app
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Klub Symulator"
+    timeout: 30000
+- tapOn:
+    text: "Więcej.*"
+- tapOn:
+    text: "Konto.*"
+- extendedWaitUntil:
+    visible: "kibic@example.test"
+    timeout: 30000
+- takeScreenshot: "21-konto"
+- tapOn:
+    text: "Wyloguj się"
+- extendedWaitUntil:
+    visible: "Załóż konto na stronie"
+    timeout: 30000
+- takeScreenshot: "22-wylogowany"
+- tapOn:
+    text: "E-mail"
+    index: 1
+- inputText: "kibic@example.test"
+- tapOn:
+    text: "Hasło"
+    index: 1
+- inputText: "probne-haslo-1"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Klub Symulator"
+    timeout: 30000
+- tapOn:
+    text: "Więcej.*"
+- tapOn:
+    text: "Konto.*"
+- scrollUntilVisible:
+    element: "Chcę usunąć konto"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: "Chcę usunąć konto"
+- scrollUntilVisible:
+    element: "Usuń konto na zawsze"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: "Hasło"
+    index: 1
+- inputText: "probne-haslo-1"
+- tapOn:
+    text: "Wpisz słowo USUŃ"
+    index: 1
+- inputText: "USUŃ"
+- takeScreenshot: "23-usuwanie"
+- hideKeyboard:
+    optional: true
+- scrollUntilVisible:
+    element: "Usuń konto na zawsze"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: "Usuń konto na zawsze"
+- extendedWaitUntil:
+    visible: "Załóż konto na stronie"
+    timeout: 30000
+- tapOn:
+    text: "E-mail"
+    index: 1
+- inputText: "kibic@example.test"
+- tapOn:
+    text: "Hasło"
+    index: 1
+- inputText: "probne-haslo-1"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Nieprawidłowy e-mail lub hasło."
+    timeout: 30000
+- takeScreenshot: "24-konto-usuniete"

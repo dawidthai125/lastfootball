@@ -1,0 +1,72 @@
+appId: pl.lastfootball.app
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Przejdź do meczu"
+    timeout: 30000
+- tapOn:
+    text: "Skład.*"
+- extendedWaitUntil:
+    visible: "Zawodnik Próbny 1, .*"
+    timeout: 30000
+- tapOn:
+    text: "Zawodnik Próbny 2, .*"
+- scrollUntilVisible:
+    element: "Zawodnik Próbny 13, .*"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: "Zawodnik Próbny 13, .*"
+- extendedWaitUntil:
+    visible: "Wybrano 11 z 11"
+    timeout: 30000
+- takeScreenshot: "15-sklad"
+- tapOn:
+    text: "Zapisz skład"
+- extendedWaitUntil:
+    notVisible: "Zapisz skład"
+    timeout: 15000
+- tapOn:
+    text: "Mecze.*"
+- tapOn:
+    text: "2. kolejka.*"
+- extendedWaitUntil:
+    visible: "Zagraj mecz"
+    timeout: 30000
+- takeScreenshot: "16-mecz"
+- tapOn:
+    text: "Zagraj mecz"
+- extendedWaitUntil:
+    visible: "Wygrana"
+    timeout: 30000
+- takeScreenshot: "17-wynik"
+- tapOn:
+    point: "8%,9%"
+- tapOn:
+    text: "Tabela.*"
+- extendedWaitUntil:
+    visible: "1. Klub Symulator.*"
+    timeout: 30000
+- takeScreenshot: "18-tabela"
+- tapOn:
+    text: "Więcej.*"
+- tapOn:
+    text: "Trening.*"
+- extendedWaitUntil:
+    visible: "Przeprowadź trening"
+    timeout: 30000
+- tapOn:
+    text: "Przeprowadź trening"
+- extendedWaitUntil:
+    visible: "Trening wykonany."
+    timeout: 30000
+- takeScreenshot: "19-trening"
+- tapOn:
+    point: "8%,9%"
+- tapOn:
+    text: "Sklep.*"
+- extendedWaitUntil:
+    visible: "Odznaka kibica"
+    timeout: 30000
+- takeScreenshot: "20-sklep"

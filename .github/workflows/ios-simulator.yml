@@ -1,0 +1,69 @@
+# Temporary: runs the phone app in the iPhone simulator against invented data. No secrets, no store.
+name: iPhone simulator check
+on:
+  push:
+    branches: [tmp/ios-simulator-check]
+permissions:
+  contents: read
+concurrency:
+  group: ios-simulator
+  cancel-in-progress: true
+jobs:
+  simulator:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_API_URL: http://localhost:4010
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+      APP: apps/mobile/build/sim/Build/Products/Release-iphonesimulator/LastFootball.app
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - id: app
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.APP }}
+          key: sim-app-${{ hashFiles('apps/mobile/src/**', 'apps/mobile/app.json', 'apps/mobile/package-lock.json') }}
+      - name: Build
+        if: steps.app.outputs.cache-hit != 'true'
+        working-directory: apps/mobile
+        run: |
+          set -eo pipefail
+          npm ci --no-audit --no-fund
+          npx expo prebuild -p ios --no-install
+          (cd ios && pod install)
+          xcodebuild build -workspace ios/LastFootball.xcworkspace -scheme LastFootball \
+            -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/sim ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO DEBUG_INFORMATION_FORMAT=dwarf GCC_OPTIMIZATION_LEVEL=0 \
+            SWIFT_OPTIMIZATION_LEVEL=-Onone > /tmp/build.log 2>&1 || { tail -60 /tmp/build.log; exit 1; }
+      - name: Maestro
+        run: |
+          curl -fsSL -o /tmp/m.zip https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip
+          unzip -q /tmp/m.zip -d "$HOME" && echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
+      - name: Play
+        run: |
+          mkdir -p out && cd out
+          node ../.github/ios-sim/fake-api.mjs > server.log 2>&1 &
+          ID=$(xcrun simctl create lf 'iPhone 17' com.apple.CoreSimulator.SimRuntime.iOS-27-2)
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b | tail -1
+          xcrun simctl spawn "$ID" defaults write -g AppleLanguages -array pl
+          xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100
+          xcrun simctl install "$ID" "../$APP"
+          xcrun simctl io "$ID" recordVideo --codec=h264 --force film.mov & REC=$!
+          bad=0
+          for f in ../.github/ios-sim/0*.yaml; do
+            maestro --device "$ID" test "$f" 2>&1 | tee -a maestro.log | tail -60
+            [ "${PIPESTATUS[0]}" = 0 ] || { bad=1; n=$(basename "$f" .yaml); xcrun simctl io "$ID" screenshot "blad-$n.png"; maestro --device "$ID" hierarchy > "blad-$n.json" 2>/dev/null || true; }
+          done
+          kill -INT $REC; wait $REC || true
+          cp -R "$HOME/Library/Logs/DiagnosticReports" crashes 2>/dev/null || true
+          find ../ -name '[0-9][0-9]-*.png' -not -path '*/node_modules/*' -not -path '*/out/*' -exec cp {} . \; || true
+          cat api.log; ls; exit $bad
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: out, path: out, retention-days: 3 }
