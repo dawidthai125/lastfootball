@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { useFocusEffect } from 'expo-router';
+import { useIsFocused } from 'expo-router';
 
 import { createApi, messageOf } from './api';
 import { API_URL } from './config';
@@ -91,6 +91,17 @@ export function useClub(): Club | null {
   return useGame().me?.club ?? null;
 }
 
+/**
+ * Runs each time the screen comes to the front. Unlike `useFocusEffect` it reads the focus of this
+ * render: on iOS that one missed a screen opened by a change of the account step.
+ */
+export function useOnFront(run: () => unknown) {
+  const front = useIsFocused();
+  useEffect(() => {
+    if (front) run();
+  }, [front, run]);
+}
+
 /** Loads data each time the screen comes to the front. Old data stays visible meanwhile. */
 export function useLoad<T>(path: string) {
   const [data, setData] = useState<T | null>(null);
@@ -113,11 +124,7 @@ export function useLoad<T>(path: string) {
     }
   }, [path]);
 
-  useFocusEffect(
-    useCallback(() => {
-      void reload();
-    }, [reload]),
-  );
+  useOnFront(reload);
 
   return { data, error, loading, reload };
 }

@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed (MOBILE-APP-01, first match)
 
-- Phone app: the club screen showed no next match right after the first match, until the next start · found in the iPhone simulator
+- Phone app on iPhone: the club screen showed no next match right after the first match, until the screen was opened again · found in the iPhone simulator
 
 ### Added (MOBILE-APP-01, report and hide)
 
