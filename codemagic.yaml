@@ -1,6 +1,6 @@
 # iPhone build for TestFlight. Started by hand only, nothing here sends the app to review.
 # Build time: React Native and Expo come precompiled (the default in apps/mobile), one device
-# build, no simulator build and no tests (GitHub checks them). Target: under 8 minutes.
+# build and no tests (GitHub checks them). Target: under 8 minutes.
 workflows:
   lastfootball-ios:
     name: Last Football iOS (TestFlight)
@@ -45,3 +45,51 @@ workflows:
         auth: integration
         submit_to_testflight: false
         submit_to_app_store: false
+
+  # The same app for the iPhone simulator (Codemagic App Preview): no signing, no store.
+  # Build time: one architecture, no archive, no debug symbol files, no compiler optimisation.
+  # The game code is the same release bundle. Target: under 8 minutes.
+  lastfootball-ios-simulator:
+    name: Last Football iOS (simulator)
+    instance_type: mac_mini_m2
+    max_build_duration: 15
+    working_directory: apps/mobile
+    environment:
+      node: 24
+      xcode: 27.2
+      vars:
+        EXPO_NO_TELEMETRY: '1'
+        CI: '1'
+    scripts:
+      - name: Packages
+        script: npm ci --no-audit --no-fund
+      - name: iOS project
+        script: npx expo prebuild -p ios --no-install
+      - name: Pods
+        script: cd ios && pod install
+      - name: Build
+        script: |
+          set -eo pipefail
+          xcodebuild build \
+            -workspace ios/LastFootball.xcworkspace \
+            -scheme LastFootball \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/sim \
+            -showBuildTimingSummary \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            DEBUG_INFORMATION_FORMAT=dwarf \
+            GCC_OPTIMIZATION_LEVEL=0 \
+            SWIFT_OPTIMIZATION_LEVEL=-Onone \
+            > /tmp/xcodebuild-sim.log 2>&1 || { tail -60 /tmp/xcodebuild-sim.log; exit 1; }
+          tail -40 /tmp/xcodebuild-sim.log
+          lipo -archs build/sim/Build/Products/Release-iphonesimulator/LastFootball.app/LastFootball
+          ls -la build/sim/Build/Products/Release-iphonesimulator/LastFootball.app/main.jsbundle
+    artifacts:
+      - apps/mobile/build/sim/Build/Products/Release-iphonesimulator/LastFootball.app
+      - build/sim/Build/Products/Release-iphonesimulator/LastFootball.app
+      - /tmp/xcodebuild-sim.log
