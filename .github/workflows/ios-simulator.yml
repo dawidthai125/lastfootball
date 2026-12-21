@@ -67,7 +67,7 @@ jobs:
           for f in ../.github/ios-sim/0*.yaml; do
             date -u +"%T $f" | tee -a czasy.log
             perl -e 'alarm 360; exec @ARGV' maestro --device "$ID" test "$f" 2>&1 | tee -a maestro.log | tail -60
-            [ "${PIPESTATUS[0]}" = 0 ] || { bad=1; n=$(basename "$f" .yaml); xcrun simctl io "$ID" screenshot "blad-$n.png"; maestro --device "$ID" hierarchy > "blad-$n.json" 2>/dev/null || true; [ "$n" = 01-konto ] && break; }
+            [ "${PIPESTATUS[0]}" = 0 ] || { bad=1; n=$(basename "$f" .yaml); xcrun simctl io "$ID" screenshot "blad-$n.png"; maestro --device "$ID" hierarchy > "blad-$n.json" 2>/dev/null || true; }
           done
           kill -INT $REC; for i in $(seq 20); do kill -0 $REC 2>/dev/null || break; sleep 1; done; kill -9 $REC 2>/dev/null || true
           cp -R "$HOME/Library/Logs/DiagnosticReports" crashes 2>/dev/null || true

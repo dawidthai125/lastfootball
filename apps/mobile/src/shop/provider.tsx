@@ -26,9 +26,8 @@ export function storeOpen(shop: Shop): boolean {
 /**
  * Lives as long as the club screens, not only the shop screen: a purchase cut off by a lost
  * connection is finished at the next start. The phone store opens only when the server has it on.
- * It always wraps the screens and only `active` changes: adding it later would mount them again.
  */
-export function ShopProvider({ active, children }: { active: boolean; children: ReactNode }) {
+export function ShopProvider({ children }: { children: ReactNode }) {
   const [shop, setShop] = useState<Shop | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<StoreView>(CLOSED);
@@ -45,15 +44,8 @@ export function ShopProvider({ active, children }: { active: boolean; children: 
     }
   }, []);
   useEffect(() => {
-    if (!active) return undefined;
     void reload();
-    // The next account must not see this one's shop.
-    return () => {
-      setShop(null);
-      setError(null);
-      setView(CLOSED);
-    };
-  }, [active, reload]);
+  }, [reload]);
 
   const value = useMemo<ShopState>(
     () => ({ shop, error, reload, ...view }),
@@ -61,7 +53,7 @@ export function ShopProvider({ active, children }: { active: boolean; children: 
   );
   return (
     <ShopContext.Provider value={value}>
-      {active && shop && storeOpen(shop) ? (
+      {shop && storeOpen(shop) ? (
         <Store
           key={shop.accountToken}
           shop={shop}
