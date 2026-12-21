@@ -73,38 +73,39 @@ function Screens() {
   }
   const step = status === 'signed_in' ? me?.step : undefined;
   const home = step ? HOME[step] : 'login';
-  const stack = (
-    <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: color.raised },
-        headerTintColor: color.text,
-        headerTitleStyle: { fontFamily: font.heading },
-        headerBackTitle: 'Wróć',
-        contentStyle: { backgroundColor: color.bg },
-      }}
-    >
-      <Stack.Screen name="index" options={{ headerShown: false }} />
-      <Stack.Protected redirectTo={home} guard={step === 'ready'}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="match/[id]" options={{ title: 'Mecz' }} />
-        <Stack.Screen name="rival/[id]" options={{ title: 'Klub rywala' }} />
-        <Stack.Screen name="hidden-clubs" options={{ title: 'Ukryte kluby' }} />
-        <Stack.Screen name="training" options={{ title: 'Trening' }} />
-        <Stack.Screen name="shop" options={{ title: 'Sklep' }} />
-      </Stack.Protected>
-      <Stack.Protected redirectTo={home} guard={step === 'create_club'}>
-        <Stack.Screen name="create-club" options={{ title: 'Twój klub' }} />
-      </Stack.Protected>
-      <Stack.Protected redirectTo={home} guard={step === 'first_match'}>
-        <Stack.Screen name="first-match" options={{ title: 'Pierwszy mecz' }} />
-      </Stack.Protected>
-      <Stack.Protected redirectTo={home} guard={step !== undefined}>
-        <Stack.Screen name="account" options={{ title: 'Konto' }} />
-      </Stack.Protected>
-      <Stack.Protected redirectTo={home} guard={status === 'signed_out'}>
-        <Stack.Screen name="login" options={{ headerShown: false }} />
-      </Stack.Protected>
-    </Stack>
+  return (
+    <ShopProvider active={step === 'ready'}>
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: color.raised },
+          headerTintColor: color.text,
+          headerTitleStyle: { fontFamily: font.heading },
+          headerBackTitle: 'Wróć',
+          contentStyle: { backgroundColor: color.bg },
+        }}
+      >
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Protected redirectTo={home} guard={step === 'ready'}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="match/[id]" options={{ title: 'Mecz' }} />
+          <Stack.Screen name="rival/[id]" options={{ title: 'Klub rywala' }} />
+          <Stack.Screen name="hidden-clubs" options={{ title: 'Ukryte kluby' }} />
+          <Stack.Screen name="training" options={{ title: 'Trening' }} />
+          <Stack.Screen name="shop" options={{ title: 'Sklep' }} />
+        </Stack.Protected>
+        <Stack.Protected redirectTo={home} guard={step === 'create_club'}>
+          <Stack.Screen name="create-club" options={{ title: 'Twój klub' }} />
+        </Stack.Protected>
+        <Stack.Protected redirectTo={home} guard={step === 'first_match'}>
+          <Stack.Screen name="first-match" options={{ title: 'Pierwszy mecz' }} />
+        </Stack.Protected>
+        <Stack.Protected redirectTo={home} guard={step !== undefined}>
+          <Stack.Screen name="account" options={{ title: 'Konto' }} />
+        </Stack.Protected>
+        <Stack.Protected redirectTo={home} guard={status === 'signed_out'}>
+          <Stack.Screen name="login" options={{ headerShown: false }} />
+        </Stack.Protected>
+      </Stack>
+    </ShopProvider>
   );
-  return step === 'ready' ? <ShopProvider>{stack}</ShopProvider> : stack;
 }

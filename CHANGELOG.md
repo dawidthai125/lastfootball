@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed (MOBILE-APP-01, first match)
+
+- Phone app: the club screen showed no next match right after the first match, until the next start · found in the iPhone simulator
+
 ### Added (MOBILE-APP-01, report and hide)
 
 - Phone app: report or hide the club of another player from the match list, the match and the club screen · list of hidden clubs with undo · migration `20261221120000_hidden_clubs.sql` before the deploy
