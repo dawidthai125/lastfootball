@@ -56,10 +56,14 @@ appId: pl.lastfootball.app
     text: "Hasło"
     index: 1
 - inputText: "probne-haslo-1"
-- tapOn:
-    text: "Wpisz słowo USUŃ"
-    index: 1
+- waitForAnimationToEnd:
+    timeout: 8000
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 8000
 - inputText: "USUŃ"
+- waitForAnimationToEnd:
+    timeout: 8000
 - takeScreenshot: "23-usuwanie"
 - hideKeyboard:
     optional: true

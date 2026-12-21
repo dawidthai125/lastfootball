@@ -53,7 +53,7 @@ jobs:
           curl -fsSL -o /tmp/m.zip https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip
           unzip -q /tmp/m.zip -d "$HOME" && echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
       - name: Play
-        timeout-minutes: 25
+        timeout-minutes: 35
         run: |
           mkdir -p out && cd out
           node ../.github/ios-sim/fake-api.mjs > server.log 2>&1 &
@@ -66,8 +66,16 @@ jobs:
           bad=0
           for f in ../.github/ios-sim/0*.yaml; do
             date -u +"%T $f" | tee -a czasy.log
-            perl -e 'alarm 360; exec @ARGV' maestro --device "$ID" test "$f" 2>&1 | tee -a maestro.log | tail -60
-            [ "${PIPESTATUS[0]}" = 0 ] || { bad=1; n=$(basename "$f" .yaml); xcrun simctl io "$ID" screenshot "blad-$n.png"; maestro --device "$ID" hierarchy > "blad-$n.json" 2>/dev/null || true; }
+            perl -e 'alarm 360; exec @ARGV' maestro --device "$ID" test "$f" 2>&1 | tee one.log | tail -60; rc=${PIPESTATUS[0]}
+            cat one.log >> maestro.log
+            # Only a dead test driver earns one more try; a failed check never does.
+            if [ "$rc" != 0 ] && grep -q 'IOSDeviceErrors.Unreachable' one.log; then
+              echo "driver died, second try: $f" | tee -a czasy.log
+              xcrun simctl terminate "$ID" pl.lastfootball.app || true
+              perl -e 'alarm 360; exec @ARGV' maestro --device "$ID" test "$f" 2>&1 | tee one.log | tail -60; rc=${PIPESTATUS[0]}
+              cat one.log >> maestro.log
+            fi
+            [ "$rc" = 0 ] || { bad=1; n=$(basename "$f" .yaml); xcrun simctl io "$ID" screenshot "blad-$n.png"; maestro --device "$ID" hierarchy > "blad-$n.json" 2>/dev/null || true; }
           done
           kill -INT $REC; for i in $(seq 20); do kill -0 $REC 2>/dev/null || break; sleep 1; done; kill -9 $REC 2>/dev/null || true
           cp -R "$HOME/Library/Logs/DiagnosticReports" crashes 2>/dev/null || true
