@@ -1,17 +1,11 @@
-import { useFocusEffect } from 'expo-router';
-import { useCallback } from 'react';
-
+import { useOnFront } from '@/lib/game';
 import { useShop } from '@/shop/context';
 import { storeOpen } from '@/shop/provider';
 import { Body, Button, Card, Failure, Loading, Notice, Page } from '@/ui/kit';
 
 export default function ShopScreen() {
   const { shop, error, prices, storeReady, busy, message, reload, buy, restore } = useShop();
-  useFocusEffect(
-    useCallback(() => {
-      void reload();
-    }, [reload]),
-  );
+  useOnFront(reload);
   if (!shop) {
     return error ? <Failure text={error} onRetry={() => void reload()} /> : <Loading />;
   }
