@@ -60,7 +60,13 @@ export type Match = {
   readonly id: string;
   readonly round: string;
   readonly competitionLabel: string;
-  readonly opponent: { readonly name: string; readonly shortName: string };
+  readonly opponent: {
+    readonly name: string;
+    readonly shortName: string;
+    /** Only for a club of another player: it can be reported and hidden. */
+    readonly playerClubId: string | null;
+    readonly hidden: boolean;
+  };
   readonly isHome: boolean;
   readonly stadium: string;
   readonly status: string;
@@ -73,6 +79,10 @@ export type Matches = {
   readonly matches: readonly Match[];
   readonly nextMatchId: string | null;
   readonly nextMatchBlock: string | null;
+};
+
+export type HiddenClubs = {
+  readonly clubs: readonly { readonly id: string; readonly name: string }[];
 };
 
 export type PlayResult = {

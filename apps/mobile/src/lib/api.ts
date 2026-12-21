@@ -171,7 +171,7 @@ export function createApi(config: Config) {
     post: <T>(path: string, body: unknown = {}, options: Omit<Options, 'body'> = {}) =>
       call<T>('POST', path, { ...options, body }),
     put: <T>(path: string, body: unknown) => call<T>('PUT', path, { body }),
-    del: <T>(path: string, body: unknown) => call<T>('DELETE', path, { body }),
+    del: <T>(path: string, body: unknown = {}) => call<T>('DELETE', path, { body }),
   };
 }
 

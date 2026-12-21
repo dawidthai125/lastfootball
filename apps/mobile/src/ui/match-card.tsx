@@ -1,10 +1,11 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { OUTCOME_LABEL, outcomeOf, scoreText, sides, type Outcome } from '@/lib/format';
 import type { Club, Match } from '@/lib/types';
 
-import { Body, Card } from './kit';
+import { Body, Button, Card } from './kit';
 import { color, font, space, TOUCH } from './theme';
 
 const TINT: Readonly<Record<Outcome, string>> = {
@@ -42,16 +43,36 @@ export function MatchSides({ match, club }: { match: Match; club: Club }) {
   );
 }
 
+const openRival = (match: Match) =>
+  router.push({ pathname: '/rival/[id]', params: { id: match.id } });
+
+/** Under a match with a club of another player. Clubs of the computer have nothing to report. */
+export function RivalButton({ match }: { match: Match }) {
+  if (!match.opponent.playerClubId) return null;
+  return (
+    <Button
+      kind="secondary"
+      label={match.opponent.hidden ? 'Pokaż lub zgłoś klub' : 'Zgłoś lub ukryj klub'}
+      onPress={() => openRival(match)}
+    />
+  );
+}
+
 export function MatchRow({ match, club, next }: { match: Match; club: Club; next: boolean }) {
   const [home, away] = sides(match, club);
   const score = scoreText(match);
   const outcome = outcomeText(match);
-  return (
+  const row = (
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={`${match.competitionLabel}. ${home} – ${away}. ${score ? `${score}, ${outcome?.label}` : next ? 'Następny mecz' : 'Do rozegrania'}`}
       onPress={() => router.push({ pathname: '/match/[id]', params: { id: match.id } })}
-      style={({ pressed }) => [styles.row, next && styles.next, pressed && { opacity: 0.6 }]}
+      style={({ pressed }) => [
+        styles.row,
+        styles.fill,
+        next && styles.next,
+        pressed && { opacity: 0.6 },
+      ]}
     >
       <View style={{ flex: 1 }}>
         <Body small tone={next ? 'gold' : 'muted'}>
@@ -74,6 +95,20 @@ export function MatchRow({ match, club, next }: { match: Match; club: Club; next
       </View>
     </Pressable>
   );
+  if (!match.opponent.playerClubId) return row;
+  return (
+    <View style={styles.line}>
+      {row}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Zgłoś lub ukryj klub ${match.opponent.name}`}
+        onPress={() => openRival(match)}
+        style={({ pressed }) => [styles.more, pressed && { opacity: 0.6 }]}
+      >
+        <Ionicons name="flag-outline" size={22} color={color.muted} />
+      </Pressable>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -90,6 +125,17 @@ const styles = StyleSheet.create({
     borderColor: color.border,
     borderRadius: 10,
     padding: space.md,
+    backgroundColor: color.panel,
+  },
+  fill: { flex: 1 },
+  line: { flexDirection: 'row', gap: space.sm },
+  more: {
+    width: TOUCH,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: color.border,
+    borderRadius: 10,
     backgroundColor: color.panel,
   },
   next: { borderColor: color.gold },

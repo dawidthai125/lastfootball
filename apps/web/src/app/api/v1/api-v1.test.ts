@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   users: {} as Record<string, { id: string; email: string }>,
   authDown: false,
   writes: [] as string[],
+  reports: [] as Row[],
 }));
 
 vi.mock('@/config/env', () => ({
@@ -39,6 +40,10 @@ import { PUT as saveLineup } from '@/app/api/v1/squad/lineup/route';
 import { GET as readSquad } from '@/app/api/v1/squad/route';
 import { GET as readTable } from '@/app/api/v1/table/route';
 import { GET as readTraining, POST as train } from '@/app/api/v1/training/route';
+import { GET as readHidden } from '@/app/api/v1/hidden-clubs/route';
+import { DELETE as showAgain } from '@/app/api/v1/hidden-clubs/[id]/route';
+import { POST as hide } from '@/app/api/v1/matches/[id]/hide/route';
+import { POST as report } from '@/app/api/v1/matches/[id]/report/route';
 import { apiLimiter, API_LIMITS } from '@/lib/api/rate-limit';
 import { buildStarterPlayerInserts } from '@/lib/squad/build-player-inserts';
 
@@ -94,8 +99,25 @@ async function backend(input: RequestInfo | URL, init?: RequestInit): Promise<Re
     }
     return new Response(null, { status: 204 });
   }
+  if (request.method === 'HEAD') {
+    return new Response(null, { status: 200, headers: { 'content-range': '*/0' } });
+  }
   if (request.method !== 'GET') {
     state.writes.push(`${request.method} ${url.pathname}`);
+    if (url.pathname.endsWith('/club_reports')) {
+      state.reports.push((await request.json()) as Row);
+      return reply({ id: 'r-1' }, 201);
+    }
+    if (url.pathname.endsWith('/hidden_clubs')) {
+      const rows = state.tables.hidden_clubs!;
+      if (request.method === 'POST') rows.push((await request.json()) as Row);
+      else {
+        state.tables.hidden_clubs = rows.filter(
+          (row) => ![...url.searchParams].every(([key, value]) => matches(row, key, value)),
+        );
+      }
+      return new Response(null, { status: request.method === 'POST' ? 201 : 204 });
+    }
     if (url.pathname.endsWith('/rpc/apply_match_development')) return reply({ ok: true });
     return new Response(null, { status: 204 });
   }
@@ -201,6 +223,7 @@ beforeEach(() => {
   apiLimiter.clear();
   state.authDown = false;
   state.writes = [];
+  state.reports = [];
   state.users = {
     [ANNA]: { id: 'u-anna', email: 'anna@example.com' },
     [BOREK]: { id: 'u-borek', email: 'borek@example.com' },
@@ -209,6 +232,7 @@ beforeEach(() => {
     clubs: [club(ANNA_CLUB, 'u-anna', 'Anna FC'), club(BOREK_CLUB, 'u-borek', 'Borek FC')],
     fixtures: [fixture(ANNA_MATCH, ANNA_CLUB), fixture(BOREK_MATCH, BOREK_CLUB)],
     players: [...squad(ANNA_CLUB, 'a'), ...squad(BOREK_CLUB, 'b')],
+    hidden_clubs: [],
   };
 });
 
@@ -223,6 +247,10 @@ const PRIVATE: [string, Handler, unknown?, string?][] = [
   ['GET table', readTable],
   ['GET training', readTraining],
   ['POST training', train, { focusId: 'tactics', intensityId: 'light' }],
+  ['GET hidden clubs', readHidden],
+  ['DELETE hidden club', showAgain, undefined, 'DELETE'],
+  ['POST hide', hide, {}],
+  ['POST report', report, { reason: 'name' }],
   ['DELETE account', deleteAccount, { password: 'x', confirm: 'USUŃ' }, 'DELETE'],
 ];
 
@@ -397,6 +425,97 @@ describe('api/v1 permissions', () => {
     }
     expect((await call(train, { token: ANNA, body: {} })).status).toBe(429);
     expect((await call(train, { token: BOREK, body: {} })).status).toBe(400);
+  });
+});
+
+describe('api/v1 clubs of other players', () => {
+  const RIVAL_MATCH = ids(5);
+  beforeEach(() => {
+    state.tables.fixtures!.push({
+      ...fixture(RIVAL_MATCH, ANNA_CLUB),
+      competition: 'challenge',
+      opponent_club_id: BOREK_CLUB,
+      is_home: false,
+      status: 'played',
+      home_score: 1,
+      away_score: 2,
+      match_note: 'Borek FC grał ostro.',
+    });
+    state.tables.rival_challenges = [
+      {
+        fixture_id: RIVAL_MATCH,
+        challenger_club_id: ANNA_CLUB,
+        rival_name: 'Borek FC',
+        rival_short: 'BOR',
+      },
+    ];
+  });
+  const opponentOf = async () => {
+    const one = await call(readMatch, { token: ANNA, id: RIVAL_MATCH });
+    return { text: JSON.stringify(one.body), rival: (one.body.data!.match as Row).opponent as Row };
+  };
+
+  it('marks only clubs of players, so only they can be reported or hidden', async () => {
+    const list = (await call(readMatches, { token: ANNA })).body.data!.matches as Row[];
+    const rivals = list.map((m) => [m.id, (m.opponent as Row).playerClubId]);
+    expect(rivals).toEqual([
+      [ANNA_MATCH, null],
+      [RIVAL_MATCH, BOREK_CLUB],
+    ]);
+    const computer = { token: ANNA, id: ANNA_MATCH };
+    expect((await call(hide, { ...computer, body: {} })).status).toBe(404);
+    expect((await call(report, { ...computer, body: { reason: 'name' } })).status).toBe(404);
+    expect(state.writes).toEqual([]);
+  });
+
+  it('hides the name everywhere for this account, and shows it again', async () => {
+    expect((await opponentOf()).rival.name).toBe('Borek FC');
+    expect((await call(hide, { token: ANNA, id: RIVAL_MATCH, body: {} })).status).toBe(200);
+    expect(state.tables.hidden_clubs).toEqual([
+      { user_id: 'u-anna', club_id: BOREK_CLUB, club_name: 'Borek FC' },
+    ]);
+    const hidden = await opponentOf();
+    expect(hidden.rival).toMatchObject({ name: 'Ukryty klub', hidden: true });
+    // Stadium and note carry the name too.
+    expect(hidden.text).not.toContain('Borek');
+    expect(JSON.stringify((await call(readMatches, { token: ANNA })).body)).not.toContain('Borek');
+
+    expect((await call(readHidden, { token: ANNA })).body.data?.clubs).toEqual([
+      { id: BOREK_CLUB, name: 'Borek FC' },
+    ]);
+    expect((await call(readHidden, { token: BOREK })).body.data?.clubs).toEqual([]);
+
+    const undo = { method: 'DELETE', id: BOREK_CLUB };
+    await call(showAgain, { ...undo, token: BOREK });
+    expect((await opponentOf()).rival.hidden).toBe(true);
+    await call(showAgain, { ...undo, token: ANNA });
+    expect((await opponentOf()).rival).toMatchObject({ name: 'Borek FC', hidden: false });
+  });
+
+  it('sends a report the same way as the site', async () => {
+    const answer = await call(report, {
+      token: ANNA,
+      id: RIVAL_MATCH,
+      body: { reason: 'name', details: 'Obraźliwa nazwa' },
+    });
+    expect(answer.body.data).toEqual({ message: 'Dziękujemy. Sprawdzimy to.' });
+    expect(state.reports).toEqual([
+      {
+        reporter_club_id: ANNA_CLUB,
+        reported_club_id: BOREK_CLUB,
+        reason: 'name',
+        details: 'Obraźliwa nazwa',
+      },
+    ]);
+  });
+
+  it('refuses the match of another club and an invented reason', async () => {
+    const foreign = { token: BOREK, id: RIVAL_MATCH };
+    expect((await call(hide, { ...foreign, body: {} })).status).toBe(404);
+    expect((await call(report, { ...foreign, body: { reason: 'name' } })).status).toBe(404);
+    const odd = await call(report, { token: ANNA, id: RIVAL_MATCH, body: { reason: 'x' } });
+    expect(odd.status).toBe(400);
+    expect(state.writes).toEqual([]);
   });
 });
 

@@ -72,7 +72,7 @@ describe('texts', () => {
 
   it('puts the home club first', () => {
     const club = { name: 'Nasi' } as Club;
-    const match = { isHome: false, opponent: { name: 'Oni', shortName: 'ONI' } } as Match;
+    const match = { isHome: false, opponent: { name: 'Oni' } } as Match;
     expect(sides(match, club)).toEqual(['Oni', 'Nasi']);
   });
 

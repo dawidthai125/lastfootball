@@ -41,6 +41,9 @@ Odpowiedź: `{ "data": … }` albo `{ "error": { "code", "message" } }`. Żaden 
 | `GET /squad`, `PUT /squad/lineup`         | kadra i jedenastka                                       |
 | `GET /matches`, `GET /matches/:id`        | terminarz i mecz                                         |
 | `POST /matches/:id/play`                  | rozegranie meczu na serwerze; `first` to pierwszy mecz   |
+| `POST /matches/:id/report`                | zgłoszenie klubu rywala, ta sama droga co na stronie     |
+| `POST /matches/:id/hide`                  | ukrycie nazwy klubu rywala na tym koncie                 |
+| `GET /hidden-clubs`, `DELETE /:id`        | lista ukrytych klubów i cofnięcie                        |
 | `GET /table`                              | tabela ligi                                              |
 | `GET·POST /training`                      | trening                                                  |
 | `DELETE /account`                         | usunięcie konta: hasło i słowo `USUŃ`                    |
