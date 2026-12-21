@@ -27,6 +27,13 @@ appId: pl.lastfootball.app
 - inputText: "probne-haslo-1"
 - pressKey: Enter
 - extendedWaitUntil:
+    visible: "Nie teraz"
+    timeout: 12000
+    optional: true
+- tapOn:
+    text: "Nie teraz"
+    optional: true
+- extendedWaitUntil:
     visible: "Nazwa klubu"
     timeout: 30000
 - tapOn:
@@ -37,6 +44,7 @@ appId: pl.lastfootball.app
     text: "Skrót"
     index: 1
 - inputText: "SYM"
+- pressKey: Enter
 - hideKeyboard:
     optional: true
 - takeScreenshot: "03-zakladanie"

@@ -29,6 +29,13 @@ appId: pl.lastfootball.app
 - inputText: "probne-haslo-1"
 - pressKey: Enter
 - extendedWaitUntil:
+    visible: "Nie teraz"
+    timeout: 12000
+    optional: true
+- tapOn:
+    text: "Nie teraz"
+    optional: true
+- extendedWaitUntil:
     visible: "Klub Symulator"
     timeout: 30000
 - tapOn:
@@ -62,6 +69,13 @@ appId: pl.lastfootball.app
     timeout: 30000
 - tapOn:
     text: "Usuń konto na zawsze"
+- extendedWaitUntil:
+    visible: "Nie teraz"
+    timeout: 12000
+    optional: true
+- tapOn:
+    text: "Nie teraz"
+    optional: true
 - extendedWaitUntil:
     visible: "Załóż konto na stronie"
     timeout: 30000
