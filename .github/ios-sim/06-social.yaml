@@ -10,7 +10,7 @@ appId: pl.lastfootball.app
 - tapOn:
     text: "Kontynuuj przez Google"
 - extendedWaitUntil:
-    visible: "Kontynuuj|Continue"
+    visible: "Dalej|Continue"
     timeout: 30000
 - takeScreenshot: "31-pytanie-systemu"
 - tapOn:
@@ -23,10 +23,10 @@ appId: pl.lastfootball.app
 - tapOn:
     text: "Kontynuuj przez Google"
 - extendedWaitUntil:
-    visible: "Kontynuuj|Continue"
+    visible: "Dalej|Continue"
     timeout: 30000
 - tapOn:
-    text: "Kontynuuj|Continue"
+    text: "Dalej|Continue"
 - extendedWaitUntil:
     visible: "Wroc do gry"
     timeout: 30000
@@ -52,10 +52,10 @@ appId: pl.lastfootball.app
 - tapOn:
     text: "Kontynuuj przez Apple"
 - extendedWaitUntil:
-    visible: "Kontynuuj|Continue"
+    visible: "Dalej|Continue"
     timeout: 30000
 - tapOn:
-    text: "Kontynuuj|Continue"
+    text: "Dalej|Continue"
 - extendedWaitUntil:
     visible: "Klub Symulator"
     timeout: 30000
@@ -100,10 +100,10 @@ appId: pl.lastfootball.app
 - tapOn:
     text: "Bez hasła: usuń przez Apple"
 - extendedWaitUntil:
-    visible: "Kontynuuj|Continue"
+    visible: "Dalej|Continue"
     timeout: 30000
 - tapOn:
-    text: "Kontynuuj|Continue"
+    text: "Dalej|Continue"
 - extendedWaitUntil:
     visible: "Załóż konto na stronie"
     timeout: 30000
