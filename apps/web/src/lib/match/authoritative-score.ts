@@ -3,6 +3,7 @@ import { createSessionFromFirstMatch } from '@/lib/first-match/create-session';
 import { createSessionFromLeagueFixture } from '@/lib/fixtures/create-session';
 import { getFixtureByIdForClub } from '@/lib/fixtures/get-fixture';
 import { sessionFromKickoff, type KickoffSnapshot } from '@/lib/match/kickoff-snapshot';
+import { newMatchSeed } from '@/lib/match/new-match-seed';
 import type { ManagerLogEntry } from '@/lib/match/manager-commands';
 import { parseOurFormation } from '@/lib/match/our-formation';
 import { replayManagerMatch, type ReplayedMatch } from '@/lib/match/replay-manager-match';
@@ -14,7 +15,7 @@ import type { PlayerRowDto } from '@/lib/squad/types';
 /**
  * Official score of a league, cup or challenge match (D127).
  * Replays the decisions on the kickoff snapshot the live page stored (D130). Without one
- * it builds the same session from the stored squad.
+ * it plays the stored squad at once, on a seed drawn here.
  */
 export async function authoritativeManagerScore(
   fixtureId: string,
@@ -45,7 +46,7 @@ export async function authoritativeManagerScore(
     }
     const session = createSessionFromLeagueFixture(
       club,
-      dto,
+      { ...dto, matchSeed: newMatchSeed() },
       resolveStartingXi(players),
       resolveMatchBench(players, today),
       parseOurFormation(typeof shape === 'string' ? shape : null),

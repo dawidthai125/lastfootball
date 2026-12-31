@@ -2,12 +2,7 @@ import type { ClubDto } from '@/lib/club/types';
 import { getFixtureByIdForClub } from '@/lib/fixtures';
 import type { FixtureDto } from '@/lib/fixtures/types';
 import { prepareHumanLive } from '@/lib/league/human-league-store';
-import {
-  clearKickoffs,
-  enterMatch,
-  openMatchOf,
-  OPEN_MATCH_ERROR,
-} from '@/lib/match/kickoff-store';
+import { dropKickoff, enterMatch, openMatchOf, OPEN_MATCH_ERROR } from '@/lib/match/kickoff-store';
 import { upcomingKickoffSentence } from '@/lib/match/upcoming-kickoff-block';
 import { listClubPlayers } from '@/lib/squad/get-players';
 import { lineupProblem } from '@/lib/squad/lineup-problem';
@@ -46,6 +41,6 @@ export async function prepareMatch(club: ClubDto, dto: FixtureDto): Promise<stri
   if (entry.kind === 'other') return OPEN_MATCH_ERROR;
   if (entry.kind === 'resume') return IN_PROGRESS;
   // Opened in a browser but never started: the copy may hold an older line-up.
-  await clearKickoffs(club.id, dto.id);
+  if (entry.replaces && !(await dropKickoff(club.id, entry.replaces))) return UNREAD;
   return null;
 }

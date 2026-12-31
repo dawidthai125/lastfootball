@@ -290,7 +290,8 @@ export function createSessionFromLeagueFixture(
   const awayShort = fixture.isHome ? fixture.opponent.shortName : club.shortName;
 
   return createMatch({
-    seed: shared ? fixture.sharedSeed! : hashSeed(`${fixture.id}:${club.id}`),
+    // Matches opened before the stored seed keep the one they started with.
+    seed: fixture.sharedSeed ?? fixture.matchSeed ?? hashSeed(`${fixture.id}:${club.id}`),
     matchId: fixture.id,
     homeTeamId,
     awayTeamId,

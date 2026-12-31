@@ -7,6 +7,7 @@ import {
   resolveOpponentXi,
 } from '@/lib/fixtures/create-session';
 import type { FixtureDto } from '@/lib/fixtures/types';
+import { hashSeed } from '@/lib/match/hash-seed';
 import {
   MATCH_RULES_VERSION,
   readKickoffSnapshot,
@@ -60,6 +61,21 @@ describe('kickoff snapshot', () => {
     expect(replayManagerMatch(sessionFromKickoff(stored!), 'away', log)).toEqual(
       replayManagerMatch(live, 'away', log),
     );
+  });
+
+  it('plays the stored seed, and the old one when none was stored', () => {
+    const seedOf = (over: Partial<FixtureDto>) => {
+      const raw = { ...snapshot, fixture: { ...fixture, ...over } };
+      const stored = readKickoffSnapshot(JSON.parse(JSON.stringify(raw)), 'fx-1', 'c1')!;
+      const session = sessionFromKickoff(stored);
+      const { seed } = session.context();
+      session.dispose();
+      return seed;
+    };
+    expect(seedOf({ matchSeed: 0 })).toBe(0);
+    expect(seedOf({ matchSeed: 4294967295 })).toBe(4294967295);
+    expect(seedOf({ matchSeed: 5, sharedSeed: 7 })).toBe(7);
+    expect(seedOf({})).toBe(hashSeed('fx-1:c1'));
   });
 
   it('freezes the AI rival without changing the match', { timeout: 60_000 }, () => {

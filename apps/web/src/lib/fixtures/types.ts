@@ -9,6 +9,8 @@ export type FixtureDto = {
   readonly competition: 'league' | 'cup' | 'challenge' | 'human';
   /** Liga ludzi: one seed for both clubs. Absent on bot-league fixtures. */
   readonly sharedSeed?: number;
+  /** Stored at the start of a manager's own match. Absent before it and on older matches. */
+  readonly matchSeed?: number;
   /** Catalog id — SSOT for opponent identity. */
   readonly opponentClubId: string;
   readonly opponent: OpponentClub;
