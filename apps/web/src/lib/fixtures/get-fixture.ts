@@ -1,3 +1,4 @@
+import { tryAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { env } from '@/config/env';
 import { isCupFinal } from '@/lib/cup/matchdays';
@@ -36,10 +37,15 @@ async function withChallengeNames(clubId: string, fixtures: FixtureDto[]): Promi
   });
 }
 
+/**
+ * Shared matches are read by the server only. The fixtures come from the player's own session, so
+ * a human fixture in the list proves that the club is theirs.
+ */
 async function withHumanNames(clubId: string, fixtures: FixtureDto[]): Promise<FixtureDto[]> {
   if (!fixtures.some((fixture) => fixture.competition === 'human')) return fixtures;
-  const supabase = await createClient();
-  const { data, error } = await supabase
+  const admin = tryAdminClient();
+  if (!admin) return fixtures;
+  const { data, error } = await admin
     .from('human_broadcasts')
     .select(
       'season, matchday, home_id, away_id, home_name, away_name, home_short, away_short, seed',

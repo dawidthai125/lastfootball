@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (database access)
+
+- Table rights of the player roles are listed in one migration, and new tables start closed · names of shared matches are read by the server · migration `20261231120000_table_access.sql` right after the deploy
+
 ### Changed (sign-in)
 
 - Sign-in on the site and in the phone app shares one count of attempts, kept in the database · migration `20261231090000_login_attempts.sql` before the deploy
