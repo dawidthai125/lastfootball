@@ -33,7 +33,6 @@ import {
   kickoffWindowState,
   nextHumanRound,
   pairingForClub,
-  sharedHumanSeed,
   type HumanPairing,
   type HumanSeat,
 } from './human-league';
@@ -48,6 +47,7 @@ import { resolveHumanScorers } from '@/lib/league/human-scorers';
 import type { ScorerRow } from '@/lib/stats/scorers';
 import { HUMAN_PRIZES, humanAwards, humanPrizes } from '@/lib/league/human-awards';
 import { parsePlayerLines } from '@/lib/match/match-players';
+import { newMatchSeed } from '@/lib/match/new-match-seed';
 import type { ReplayedMatch } from '@/lib/match/replay-manager-match';
 import { finishSharedSession } from './human-play';
 
@@ -544,7 +544,8 @@ async function lockBroadcast(
     away_name: pair.away.name,
     home_short: pair.home.shortName,
     away_short: pair.away.shortName,
-    seed: String(sharedHumanSeed(table.seasonKey, pair.matchday, pair.home.id, pair.away.id)),
+    // One draw for both clubs, stored together with their closed line-ups.
+    seed: String(newMatchSeed()),
     kickoff_on: kickoffDate(table.seasonKey, pair.matchday),
     home_xi: (homeSnap?.xi ?? null) as unknown as Json | null,
     away_xi: (awaySnap?.xi ?? null) as unknown as Json | null,
@@ -562,12 +563,15 @@ async function lockBroadcast(
       .from('human_broadcasts')
       .update(payload)
       .eq('id', existing.id)
+      .is('locked_at', null)
       .select(
         'id, matchday, home_id, away_id, home_name, away_name, home_short, away_short, seed, kickoff_on, home_xi, away_xi, home_score, away_score, locked_at, home_setup, stats',
       )
       .maybeSingle();
-    if (updated.error || !updated.data) return { error: 'Nie udało się zamknąć składów.' };
-    return updated.data as BroadcastRow;
+    if (updated.data) return updated.data as BroadcastRow;
+    // The other club closed it first: both play that one.
+    const raced = updated.error ? null : await readBroadcast(table.season, pair);
+    return raced?.locked_at ? raced : { error: 'Nie udało się zamknąć składów.' };
   }
 
   const inserted = await admin
@@ -579,7 +583,7 @@ async function lockBroadcast(
     .maybeSingle();
   if (inserted.error || !inserted.data) {
     const raced = await readBroadcast(table.season, pair);
-    if (raced) return raced;
+    if (raced?.locked_at) return raced;
     return { error: 'Nie udało się zapisać meczu ligi ludzi.' };
   }
   return inserted.data as BroadcastRow;

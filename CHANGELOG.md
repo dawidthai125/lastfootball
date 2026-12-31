@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (match start)
+
+- A match is stored with its closed line-up and its own seed when it is opened, and every return goes on with the same match · matches already in progress are not touched · player leagues get one stored seed per shared match · no migration
+
 ### Fixed (MOBILE-APP-01, first match)
 
 - Phone app on iPhone: the club screen showed no next match right after the first match, until the screen was opened again · found in the iPhone simulator

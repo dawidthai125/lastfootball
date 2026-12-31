@@ -31,7 +31,7 @@ import {
   type MatchExtra,
 } from '@/lib/fixtures/create-session';
 import { MATCH_RULES_VERSION } from '@/lib/match/kickoff-snapshot';
-import { enterMatch, storeKickoff } from '@/lib/match/kickoff-store';
+import { enterMatch, startMatch } from '@/lib/match/kickoff-store';
 import { lineupProblem } from '@/lib/squad/lineup-problem';
 import { upcomingKickoffSentence } from '@/lib/match/upcoming-kickoff-block';
 import { UI_COPY } from '@/lib/ui/copy';
@@ -143,23 +143,45 @@ export default async function LiveMatchPage({ params, searchParams }: PageProps)
       return <KickoffBlocked sentence="Nie udało się odczytać meczu. Odśwież stronę." />;
     }
     if (entry?.kind === 'other') return <OpenMatchNotice fixtureId={entry.fixtureId} other />;
-    const going = entry?.kind === 'resume' ? entry : null;
+    let going = entry?.kind === 'resume' ? entry : null;
     const problem = human || going ? null : lineupProblem(club.id, players);
     if (problem) return <SquadError matchId={id} detail={problem} formation={ourFormation} />;
-    const ourXi = human ? human.ourXi : (going?.snapshot.ourXi ?? resolveStartingXi(players));
-    const ourBench = human
-      ? human.ourBench
-      : (going?.snapshot.ourBench ?? resolveMatchBench(players));
+    if (entry?.kind === 'new') {
+      const ourXi = resolveStartingXi(players);
+      const ourBench = resolveMatchBench(players);
+      const rival =
+        dto.competition === 'challenge' ? await loadRivalSquad(dto.opponentClubId) : null;
+      if (dto.competition === 'challenge' && !rival) {
+        return <SquadError matchId={id} detail="Rywal nie ma pełnej jedenastki." />;
+      }
+      const started = await startMatch(
+        {
+          club,
+          fixture: dto,
+          ourXi,
+          ourBench,
+          formation: ourFormation,
+          theirXi: rival?.xi ?? resolveOpponentXi(club, dto),
+          theirBench: rival?.bench ?? resolveOpponentBench(club, dto),
+          rules: MATCH_RULES_VERSION,
+        },
+        entry.replaces,
+      );
+      if (started.kind === 'other') return <OpenMatchNotice fixtureId={started.fixtureId} other />;
+      // Nothing is shown of a match that was not stored.
+      if (started.kind !== 'resume') {
+        return <KickoffBlocked sentence="Nie udało się rozpocząć meczu. Odśwież stronę." />;
+      }
+      going = started;
+    }
+    const match = human ?? going?.snapshot;
+    if (!match) return <KickoffBlocked sentence="Nie udało się odczytać meczu. Odśwież stronę." />;
+    const { ourXi, ourBench } = match;
     const developmentNames = previewMatchDevelopment(
       players,
       dto.id,
       new Set(ourXi.map((p) => p.id)),
     );
-    const rival =
-      dto.competition === 'challenge' && !going ? await loadRivalSquad(dto.opponentClubId) : null;
-    if (dto.competition === 'challenge' && !going && !rival) {
-      return <SquadError matchId={id} detail="Rywal nie ma pełnej jedenastki." />;
-    }
     const supabase = await createClient();
     const moodRow = await supabase.from('clubs').select('fan_mood').eq('id', club.id).maybeSingle();
     const fanMoodBefore =
@@ -171,35 +193,21 @@ export default async function LiveMatchPage({ params, searchParams }: PageProps)
     // A resumed match keeps the rules and the bench it started with.
     const extra: MatchExtra = human
       ? { theirBench: human.theirBench, fullRules: human.fullRules }
-      : going
-        ? {
-            theirBench: going.snapshot.theirBench ?? null,
-            fullRules: going.snapshot.rules === MATCH_RULES_VERSION,
-          }
-        : { theirBench: rival?.bench ?? resolveOpponentBench(club, dto), fullRules: true };
-    if (!human && !going) {
-      await storeKickoff({
-        club,
-        fixture: dto,
-        ourXi,
-        ourBench,
-        formation: ourFormation,
-        theirXi: rival?.xi ?? resolveOpponentXi(club, dto),
-        theirBench: extra.theirBench,
-        rules: MATCH_RULES_VERSION,
-      });
-    }
+      : {
+          theirBench: going?.snapshot.theirBench ?? null,
+          fullRules: going?.snapshot.rules === MATCH_RULES_VERSION,
+        };
     return (
       <LiveMatchShell playedHref={`/match/${id}`}>
         <FreshEntry token={randomUUID()}>
           <LiveMatchFoundation
             bundle={buildLeagueLiveBundle(club, human?.fixture ?? dto)}
             club={going?.snapshot.club ?? club}
-            leagueFixture={human?.fixture ?? going?.snapshot.fixture ?? dto}
+            leagueFixture={match.fixture}
             ourXi={ourXi}
             ourBench={ourBench}
             ourFormation={going?.snapshot.formation ?? ourFormation}
-            theirXi={human?.theirXi ?? going?.snapshot.theirXi ?? rival?.xi ?? null}
+            theirXi={match.theirXi}
             extra={extra}
             resume={going ? { tick: going.tick, log: going.log } : null}
             developmentNames={developmentNames}
