@@ -1,6 +1,13 @@
 // Stand-in for /api/v1 with invented data, only for the simulator check. No real account or player.
 import http from 'node:http';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+const trips = new Map();
+let linked = [];
+const proven = (b, purpose) => {
+  const t = trips.get(b.code); trips.delete(b.code);
+  return Boolean(t && t.purpose === purpose && createHash('sha256').update(b.verifier).digest('base64url') === t.challenge) && t;
+};
 const opts = {
   colors: [
     { id: 'gold', label: 'Złoto-czarne', primary: '#C4A35A', secondary: '#0A0C10' },
@@ -39,7 +46,7 @@ const matches = () => {
 };
 const me = () => ({
   email: 'kibic@example.test', emailConfirmed: true, matchesBlocked: false,
-  step: !db.club ? 'create_club' : db.first ? 'ready' : 'first_match', club: db.club,
+  step: !db.club ? 'create_club' : db.first ? 'ready' : 'first_match', club: db.club, linked,
 });
 const choice = (id, label) => ({ id, label, description: `Opis: ${label.toLowerCase()}` });
 function answer(method, path, body, authorized) {
@@ -48,6 +55,11 @@ function answer(method, path, body, authorized) {
   if (path === '/auth/login') {
     return db.exists && body.password === PASSWORD ? ok({ session: session() })
       : err(400, 'invalid_credentials', 'Nieprawidłowy e-mail lub hasło.');
+  }
+  if (path === '/auth/social') {
+    const t = proven(body, 'login');
+    if (!t) return err(422, 'invalid_code', 'Kod wygasł.');
+    db.exists = true; linked = [t.provider]; return ok({ session: session() });
   }
   if (!authorized) return err(401, 'unauthorized', 'Zaloguj się ponownie.');
   const key = `${method} ${path}`;
@@ -91,7 +103,7 @@ function answer(method, path, body, authorized) {
       { id: 'supporter_badge', name: 'Odznaka kibica', description: 'Złota odznaka przy nazwie klubu.', onSale: true, owned: false }] });
   }
   if (key === 'DELETE /account') {
-    if (body.password !== PASSWORD) return err(400, 'invalid_password', 'Złe hasło.');
+    if (body.code ? !proven(body, 'delete') || body.confirm !== 'USUŃ' : body.password !== PASSWORD) return err(400, 'invalid_password', 'Złe hasło.');
     db.exists = false; db.club = null; return ok({});
   }
   return err(404, 'not_found', `Brak: ${key}`);
@@ -101,6 +113,20 @@ http.createServer(async (request, response) => {
   for await (const part of request) text += part;
   const body = text ? JSON.parse(text) : {};
   const path = request.url.replace(/^\/api\/v1/, '').split('?')[0];
+  const go = path.match(/^\/auth\/oauth\/(apple|google)\/start$/);
+  if (go) {
+    const q = new URL(request.url, 'http://x').searchParams;
+    const code = `code-${trips.size + 1}-${Date.now()}`;
+    const purpose = q.get('po') === 'usuniecie' ? 'delete' : 'login';
+    trips.set(code, { provider: go[1], purpose, challenge: q.get('challenge') });
+    fs.appendFileSync('api.log', `START ${go[1]} ${purpose} challenge ${q.get('challenge')?.length}\n`);
+    const back = `lastfootball://auth?code=${code}`;
+    // Apple: straight back. Google: a page with a link, like the page for a new player.
+    if (go[1] === 'apple') { response.writeHead(303, { location: back }); response.end(); return; }
+    response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    response.end(`<meta name=viewport content="width=device-width"><h1>Strona probna</h1><p><a style="font-size:32px" href="${back}">Wroc do gry</a>`);
+    return;
+  }
   if (path === '/reset') { db = fresh(); response.end('ok'); return; }
   const [status, data] = answer(request.method, path, body, Boolean(request.headers.authorization));
   const shown = 'password' in body ? { ...body, password: '***' } : body;

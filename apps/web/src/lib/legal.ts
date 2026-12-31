@@ -20,4 +20,6 @@ export const LEGAL = {
   privacySince: '4 stycznia 2027',
   /** The version in force until then. */
   previousPrivacySince: '17 grudnia 2026',
+  /** Sign-in with Apple and Google, optional: described from the day it started. */
+  socialSignInSince: '31 grudnia 2026',
 } as const;

@@ -5,7 +5,8 @@ const MINUTE = 60_000;
 export const API_LIMITS = {
   /** Every call from one address, before anything is read. */
   address: { limit: 300, windowMs: 5 * MINUTE },
-  login: { limit: 20, windowMs: 5 * MINUTE },
+  /** Sign-in, site and app together (login-throttle.ts). All three share one window. */
+  loginAddress: { limit: 60, windowMs: 15 * MINUTE },
   /** One address guessing one account. */
   loginPair: { limit: 8, windowMs: 15 * MINUTE },
   /** Many addresses guessing one account. High, so nobody locks another player out easily. */

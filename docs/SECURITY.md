@@ -32,6 +32,14 @@
 
 Not implemented in this bootstrap (no game UI).
 
+### Apple and Google
+
+- Our server runs the code flow itself (`apps/web/src/lib/auth/social`), and Supabase Auth only opens the session
+- The provider's own id decides which account opens (`manager_identities`, server only)
+- An equal e-mail joins an account only when both sides proved the address; otherwise the password is asked for once
+- State, nonce and verifier travel in an encrypted cookie; the phone app gets a one-time code bound to its own verifier
+- Account deletion takes the password or a fresh confirmation by a linked provider, and the Apple access is withdrawn
+
 ## Rate limiting (plan)
 
 See `docs/INFRASTRUCTURE.md`.
@@ -39,6 +47,12 @@ See `docs/INFRASTRUCTURE.md`.
 `/api/v1` (phone app) has limits in `apps/web/src/lib/api/rate-limit.ts`: per address, per account
 for sign-in, and per player for reads and writes. They live in the memory of the single web process,
 so a restart clears them and a second process would need a shared store.
+
+Sign-in on the site and in the phone app shares one count in the database
+(`apps/web/src/lib/auth/login-throttle.ts`, `login_attempt_log`): per address and account, per account,
+and per address. A right password clears the count of the account. The table holds hashes for about a
+day and only the server reaches it, through two functions. When it does not answer, the error is logged
+and the limits above count in memory.
 
 The client address is the **last** entry of `X-Forwarded-For`, written by our own proxy. A caller can
 set the earlier entries and `X-Real-IP` freely, so they must not be trusted.

@@ -1,0 +1,110 @@
+appId: pl.lastfootball.app
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "Kontynuuj przez Google"
+    timeout: 30000
+- takeScreenshot: "30-przyciski"
+- tapOn:
+    text: "Kontynuuj przez Google"
+- extendedWaitUntil:
+    visible: "Kontynuuj|Continue"
+    timeout: 30000
+- takeScreenshot: "31-pytanie-systemu"
+- tapOn:
+    text: "Anuluj|Cancel"
+- extendedWaitUntil:
+    visible: "Kontynuuj przez Apple"
+    timeout: 30000
+- takeScreenshot: "32-po-anulowaniu"
+- assertNotVisible: "Nie udało się.*"
+- tapOn:
+    text: "Kontynuuj przez Google"
+- extendedWaitUntil:
+    visible: "Kontynuuj|Continue"
+    timeout: 30000
+- tapOn:
+    text: "Kontynuuj|Continue"
+- extendedWaitUntil:
+    visible: "Wroc do gry"
+    timeout: 30000
+- takeScreenshot: "33-strona"
+- tapOn:
+    text: "Wroc do gry"
+- extendedWaitUntil:
+    visible: "Klub Symulator"
+    timeout: 30000
+- takeScreenshot: "34-zalogowany-google"
+- tapOn:
+    text: "Więcej.*"
+- tapOn:
+    text: "Konto.*"
+- extendedWaitUntil:
+    visible: "Wyloguj się"
+    timeout: 30000
+- tapOn:
+    text: "Wyloguj się"
+- extendedWaitUntil:
+    visible: "Kontynuuj przez Apple"
+    timeout: 30000
+- tapOn:
+    text: "Kontynuuj przez Apple"
+- extendedWaitUntil:
+    visible: "Kontynuuj|Continue"
+    timeout: 30000
+- tapOn:
+    text: "Kontynuuj|Continue"
+- extendedWaitUntil:
+    visible: "Klub Symulator"
+    timeout: 30000
+- takeScreenshot: "35-zalogowany-apple"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Klub Symulator"
+    timeout: 30000
+- tapOn:
+    text: "Więcej.*"
+- tapOn:
+    text: "Konto.*"
+- scrollUntilVisible:
+    element: "Chcę usunąć konto"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: "Chcę usunąć konto"
+- extendedWaitUntil:
+    visible: "Usuń konto na zawsze"
+    timeout: 30000
+- tapOn:
+    text: "Hasło"
+    index: 1
+- inputText: "x"
+- waitForAnimationToEnd:
+    timeout: 8000
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 8000
+- inputText: "USUŃ"
+- waitForAnimationToEnd:
+    timeout: 8000
+- swipe:
+    start: "50%,42%"
+    end: "50%,16%"
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: "36-usuwanie"
+- tapOn:
+    text: "Bez hasła: usuń przez Apple"
+- extendedWaitUntil:
+    visible: "Kontynuuj|Continue"
+    timeout: 30000
+- tapOn:
+    text: "Kontynuuj|Continue"
+- extendedWaitUntil:
+    visible: "Załóż konto na stronie"
+    timeout: 30000
+- takeScreenshot: "37-konto-usuniete"

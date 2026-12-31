@@ -57,6 +57,12 @@ export function readKickoffSnapshot(
   };
 }
 
+/** Its line-up and seed are fixed, so it is only ever resumed. */
+export function hasMatchSeed(raw: unknown): boolean {
+  const fixture = (raw as { fixture?: { matchSeed?: unknown } | null } | null)?.fixture;
+  return typeof fixture?.matchSeed === 'number';
+}
+
 export function sessionFromKickoff(s: KickoffSnapshot): MatchSession {
   return createSessionFromLeagueFixture(
     s.club,

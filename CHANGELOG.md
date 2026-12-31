@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (MOBILE-APP-01, sign-in)
+
+- Phone app: sign-in and sign-up with Apple and Google · an account without a password is deleted after the same confirmation · version 1.0.1, Android version code 8
+
+### Added (sign-in)
+
+- Sign-in and sign-up with Apple and Google on the site and, through `/api/v1`, for the phone app · account deletion can be confirmed the same way · migration `20261231150000_social_sign_in.sql` before the deploy · each button shows once its keys are set
+
+### Changed (database access)
+
+- Table rights of the player roles are listed in one migration, and new tables start closed · names of shared matches are read by the server · migration `20261231120000_table_access.sql` right after the deploy
+
+### Changed (sign-in)
+
+- Sign-in on the site and in the phone app shares one count of attempts, kept in the database · migration `20261231090000_login_attempts.sql` before the deploy
+
+### Changed (match start)
+
+- A match is stored with its closed line-up and its own seed when it is opened, and every return goes on with the same match · matches already in progress are not touched · player leagues get one stored seed per shared match · no migration
+
 ### Fixed (MOBILE-APP-01, first match)
 
 - Phone app on iPhone: the club screen showed no next match right after the first match, until the screen was opened again · found in the iPhone simulator

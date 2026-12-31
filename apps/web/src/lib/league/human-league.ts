@@ -4,7 +4,6 @@
  * Kolejka w tabeli fixtures to 301–322, żeby nie zderzyć się z ligą, pucharem i wyzwaniem.
  */
 
-import { hashSeed } from '@/lib/match/hash-seed';
 import { warsawDateKey } from '@/lib/fixtures/matchday-gate';
 
 export const HUMAN_LEAGUE_SIZE = 12;
@@ -153,16 +152,6 @@ export function pairingForClub(
       (pair) => pair.home.id === clubId || pair.away.id === clubId,
     ) ?? null
   );
-}
-
-/** Same string for both clubs. Home and away ids are the sides, not the viewer. */
-export function sharedHumanSeed(
-  seasonKey: string,
-  matchday: number,
-  homeId: string,
-  awayId: string,
-): number {
-  return hashSeed(`human:${seasonKey}:${matchday}:${homeId}:${awayId}`);
 }
 
 export function kickoffDate(seasonKey: string, matchday: number): string {

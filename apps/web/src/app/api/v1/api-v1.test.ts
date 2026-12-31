@@ -118,6 +118,8 @@ async function backend(input: RequestInfo | URL, init?: RequestInit): Promise<Re
       }
       return new Response(null, { status: request.method === 'POST' ? 201 : 204 });
     }
+    // The shared count does not answer here, so the one in memory is tested.
+    if (url.pathname.endsWith('/rpc/take_login_slot')) return reply({ code: 'PGRST202' }, 404);
     if (url.pathname.endsWith('/rpc/apply_match_development')) return reply({ ok: true });
     return new Response(null, { status: 204 });
   }
@@ -396,6 +398,16 @@ describe('api/v1 permissions', () => {
       body: { focusId: 'tactics', intensityId: 'light', clubId: BOREK_CLUB },
     });
     expect(answer.status).toBe(400);
+  });
+
+  it('deletes nothing with an unknown confirmation of Apple or Google', async () => {
+    const answer = await call(deleteAccount, {
+      method: 'DELETE',
+      token: ANNA,
+      body: { code: 'c'.repeat(43), verifier: 'v'.repeat(43), confirm: 'USUŃ' },
+    });
+    expect(answer.status).toBe(422);
+    expect(state.writes.some((write) => write.includes('delete_manager_club'))).toBe(false);
   });
 
   it('deletes nothing without the typed word or with a wrong password', async () => {

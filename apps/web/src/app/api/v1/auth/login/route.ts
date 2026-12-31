@@ -1,12 +1,10 @@
-import { createHash } from 'node:crypto';
-
 import { z } from 'zod';
 
 import { fail, ok, readBody } from '@/lib/api/http';
-import { API_LIMITS, apiLimiter } from '@/lib/api/rate-limit';
 import { publicRoute } from '@/lib/api/route';
 import { sessionView } from '@/lib/api/view';
 import { mapAuthError } from '@/lib/auth/auth-errors';
+import { settleLoginSlot, takeLoginSlot } from '@/lib/auth/login-throttle';
 import { createAuthClient } from '@/lib/supabase/auth-client';
 
 export const dynamic = 'force-dynamic';
@@ -21,14 +19,11 @@ export const POST = publicRoute(async ({ request, ip }) => {
   if ('refusal' in body) return body.refusal;
   const { email, password } = body.value;
 
-  const account = createHash('sha256').update(email.toLowerCase()).digest('hex');
-  const wait =
-    apiLimiter.take(`login:${ip}`, API_LIMITS.login) ??
-    apiLimiter.take(`login:${ip}:${account}`, API_LIMITS.loginPair) ??
-    apiLimiter.take(`login-account:${account}`, API_LIMITS.loginAccount);
-  if (wait) return fail('rate_limited', undefined, wait);
+  const slot = await takeLoginSlot(email, ip);
+  if (slot.wait !== null) return fail('rate_limited', undefined, slot.wait);
 
   const { data, error } = await createAuthClient().auth.signInWithPassword({ email, password });
+  await settleLoginSlot(slot, error);
   if (error && (!error.status || error.status >= 500)) return fail('unavailable');
   if (error?.status === 429) return fail('rate_limited');
   if (error || !data.session) {

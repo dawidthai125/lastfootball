@@ -17,7 +17,6 @@ import {
   nextHumanRound,
   pairingForClub,
   pairingsForMatchday,
-  sharedHumanSeed,
   type HumanClubInput,
 } from './human-league';
 import { parseHomeSetup } from './human-home-setup';
@@ -159,12 +158,6 @@ describe('human league', () => {
     expect(back?.away.id).toBe(first?.home.id);
   });
 
-  it('gives both clubs the same seed', () => {
-    const seed = sharedHumanSeed('2026-11-12', 1, 'home', 'away');
-    expect(sharedHumanSeed('2026-11-12', 1, 'home', 'away')).toBe(seed);
-    expect(sharedHumanSeed('2026-11-12', 1, 'away', 'home')).not.toBe(seed);
-  });
-
   it('opens the shared window at 18:00 Warsaw and closes at 21:00', () => {
     const day = '2026-11-12';
     expect(kickoffWindowState(new Date('2026-11-12T16:30:00Z'), day)).toBe('before');
@@ -206,7 +199,7 @@ describe('human league', () => {
   });
 
   it('two clubs watch the same match from one seed', () => {
-    const seed = sharedHumanSeed('2026-11-12', 1, 'home-club', 'away-club');
+    const seed = 3141592653;
     const homeXi = xi('home', 72, 80);
     const awayXi = xi('away', 58, 44);
     const homeView = createSessionFromLeagueFixture(
@@ -257,7 +250,7 @@ describe('human league', () => {
       [bot, taker('away')],
       [taker('home'), taker('away')],
     ] as const) {
-      const seed = sharedHumanSeed('2026-11-12', 2, 'h', 'a');
+      const seed = 2718281828;
       const view = (isHome: boolean) =>
         createSessionFromLeagueFixture(
           club(isHome ? 'h' : 'a', isHome ? 'Dom' : 'Wyjazd', isHome ? 'DOM' : 'WYJ'),

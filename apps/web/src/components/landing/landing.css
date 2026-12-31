@@ -973,6 +973,46 @@
   font: inherit;
 }
 
+.lf-social {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lf-space-2);
+  margin-top: var(--lf-space-2);
+}
+
+/* Colours and logos follow the button rules of Apple and Google. */
+.lf-social__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 var(--lf-space-3);
+  border: 1px solid #747775;
+  border-radius: var(--lf-radius-sm);
+  background: #fff;
+  color: #1f1f1f;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.lf-social__button--apple {
+  border-color: #fff;
+  color: #000;
+}
+
+.lf-social__button:hover {
+  background: #f2f2f2;
+}
+
+.lf-social__or {
+  margin: var(--lf-space-2) 0 0 !important;
+  text-align: center;
+  font-size: var(--lf-type-caption) !important;
+  color: var(--lf-color-text-muted) !important;
+}
+
 /* —— Login Modal —— */
 .lf-login-modal {
   position: fixed;

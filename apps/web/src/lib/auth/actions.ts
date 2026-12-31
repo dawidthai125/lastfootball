@@ -12,6 +12,7 @@ import { mapAuthError } from '@/lib/auth/auth-errors';
 import { consentError } from '@/lib/auth/consent';
 import { confirmEmailToken, issueConfirmLink } from '@/lib/auth/email-confirm';
 import { isResetToken, sendResetLetter, takeResetSlot } from '@/lib/auth/password-reset';
+import { loginWaitMessage, settleLoginSlot, takeLoginSlot } from '@/lib/auth/login-throttle';
 import { passwordProblem } from '@/lib/auth/password-policy';
 import { getAuthUser, getPostAuthPath, sanitizeNextPath } from '@/lib/auth/session';
 import { clientIpFromHeaders, signupBlockMessage } from '@/lib/auth/signup-gate';
@@ -39,8 +40,12 @@ export async function signInWithPassword(
     return { error: 'Podaj email i hasło.', info: null };
   }
 
+  const slot = await takeLoginSlot(email, clientIpFromHeaders(await headers()));
+  if (slot.wait !== null) return { error: loginWaitMessage(slot.wait), info: null };
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  await settleLoginSlot(slot, error);
 
   if (error || !data.user) {
     return { error: mapAuthError(error?.message ?? 'login_failed'), info: null };

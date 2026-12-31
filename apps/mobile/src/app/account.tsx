@@ -4,6 +4,7 @@ import type { TextInput } from 'react-native';
 
 import { SITE_URL } from '@/lib/config';
 import { api, useAction, useGame } from '@/lib/game';
+import { askProvider, PROVIDER_NAME } from '@/lib/social';
 import { Body, Button, Card, Fact, Field, Notice, Page } from '@/ui/kit';
 
 const WORD = 'USUŃ';
@@ -15,6 +16,7 @@ export default function AccountScreen() {
   const [password, setPassword] = useState('');
   const confirmField = useRef<ComponentRef<typeof TextInput>>(null);
   const [confirm, setConfirm] = useState('');
+  const typed = confirm.trim().toUpperCase() === WORD;
 
   return (
     <Page>
@@ -66,7 +68,7 @@ export default function AccountScreen() {
               kind="danger"
               label="Usuń konto na zawsze"
               busy={busy}
-              disabled={!password || confirm.trim().toUpperCase() !== WORD}
+              disabled={!password || !typed}
               onPress={() =>
                 void run(async () => {
                   await api.del('/account', { password, confirm });
@@ -74,6 +76,22 @@ export default function AccountScreen() {
                 })
               }
             />
+            {(me?.linked ?? []).map((provider) => (
+              <Button
+                key={provider}
+                kind="danger"
+                label={`Bez hasła: usuń przez ${PROVIDER_NAME[provider]}`}
+                disabled={busy || !typed}
+                onPress={() =>
+                  void run(async () => {
+                    const proof = await askProvider(provider, 'delete');
+                    if (!proof) return;
+                    await api.del('/account', { ...proof, confirm });
+                    await api.forget();
+                  })
+                }
+              />
+            ))}
             <Button
               kind="secondary"
               label="Anuluj"

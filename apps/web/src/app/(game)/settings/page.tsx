@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-import { DeleteAccountForm } from '@/components/account/DeleteAccountForm';
+import { DeleteAccountSlot } from '@/components/account/DeleteAccountSlot';
 import { CredentialForms } from '@/components/account/CredentialForms';
 import { getAuthUser } from '@/lib/auth/session';
 import { SignOutForm } from '@/components/auth/SignOutForm';
@@ -13,7 +13,11 @@ import { getManagerClub } from '@/lib/club/get-manager-club';
 import { loadNotificationSettings } from '@/lib/notifications/settings';
 
 /** Account settings. Replaces the settings placeholder. */
-export default async function SettingsPage() {
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   const club = await getManagerClub();
   if (!club) redirect('/welcome');
 
@@ -54,7 +58,12 @@ export default async function SettingsPage() {
         </p>
       </Panel>
       <Panel title="Usunięcie konta" className="mt-3">
-        <DeleteAccountForm clubName={club.name} />
+        <DeleteAccountSlot
+          userId={club.ownerId}
+          clubName={club.name}
+          path="/settings"
+          error={(await searchParams).error}
+        />
       </Panel>
     </div>
   );
