@@ -1,0 +1,30 @@
+appId: pl.lastfootball.app
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Klub Symulator"
+    timeout: 30000
+- tapOn:
+    text: "Więcej.*"
+- tapOn:
+    text: "Konto.*"
+- extendedWaitUntil:
+    visible: "Wyloguj się"
+    timeout: 30000
+- tapOn:
+    text: "Wyloguj się"
+- extendedWaitUntil:
+    visible: "Kontynuuj przez Apple"
+    timeout: 30000
+- tapOn:
+    text: "Kontynuuj przez Apple"
+- extendedWaitUntil:
+    visible: "Dalej|Continue"
+    timeout: 30000
+- tapOn:
+    text: "Dalej|Continue"
+- extendedWaitUntil:
+    visible: "Klub Symulator"
+    timeout: 30000
+- takeScreenshot: "35-zalogowany-apple"
