@@ -32,6 +32,14 @@
 
 Not implemented in this bootstrap (no game UI).
 
+### Apple and Google
+
+- Our server runs the code flow itself (`apps/web/src/lib/auth/social`), and Supabase Auth only opens the session
+- The provider's own id decides which account opens (`manager_identities`, server only)
+- An equal e-mail joins an account only when both sides proved the address; otherwise the password is asked for once
+- State, nonce and verifier travel in an encrypted cookie; the phone app gets a one-time code bound to its own verifier
+- Account deletion takes the password or a fresh confirmation by a linked provider, and the Apple access is withdrawn
+
 ## Rate limiting (plan)
 
 See `docs/INFRASTRUCTURE.md`.

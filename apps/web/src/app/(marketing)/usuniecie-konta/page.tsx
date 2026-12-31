@@ -18,6 +18,7 @@ export default function DeleteAccountHelpPage() {
           <li>Naciśnij „Chcę usunąć konto”.</li>
           <li>Wpisz hasło i słowo USUŃ, potem naciśnij „Usuń konto na zawsze”.</li>
         </ol>
+        <p>Wchodzisz przez Apple lub Google? Zamiast hasła wybierz „Potwierdź przez…”.</p>
       </LegalSection>
       <LegalSection title="Na stronie">
         <ol>
@@ -26,6 +27,7 @@ export default function DeleteAccountHelpPage() {
           </li>
           <li>W części „Usuń konto” wpisz hasło i słowo USUŃ, potem potwierdź.</li>
         </ol>
+        <p>Wchodzisz przez Apple lub Google? Zamiast hasła wybierz „Potwierdź przez…”.</p>
       </LegalSection>
       <LegalSection title="Nie możesz się zalogować">
         <p>

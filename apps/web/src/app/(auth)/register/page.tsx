@@ -3,7 +3,9 @@ import { cookies } from 'next/headers';
 
 import { AuthStage } from '@/components/auth/AuthStage';
 import { RegisterForm } from '@/components/auth/RegisterForm';
+import { SocialButtons } from '@/components/auth/SocialButtons';
 import { env } from '@/config/env';
+import { readyProviders } from '@/lib/auth/social/providers';
 import { INVITE_COOKIE } from '@/lib/invites/code';
 import { findInviter } from '@/lib/invites/store';
 
@@ -31,6 +33,7 @@ export default async function RegisterPage() {
           Auth wymaga skonfigurowanego Supabase (env).
         </p>
       ) : null}
+      <SocialButtons providers={readyProviders()} />
       <RegisterForm turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || null} />
     </AuthStage>
   );

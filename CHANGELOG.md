@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (sign-in)
+
+- Sign-in and sign-up with Apple and Google on the site and, through `/api/v1`, for the phone app · account deletion can be confirmed the same way · migration `20261231150000_social_sign_in.sql` before the deploy · each button shows once its keys are set
+
 ### Changed (database access)
 
 - Table rights of the player roles are listed in one migration, and new tables start closed · names of shared matches are read by the server · migration `20261231120000_table_access.sql` right after the deploy

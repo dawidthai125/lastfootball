@@ -2,8 +2,11 @@ import type { Metadata } from 'next';
 
 import { AuthStage } from '@/components/auth/AuthStage';
 import { LoginForm } from '@/components/auth/LoginForm';
+import { SocialButtons } from '@/components/auth/SocialButtons';
 import { env } from '@/config/env';
 import { safeNextPath } from '@/lib/auth/safe-next';
+import { readyProviders } from '@/lib/auth/social/providers';
+import { socialErrorText } from '@/lib/auth/social/types';
 
 export const metadata: Metadata = {
   title: 'Zaloguj się',
@@ -23,6 +26,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     bannerError = 'Auth wymaga skonfigurowanego Supabase (env).';
   } else if (params.error === 'auth_callback') {
     bannerError = 'Nie udało się potwierdzić sesji. Zaloguj się ponownie.';
+  } else {
+    bannerError = socialErrorText(params.error);
   }
 
   return (
@@ -32,6 +37,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       title="Zaloguj się"
       lead="Wejdź do swojego świata menedżerskiego. Gabinet, tunel i mecz czekają."
     >
+      <SocialButtons providers={readyProviders()} next={nextPath} />
       <LoginForm nextPath={nextPath} bannerError={bannerError} />
     </AuthStage>
   );
