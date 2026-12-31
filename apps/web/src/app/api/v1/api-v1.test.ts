@@ -118,6 +118,8 @@ async function backend(input: RequestInfo | URL, init?: RequestInit): Promise<Re
       }
       return new Response(null, { status: request.method === 'POST' ? 201 : 204 });
     }
+    // The shared count does not answer here, so the one in memory is tested.
+    if (url.pathname.endsWith('/rpc/take_login_slot')) return reply({ code: 'PGRST202' }, 404);
     if (url.pathname.endsWith('/rpc/apply_match_development')) return reply({ ok: true });
     return new Response(null, { status: 204 });
   }

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (sign-in)
+
+- Sign-in on the site and in the phone app shares one count of attempts, kept in the database · migration `20261231090000_login_attempts.sql` before the deploy
+
 ### Changed (match start)
 
 - A match is stored with its closed line-up and its own seed when it is opened, and every return goes on with the same match · matches already in progress are not touched · player leagues get one stored seed per shared match · no migration
