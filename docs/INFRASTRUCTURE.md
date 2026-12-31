@@ -41,10 +41,10 @@ There are no preview deployments.
 
 ## Rate limiting
 
-| Surface        | Approach                                    |
-| -------------- | ------------------------------------------- |
-| Auth endpoints | Supabase Auth limits + Cloudflare Turnstile |
-| Match finalize | per-user + per-match idempotency keys       |
+| Surface        | Approach                                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| Auth endpoints | Supabase Auth limits + Cloudflare Turnstile + shared sign-in count (`login-throttle.ts`) |
+| Match finalize | per-user + per-match idempotency keys                                                    |
 
 ## Observability
 

@@ -40,6 +40,12 @@ See `docs/INFRASTRUCTURE.md`.
 for sign-in, and per player for reads and writes. They live in the memory of the single web process,
 so a restart clears them and a second process would need a shared store.
 
+Sign-in on the site and in the phone app shares one count in the database
+(`apps/web/src/lib/auth/login-throttle.ts`, `login_attempt_log`): per address and account, per account,
+and per address. A right password clears the count of the account. The table holds hashes for about a
+day and only the server reaches it, through two functions. When it does not answer, the error is logged
+and the limits above count in memory.
+
 The client address is the **last** entry of `X-Forwarded-For`, written by our own proxy. A caller can
 set the earlier entries and `X-Real-IP` freely, so they must not be trusted.
 

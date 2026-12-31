@@ -39,10 +39,11 @@ export default function PrivacyPage() {
             (uzasadniony interes: rozwój gry, lit. f). Do usunięcia konta.
           </li>
           <li>
-            <strong>Rejestracja, reset hasła i zmiana adresu:</strong> skrót adresu IP, a przy
-            resecie i zmianie adresu także skrót adresu e-mail, trzymane około 2 dni, oraz przy
-            rejestracji sprawdzenie przeglądarki i adresu IP przez Cloudflare Turnstile. Do ochrony
-            przed botami i masowymi rejestracjami (uzasadniony interes: bezpieczeństwo, lit. f).
+            <strong>Rejestracja, logowanie, reset hasła i zmiana adresu:</strong> skrót adresu IP, a
+            przy logowaniu, resecie i zmianie adresu także skrót adresu e-mail, trzymane do około 2
+            dni, oraz przy rejestracji sprawdzenie przeglądarki i adresu IP przez Cloudflare
+            Turnstile. Do ochrony przed botami, masowymi rejestracjami i zgadywaniem haseł
+            (uzasadniony interes: bezpieczeństwo, lit. f).
           </li>
           <li>
             <strong>Powiadomienia e-mail:</strong> Twój wybór i historia wysyłek. Tylko po włączeniu
