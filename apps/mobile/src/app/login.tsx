@@ -7,10 +7,11 @@ import { useAction, useGame } from '@/lib/game';
 import { useKept } from '@/lib/kept';
 import { Body, Button, Crest, Field, Heading, Notice, Page } from '@/ui/kit';
 import { lowAndWide, useKeyboardHeight } from '@/ui/keyboard';
+import { SocialButton } from '@/ui/social';
 import { space } from '@/ui/theme';
 
 export default function Login() {
-  const { signIn } = useGame();
+  const { signIn, signInWith } = useGame();
   const { busy, error, run } = useAction();
   const [email, setEmail] = useKept('login.email');
   const [password, setPassword] = useState('');
@@ -32,7 +33,23 @@ export default function Login() {
           {typing ? null : <Crest id="DEFAULT" size={88} />}
           <Heading>Last Football</Heading>
           <Body tone="muted" style={{ textAlign: 'center' }}>
-            Zaloguj się tym samym kontem co na stronie.
+            Zaloguj się tym samym kontem co na stronie. Nowe konto też założysz przez Apple lub
+            Google.
+          </Body>
+        </View>
+      )}
+      {typing ? null : (
+        <View style={{ gap: space.md }}>
+          {(['apple', 'google'] as const).map((provider) => (
+            <SocialButton
+              key={provider}
+              provider={provider}
+              disabled={busy}
+              onPress={() => void run(() => signInWith(provider))}
+            />
+          ))}
+          <Body tone="muted" style={{ textAlign: 'center' }}>
+            albo e-mailem
           </Body>
         </View>
       )}

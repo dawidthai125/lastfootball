@@ -127,6 +127,12 @@ export function createApi(config: Config) {
     return renewing;
   }
 
+  async function start(path: string, body: unknown): Promise<void> {
+    const answer = await send<{ session: Session }>('POST', path, null, { body });
+    epoch += 1;
+    await setSession(answer.session);
+  }
+
   async function call<T>(method: Method, path: string, options: Options = {}): Promise<T> {
     const started = options.epoch ?? epoch;
     const token = () => {
@@ -152,13 +158,10 @@ export function createApi(config: Config) {
       session = await config.store.load().catch(() => null);
       return session !== null;
     },
-    async signIn(email: string, password: string): Promise<void> {
-      const answer = await send<{ session: Session }>('POST', '/auth/login', null, {
-        body: { email, password },
-      });
-      epoch += 1;
-      await setSession(answer.session);
-    },
+    signIn: (email: string, password: string) => start('/auth/login', { email, password }),
+    /** After Apple or Google: the one-time code from the browser. */
+    signInWithProof: (proof: { readonly code: string; readonly verifier: string }) =>
+      start('/auth/social', proof),
     /** The phone forgets the session at once, also when the server cannot be told. */
     async signOut(): Promise<void> {
       const token = session?.accessToken;
