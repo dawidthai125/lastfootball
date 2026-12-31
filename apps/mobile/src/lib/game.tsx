@@ -13,7 +13,8 @@ import { useIsFocused } from 'expo-router';
 import { createApi, messageOf } from './api';
 import { API_URL } from './config';
 import { sessionStore } from './session-store';
-import type { Club, Me } from './types';
+import { askProvider } from './social';
+import type { Club, Me, SocialProvider } from './types';
 
 let signedOut: () => void = () => undefined;
 export const api = createApi({
@@ -29,6 +30,8 @@ type Game = {
   /** Reads the account and the club again: after a match, a training, a new club. */
   readonly refresh: () => Promise<void>;
   readonly signIn: (email: string, password: string) => Promise<void>;
+  /** Nothing happens when the player closes the window of Apple or Google. */
+  readonly signInWith: (provider: SocialProvider) => Promise<void>;
 };
 
 const GameContext = createContext<Game | null>(null);
@@ -73,9 +76,20 @@ export function GameProvider({ children }: { children: ReactNode }) {
     [refresh],
   );
 
+  const signInWith = useCallback(
+    async (provider: SocialProvider) => {
+      const proof = await askProvider(provider, 'login');
+      if (!proof) return;
+      await api.signInWithProof(proof);
+      setStatus('signed_in');
+      await refresh();
+    },
+    [refresh],
+  );
+
   const value = useMemo(
-    () => ({ status, me, error, refresh, signIn }),
-    [status, me, error, refresh, signIn],
+    () => ({ status, me, error, refresh, signIn, signInWith }),
+    [status, me, error, refresh, signIn, signInWith],
   );
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }

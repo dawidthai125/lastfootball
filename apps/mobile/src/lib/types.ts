@@ -19,9 +19,13 @@ export type Club = {
   readonly leagueLabel: string;
 };
 
+export type SocialProvider = 'apple' | 'google';
+
 export type Me = {
   readonly email: string | null;
   readonly emailConfirmed: boolean;
+  /** Can confirm the deletion of the account instead of the password. */
+  readonly linked: readonly SocialProvider[];
   readonly matchesBlocked: boolean;
   readonly step: 'create_club' | 'first_match' | 'ready';
   readonly club: Club | null;

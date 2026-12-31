@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (MOBILE-APP-01, sign-in)
+
+- Phone app: sign-in and sign-up with Apple and Google · an account without a password is deleted after the same confirmation · Android version code 8
+
 ### Added (sign-in)
 
 - Sign-in and sign-up with Apple and Google on the site and, through `/api/v1`, for the phone app · account deletion can be confirmed the same way · migration `20261231150000_social_sign_in.sql` before the deploy · each button shows once its keys are set
