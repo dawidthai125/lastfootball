@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added (MOBILE-APP-01, sign-in)
 
-- Phone app: sign-in and sign-up with Apple and Google · an account without a password is deleted after the same confirmation · Android version code 8
+- Phone app: sign-in and sign-up with Apple and Google · an account without a password is deleted after the same confirmation · version 1.0.1, Android version code 8
 
 ### Added (sign-in)
 
