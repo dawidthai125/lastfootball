@@ -33,6 +33,12 @@ const envSchema = z
     GOOGLE_PLAY_PUSH_AUDIENCE: z.preprocess(emptyToUndefined, z.string().optional()),
     GOOGLE_PLAY_PUSH_EMAIL: z.preprocess(emptyToUndefined, z.string().optional()),
     SHOP_OPEN_FOR: z.preprocess(emptyToUndefined, z.string().optional()),
+    APPLE_SIGNIN_CLIENT_ID: z.preprocess(emptyToUndefined, z.string().optional()),
+    APPLE_SIGNIN_TEAM_ID: z.preprocess(emptyToUndefined, z.string().optional()),
+    APPLE_SIGNIN_KEY_ID: z.preprocess(emptyToUndefined, z.string().optional()),
+    APPLE_SIGNIN_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
+    GOOGLE_SIGNIN_CLIENT_ID: z.preprocess(emptyToUndefined, z.string().optional()),
+    GOOGLE_SIGNIN_CLIENT_SECRET: z.preprocess(emptyToUndefined, z.string().optional()),
   })
   .superRefine((data, ctx) => {
     const hasUrl = Boolean(data.NEXT_PUBLIC_SUPABASE_URL);
@@ -67,6 +73,12 @@ const parsed = envSchema.safeParse({
   GOOGLE_PLAY_PUSH_AUDIENCE: process.env.GOOGLE_PLAY_PUSH_AUDIENCE,
   GOOGLE_PLAY_PUSH_EMAIL: process.env.GOOGLE_PLAY_PUSH_EMAIL,
   SHOP_OPEN_FOR: process.env.SHOP_OPEN_FOR,
+  APPLE_SIGNIN_CLIENT_ID: process.env.APPLE_SIGNIN_CLIENT_ID,
+  APPLE_SIGNIN_TEAM_ID: process.env.APPLE_SIGNIN_TEAM_ID,
+  APPLE_SIGNIN_KEY_ID: process.env.APPLE_SIGNIN_KEY_ID,
+  APPLE_SIGNIN_KEY: process.env.APPLE_SIGNIN_KEY,
+  GOOGLE_SIGNIN_CLIENT_ID: process.env.GOOGLE_SIGNIN_CLIENT_ID,
+  GOOGLE_SIGNIN_CLIENT_SECRET: process.env.GOOGLE_SIGNIN_CLIENT_SECRET,
 });
 
 if (!parsed.success) {
@@ -109,6 +121,25 @@ const googleStore =
       }
     : null;
 
+/** Each button shows only when all its keys are set. */
+const appleSignIn =
+  data.APPLE_SIGNIN_CLIENT_ID &&
+  data.APPLE_SIGNIN_TEAM_ID &&
+  data.APPLE_SIGNIN_KEY_ID &&
+  data.APPLE_SIGNIN_KEY
+    ? {
+        clientId: data.APPLE_SIGNIN_CLIENT_ID,
+        teamId: data.APPLE_SIGNIN_TEAM_ID,
+        keyId: data.APPLE_SIGNIN_KEY_ID,
+        key: pem(data.APPLE_SIGNIN_KEY),
+      }
+    : null;
+
+const googleSignIn =
+  data.GOOGLE_SIGNIN_CLIENT_ID && data.GOOGLE_SIGNIN_CLIENT_SECRET
+    ? { clientId: data.GOOGLE_SIGNIN_CLIENT_ID, clientSecret: data.GOOGLE_SIGNIN_CLIENT_SECRET }
+    : null;
+
 export const env = {
   nodeEnv: data.NODE_ENV ?? 'development',
   appUrl: data.NEXT_PUBLIC_APP_URL ?? null,
@@ -126,6 +157,10 @@ export const env = {
   appleStore,
   /** Server-only. */
   googleStore,
+  /** Server-only. */
+  appleSignIn,
+  /** Server-only. */
+  googleSignIn,
   /** Server-only. Who may buy: account ids after commas, or `all`. Nobody when not set. */
   shopOpenFor: (data.SHOP_OPEN_FOR ?? '')
     .split(',')

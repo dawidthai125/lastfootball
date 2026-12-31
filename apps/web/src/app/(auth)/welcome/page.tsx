@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 import { ActivityPing } from '@/components/account/ActivityPing';
-import { DeleteAccountForm } from '@/components/account/DeleteAccountForm';
+import { DeleteAccountSlot } from '@/components/account/DeleteAccountSlot';
 import { EmailConfirmSlot } from '@/components/auth/EmailConfirmSlot';
 import { SignOutForm } from '@/components/auth/SignOutForm';
 import { LandingCta } from '@/components/landing/LandingCta';
@@ -18,7 +18,11 @@ export const metadata: Metadata = {
  * §4.3 Welcome — bridge to Club Wizard (P3).
  * Requires session (middleware).
  */
-export default async function WelcomePage() {
+export default async function WelcomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   const user = await getAuthUser();
   const email = user?.email ?? null;
 
@@ -43,7 +47,14 @@ export default async function WelcomePage() {
           Wyloguj
         </button>
       </SignOutForm>
-      {user ? <DeleteAccountForm clubName={null} /> : null}
+      {user ? (
+        <DeleteAccountSlot
+          userId={user.id}
+          clubName={null}
+          path="/welcome"
+          error={(await searchParams).error}
+        />
+      ) : null}
       {user ? <ActivityPing accountId={user.id} /> : null}
     </div>
   );

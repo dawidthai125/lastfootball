@@ -24,6 +24,13 @@ export default function PrivacyPage() {
             założenia konta i logowania (umowa, art. 6 ust. 1 lit. b RODO). Do usunięcia konta.
           </li>
           <li>
+            <strong>Logowanie przez Apple lub Google</strong> (tylko gdy je wybierzesz): numer
+            Twojego konta u tego dostawcy i adres e-mail od niego, w Apple także adres ukryty.
+            Dostajemy to od Apple lub Google. Imienia, zdjęcia ani kontaktów nie pobieramy. Od Apple
+            trzymamy też klucz potrzebny, żeby odłączyć konto przy usunięciu. Do logowania (umowa,
+            lit. b). Do usunięcia konta.
+          </li>
+          <li>
             <strong>Gra:</strong> klub i przebieg gry. Do działania gry (umowa, lit. b). Do
             usunięcia konta.
           </li>
@@ -70,7 +77,10 @@ export default function PrivacyPage() {
             Przez czas ustawiony u dostawcy.
           </li>
         </ul>
-        <p>Podanie e-maila i hasła jest dobrowolne, ale bez nich nie założysz konta.</p>
+        <p>
+          Podanie e-maila i hasła albo wybór Apple lub Google jest dobrowolne, ale bez tego nie
+          założysz konta.
+        </p>
       </LegalSection>
       <LegalSection title="3. Komu powierzamy dane">
         <p>Danych nie sprzedajemy. Korzystamy z tych dostawców:</p>
@@ -89,9 +99,13 @@ export default function PrivacyPage() {
             Europa Zachodnia. Kopie wysyłane od 15 grudnia 2026 szyfrujemy przed wysłaniem.
           </li>
           <li>
-            Apple i Google: tylko gdy masz aplikację. Dostarczają ją, przyjmują płatności i zwroty.
-            Przy zakupie przekazujemy im techniczny numer Twojego konta w grze, a potem sprawdzamy u
-            nich numer transakcji. Dane w swoich sklepach przetwarzają jako osobni administratorzy,
+            Apple i Google, gdy przez nie wchodzisz do gry: potwierdzają nam, kim jesteś, i wiedzą,
+            że logujesz się do Last Football. Hasła do ich konta nie widzimy.
+          </li>
+          <li>
+            Apple i Google, gdy masz aplikację: dostarczają ją, przyjmują płatności i zwroty. Przy
+            zakupie przekazujemy im techniczny numer Twojego konta w grze, a potem sprawdzamy u nich
+            numer transakcji. Dane w swoich sklepach przetwarzają jako osobni administratorzy,
             według własnych polityk prywatności.
           </li>
           <li>Dostawca skrzynki pocztowej, na którą trafiają listy do nas.</li>
@@ -115,6 +129,10 @@ export default function PrivacyPage() {
       <LegalSection title="5. Ciasteczka i pamięć urządzenia">
         <ul>
           <li>logowanie: niezbędne do gry,</li>
+          <li>
+            wejście lub potwierdzenie przez Apple albo Google: niezbędne, do 20 minut, tylko gdy je
+            wybierzesz,
+          </li>
           <li>kod zaproszenia z linku od znajomego: do 30 dni,</li>
           <li>
             pamięć przeglądarki: zapis kreatora klubu, zamknięte okienka i ostatni dzień gry na
@@ -157,7 +175,8 @@ export default function PrivacyPage() {
         <p>
           O istotnej zmianie uprzedzimy na stronie i e-mailem. Polityka obowiązuje od{' '}
           {LEGAL.privacySince}. Do tego dnia obowiązuje wersja z {LEGAL.previousPrivacySince}, bez
-          zakupów w aplikacji oraz bez Apple i Google.
+          zakupów w aplikacji. Opis logowania przez Apple i Google obowiązuje od{' '}
+          {LEGAL.socialSignInSince}, odkąd można z niego korzystać.
         </p>
       </LegalSection>
     </LegalPage>

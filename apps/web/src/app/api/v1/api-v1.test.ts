@@ -400,6 +400,16 @@ describe('api/v1 permissions', () => {
     expect(answer.status).toBe(400);
   });
 
+  it('deletes nothing with an unknown confirmation of Apple or Google', async () => {
+    const answer = await call(deleteAccount, {
+      method: 'DELETE',
+      token: ANNA,
+      body: { code: 'c'.repeat(43), verifier: 'v'.repeat(43), confirm: 'USUŃ' },
+    });
+    expect(answer.status).toBe(422);
+    expect(state.writes.some((write) => write.includes('delete_manager_club'))).toBe(false);
+  });
+
   it('deletes nothing without the typed word or with a wrong password', async () => {
     const word = await call(deleteAccount, {
       token: ANNA,

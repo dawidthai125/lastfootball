@@ -4,6 +4,8 @@ import { useEffect, useId, useRef } from 'react';
 
 import { BrandLogo } from '@/components/assets';
 import { LoginForm } from '@/components/auth/LoginForm';
+import { SocialButtons } from '@/components/auth/SocialButtons';
+import { SOCIAL_PROVIDERS } from '@/lib/auth/social/types';
 import { UI_COPY } from '@/lib/ui/copy';
 
 type LoginModalProps = {
@@ -92,6 +94,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
           Zaloguj się
         </h2>
         <p className="lf-login-modal__lead">Wejdź do swojego świata menedżerskiego.</p>
+        <SocialButtons providers={SOCIAL_PROVIDERS} />
         <LoginForm />
         <button type="button" className="lf-login-modal__dismiss" onClick={onClose}>
           {UI_COPY.close}

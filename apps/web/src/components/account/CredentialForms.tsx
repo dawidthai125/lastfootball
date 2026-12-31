@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useActionState, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
@@ -119,6 +120,12 @@ export function CredentialForms({ email }: { email: string }) {
           Zmień e-mail
         </Button>
       </div>
+      {open ? (
+        <p style={{ margin: 0 }}>
+          Wchodzisz przez Apple lub Google i nie masz hasła? Ustaw je przez{' '}
+          <Link href="/forgot-password">„Nie pamiętam hasła”</Link>.
+        </p>
+      ) : null}
       {open === 'password' ? <PasswordForm /> : null}
       {open === 'email' ? <EmailForm email={email} /> : null}
     </div>
