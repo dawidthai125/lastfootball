@@ -8,6 +8,7 @@ import {
   unlockPlayedCount,
 } from '@/lib/fixtures';
 import { resolveLeagueTable } from '@/lib/league/resolve-league-table';
+import { loadRivalReport } from '@/lib/match/load-rival-report';
 import { HIDDEN_CLUB, listHiddenClubs } from '@/lib/moderation/hidden-clubs';
 import { closeSeasonIfComplete, resolveDeparturePreview, resolveSeasonReport } from '@/lib/season';
 import { contractPreview } from '@/lib/season/contract-expiry';
@@ -410,7 +411,28 @@ export const reportPanel: PanelLoader = async ({ club }) => {
     ownerPerks(club.ownerId),
   ]);
   const squad = totals ? sumByPlayer(totals) : [];
+  const next = fixtures
+    .filter(
+      (f) => f.status === 'upcoming' && (f.competition === 'league' || f.competition === 'cup'),
+    )
+    .sort((a, b) => Number(b.competition === 'cup') - Number(a.competition === 'cup'))[0];
+  const rival = next ? await loadRivalReport(club, next, fixtures).catch(() => null) : null;
   const sections: PanelSection[] = [
+    ...(rival
+      ? [
+          {
+            title: `Najbliższy rywal: ${rival.name}`,
+            facts: [
+              ['Ustawienie', rival.formation],
+              ...(rival.table ? [['W tabeli', rival.table] as const] : []),
+              ...(rival.form ? [['Forma, od najstarszego', rival.form] as const] : []),
+              ...rival.lines.map((l) => [l.line, `my ${l.ours}, oni ${l.theirs}`] as const),
+              ['Najlepszy zawodnik', rival.star],
+              ['Najsłabsza linia', rival.weakest],
+            ] as const,
+          },
+        ]
+      : []),
     {
       title: 'Twoi zawodnicy',
       empty: 'Gole i asysty pojawią się po najbliższym meczu.',
