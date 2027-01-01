@@ -570,13 +570,22 @@ type DecisionCase =
  * Transfer Command Center — LFE-UI-IMPL-03 / HF-XFR-01 · HF-XFR-03.
  * Actions / DTO / resolvers unchanged.
  */
-function NameWithTalents({ name, talents }: { name: string; talents: readonly string[] }) {
+function NameWithTalents({
+  name,
+  talents,
+  fit,
+}: {
+  name: string;
+  talents: readonly string[];
+  fit?: string;
+}) {
   return (
     <>
       {name}
       {talents.length > 0 ? (
         <span className="text-[11px] text-[var(--lf-gold)]"> · {talents.join(', ')}</span>
       ) : null}
+      {fit ? <span className="block text-[12px] font-normal opacity-80">{fit}</span> : null}
     </>
   );
 }
@@ -863,7 +872,7 @@ export function TransfersView({
                 return (
                   <article key={r.playerId} className="lf-tx__card">
                     <p className="lf-tx__case-title">
-                      <NameWithTalents name={r.playerName} talents={r.talents} />
+                      <NameWithTalents name={r.playerName} talents={r.talents} fit={r.fit} />
                     </p>
                     <p className="lf-tx__case-meta">
                       {r.pos} · {r.sellerClubLabel} ·{' '}
@@ -903,7 +912,9 @@ export function TransfersView({
                   {
                     key: 'name',
                     header: 'Zawodnik',
-                    render: (r) => <NameWithTalents name={r.playerName} talents={r.talents} />,
+                    render: (r) => (
+                      <NameWithTalents name={r.playerName} talents={r.talents} fit={r.fit} />
+                    ),
                   },
                   { key: 'pos', header: 'Poz.', render: (r) => r.pos },
                   { key: 'club', header: 'Klub', render: (r) => r.sellerClubLabel },
@@ -958,7 +969,7 @@ export function TransfersView({
           {market.listings.map((r) => (
             <article key={r.marketId} className="lf-tx__card">
               <p className="lf-tx__case-title">
-                <NameWithTalents name={r.name} talents={r.talents} />
+                <NameWithTalents name={r.name} talents={r.talents} fit={r.fit} />
               </p>
               <p className="lf-tx__case-meta">
                 {r.pos} · {r.age} lat · {r.clubLabel} ·{' '}
@@ -981,7 +992,7 @@ export function TransfersView({
               {
                 key: 'name',
                 header: 'Zawodnik',
-                render: (r) => <NameWithTalents name={r.name} talents={r.talents} />,
+                render: (r) => <NameWithTalents name={r.name} talents={r.talents} fit={r.fit} />,
               },
               { key: 'pos', header: 'Poz.', render: (r) => r.pos },
               {

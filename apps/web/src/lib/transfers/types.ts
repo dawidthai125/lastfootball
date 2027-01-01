@@ -21,6 +21,8 @@ export type MarketListingDto = {
   readonly fee: number;
   readonly feeLabel: string;
   readonly clubLabel: string;
+  /** Where he would stand among our players on his position. */
+  readonly fit: string;
 };
 
 export type SellCandidateDto = {
@@ -71,6 +73,8 @@ export type LiveListingDto = {
   readonly sellerClubId: string;
   readonly sellerClubLabel: string;
   readonly sellerWindowOpen: boolean;
+  /** Where he would stand among our players on his position. */
+  readonly fit?: string;
 };
 
 export type TransferOfferStatus = 'pending' | 'accepted' | 'rejected' | 'withdrawn' | 'superseded';

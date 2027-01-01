@@ -10,6 +10,7 @@ import { resolveIncomingOffers } from '@/lib/transfers/resolve-incoming-offers';
 import { talentLabels, talentsOf } from '@/lib/squad/talents';
 import { boughtPlayerId, seedTransferCatalogue } from '@/lib/transfers/seed-catalogue';
 import { listTransferSellEligiblePlayers, saleRoster } from '@/lib/transfers/sell-eligibility';
+import { squadFit } from '@/lib/transfers/squad-fit';
 import {
   TRANSFERS_THIN,
   type LiveH2hOfferDto,
@@ -59,6 +60,7 @@ export function resolveTransferMarket(input: {
         fee,
         feeLabel: formatMoney(fee, ECONOMY_THIN.CURRENCY),
         clubLabel: s.clubLabel,
+        fit: squadFit(s, seniors),
       };
     });
 
@@ -111,7 +113,7 @@ export function resolveTransferMarket(input: {
     canBuy,
     canSell,
     listings,
-    liveListings: input.liveListings ?? [],
+    liveListings: (input.liveListings ?? []).map((p) => ({ ...p, fit: squadFit(p, seniors) })),
     incomingLiveOffers: input.incomingLiveOffers ?? [],
     outgoingLiveOffers: input.outgoingLiveOffers ?? [],
     sellCandidates,
