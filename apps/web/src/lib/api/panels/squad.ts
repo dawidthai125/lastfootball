@@ -569,8 +569,10 @@ export const reportPanel: PanelLoader = async ({ club, supabase }) => {
     },
     {
       title: 'Udział w golach',
-      empty: 'Drużyna nie strzeliła jeszcze gola.',
-      bars: report.shares.map((s) => ({ label: s.name, value: s.percent })),
+      // The phone shows "empty" whenever there are no items, also under bars.
+      ...(report.shares.length
+        ? { bars: report.shares.map((s) => ({ label: s.name, value: s.percent })) }
+        : { empty: 'Drużyna nie strzeliła jeszcze gola.' }),
     },
   );
   return { title: 'Statystyki', sections };
