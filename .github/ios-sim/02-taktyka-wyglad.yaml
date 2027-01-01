@@ -1,0 +1,83 @@
+appId: pl.lastfootball.app
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Więcej.*"
+    timeout: 30000
+- tapOn:
+    text: "Więcej.*"
+- scrollUntilVisible:
+    element: "Taktyka. .*"
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: "Taktyka. .*"
+- extendedWaitUntil:
+    visible: "4-2-3-1"
+    timeout: 30000
+- tapOn:
+    text: "4-2-3-1"
+- scrollUntilVisible:
+    element: "Obronnie"
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: "Obronnie"
+- extendedWaitUntil:
+    visible: "Zapisz taktykę"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "10-taktyka"
+- tapOn:
+    text: "Zapisz taktykę"
+- extendedWaitUntil:
+    visible: "Taktyka zapisana.*"
+    timeout: 30000
+- tapOn:
+    point: "8%,9%"
+- tapOn:
+    text: "Więcej.*"
+- scrollUntilVisible:
+    element: "Wygląd klubu. .*"
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: "Wygląd klubu. .*"
+- extendedWaitUntil:
+    visible: "Barwy"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "11-wyglad"
+- swipe:
+    direction: UP
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "12-herby"
+- swipe:
+    direction: UP
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "13-stroje"
+- tapOn:
+    text: ".*, w paczce ze sklepu"
+    index: 0
+- extendedWaitUntil:
+    visible: "Otwórz sklep"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "14-paczka"
+- tapOn:
+    text: "Otwórz sklep"
+- extendedWaitUntil:
+    visible: "Paczka herbów"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "15-sklep"

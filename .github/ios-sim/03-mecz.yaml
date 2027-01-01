@@ -1,0 +1,99 @@
+appId: pl.lastfootball.app
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Więcej.*"
+    timeout: 30000
+- tapOn:
+    text: "Mecze.*"
+- scrollUntilVisible:
+    element: ".*Następny mecz"
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: ".*Następny mecz"
+- extendedWaitUntil:
+    visible: "Prowadź mecz na żywo"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "20-przed"
+- tapOn:
+    text: "Prowadź mecz na żywo"
+- extendedWaitUntil:
+    visible: "Relacja"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 12000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "21-na-zywo"
+- tapOn:
+    text: "Polecenia"
+- extendedWaitUntil:
+    visible: "Styl gry"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "22-polecenia"
+- tapOn:
+    text: "Pressing wysoki"
+- extendedWaitUntil:
+    visible: "Relacja"
+    timeout: 30000
+- tapOn:
+    text: "4×"
+- tapOn:
+    text: "Zmiany"
+- extendedWaitUntil:
+    visible: "Wchodzi"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "23-zmiany"
+- tapOn:
+    text: "Statystyki"
+- extendedWaitUntil:
+    visible: "Strzały.*"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "24-statystyki"
+- tapOn:
+    text: "Pauza"
+- extendedWaitUntil:
+    visible: "Graj dalej"
+    timeout: 30000
+- tapOn:
+    point: "8%,9%"
+- extendedWaitUntil:
+    visible: "Wróć do meczu"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "25-przerwany"
+- tapOn:
+    text: "Wróć do meczu"
+- extendedWaitUntil:
+    visible: "Koniec"
+    timeout: 30000
+- tapOn:
+    text: "Koniec"
+- extendedWaitUntil:
+    visible: "Zakończ mecz"
+    timeout: 30000
+- tapOn:
+    text: "Zakończ mecz"
+- extendedWaitUntil:
+    visible: "Gotowe"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "26-wynik"
+- tapOn:
+    text: "Gotowe"
+- extendedWaitUntil:
+    visible: "Wygrana"
+    timeout: 30000

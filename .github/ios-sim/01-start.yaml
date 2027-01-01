@@ -1,0 +1,53 @@
+appId: pl.lastfootball.app
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "Zaloguj się"
+    timeout: 30000
+- assertVisible: "Kontynuuj przez Apple"
+- assertVisible: "Kontynuuj przez Google"
+- takeScreenshot: "00-logowanie"
+- tapOn:
+    text: "E-mail"
+    index: 1
+- inputText: "kibic@example.test"
+- tapOn:
+    text: "Hasło"
+    index: 1
+- inputText: "probne-haslo-1"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Nie teraz"
+    timeout: 12000
+    optional: true
+- tapOn:
+    text: "Nie teraz"
+    optional: true
+- extendedWaitUntil:
+    visible: ".*Testowi Orli.*"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "01-klub"
+- tapOn:
+    text: "Skład.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "02-sklad"
+- tapOn:
+    text: "Mecze.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "03-mecze"
+- tapOn:
+    text: "Tabela.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "04-tabela"
+- tapOn:
+    text: "Więcej.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "05-wiecej"
