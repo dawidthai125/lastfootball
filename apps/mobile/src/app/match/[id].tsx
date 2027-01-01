@@ -1,26 +1,23 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { View } from 'react-native';
 
 import { api, useAction, useClub, useGame, useLoad } from '@/lib/game';
 import type { Match, PlayResult } from '@/lib/types';
-import { Body, Button, Card, Failure, Loading, Notice, Option, Page } from '@/ui/kit';
+import { Body, Button, Card, Failure, Loading, Notice, Page } from '@/ui/kit';
 import { MatchSides, outcomeText, RivalButton } from '@/ui/match-card';
-
-const FORMATIONS = ['4-4-2', '4-3-3'] as const;
 
 export default function MatchScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const path = `/matches/${encodeURIComponent(id)}`;
   const club = useClub();
   const { refresh } = useGame();
-  const { data, error, reload } = useLoad<{ match: Match; block: string | null }>(path);
+  const { data, error, reload } = useLoad<{ match: Match; block: string | null; going: boolean }>(
+    path,
+  );
   const { busy, error: playError, run } = useAction();
-  const [formation, setFormation] = useState<(typeof FORMATIONS)[number]>('4-4-2');
 
   if (!club) return null;
   if (!data) return error ? <Failure text={error} onRetry={() => void reload()} /> : <Loading />;
-  const { match, block } = data;
+  const { match, block, going } = data;
   const outcome = outcomeText(match);
 
   return (
@@ -43,28 +40,34 @@ export default function MatchScreen() {
           />
         </>
       ) : (
-        <Card title="Ustawienie">
-          <View accessibilityRole="radiogroup" style={{ gap: 8 }}>
-            {FORMATIONS.map((shape) => (
-              <Option
-                key={shape}
-                label={shape}
-                selected={shape === formation}
-                onPress={() => setFormation(shape)}
-              />
-            ))}
-          </View>
-          <Body small tone="muted">
-            Grają zawodnicy zapisani w składzie. Wyniku nie można powtórzyć.
+        <Card title={going ? 'Mecz trwa' : 'Przed meczem'}>
+          <Body>
+            {going
+              ? 'Wróć do meczu w minucie, w której został przerwany.'
+              : 'Zaczyna zapisany skład i taktyka. Na żywo robisz zmiany i wydajesz polecenia.'}
           </Body>
           <Notice text={playError} />
           <Button
-            label="Zagraj mecz"
+            label={going ? 'Wróć do meczu' : 'Prowadź mecz na żywo'}
+            disabled={busy}
+            onPress={() => router.push({ pathname: '/live/[id]', params: { id } })}
+          />
+          {going ? null : (
+            <Button
+              kind="secondary"
+              label="Taktyka"
+              disabled={busy}
+              onPress={() => router.push('/tactics')}
+            />
+          )}
+          <Button
+            kind="secondary"
+            label={going ? 'Dokończ bez oglądania' : 'Rozegraj od razu'}
             busy={busy}
             onPress={() =>
               void run(async () => {
                 try {
-                  await api.post<PlayResult>(`${path}/play`, { formation }, { timeoutMs: 70_000 });
+                  await api.post<PlayResult>(`${path}/play`, {}, { timeoutMs: 70_000 });
                 } finally {
                   // Also after a lost answer: the server may have played it.
                   await Promise.all([reload(), refresh()]);
@@ -72,6 +75,9 @@ export default function MatchScreen() {
               })
             }
           />
+          <Body small tone="muted">
+            Wyniku nie można powtórzyć.
+          </Body>
         </Card>
       )}
     </Page>

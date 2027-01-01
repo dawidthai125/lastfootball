@@ -14,6 +14,7 @@ import {
   sessionFromKickoff,
 } from '@/lib/match/kickoff-snapshot';
 import { parsePlayerLines } from '@/lib/match/match-players';
+import { readTactic } from '@/lib/tactics/club-tactic';
 import { replayManagerMatch } from '@/lib/match/replay-manager-match';
 import type { RosterPlayerSeed } from '@/lib/squad/seed-roster';
 
@@ -57,7 +58,9 @@ describe('kickoff snapshot', () => {
   it('replays the same match after the JSON round trip', { timeout: 60_000 }, () => {
     const stored = readKickoffSnapshot(JSON.parse(JSON.stringify(snapshot)), 'fx-1', 'c1');
     const log = [{ t: 100, c: 'attack' }];
-    const live = createSessionFromLeagueFixture(club, fixture, xi, [], '4-3-3', null);
+    const live = createSessionFromLeagueFixture(club, fixture, xi, [], '4-3-3', null, {
+      depth: true,
+    });
     expect(replayManagerMatch(sessionFromKickoff(stored!), 'away', log)).toEqual(
       replayManagerMatch(live, 'away', log),
     );
@@ -85,7 +88,9 @@ describe('kickoff snapshot', () => {
       theirBench: resolveOpponentBench(club, fixture),
     };
     const stored = readKickoffSnapshot(JSON.parse(JSON.stringify(frozen)), 'fx-1', 'c1')!;
-    const live = createSessionFromLeagueFixture(club, fixture, xi, [], '4-3-3', null);
+    const live = createSessionFromLeagueFixture(club, fixture, xi, [], '4-3-3', null, {
+      depth: true,
+    });
     expect(replayManagerMatch(sessionFromKickoff(stored), 'away', [])).toEqual(
       replayManagerMatch(live, 'away', []),
     );
@@ -103,52 +108,82 @@ describe('kickoff snapshot', () => {
     expect(replayManagerMatch(session, 'away', [])).toEqual(replayManagerMatch(before, 'away', []));
   });
 
-  it('a shared match is the same from both clubs', { timeout: 60_000 }, () => {
-    const squad = (tag: string, n: number, starter: boolean) =>
-      ROLES.slice(0, n).map((role, i): RosterPlayerSeed => ({
-        id: `${tag}-${i}`,
-        name: `${tag}${i}`,
-        number: i + 1,
-        pos: 'X',
-        role,
-        starter,
-        captain: starter && i === 5,
-        skill: 55 + i,
-        energy: 45,
-        form: 60,
-        leadership: 80,
-        talents: i === 4 ? ['egzekutor', 'pluca'] : [],
-      }));
-    const a = { xi: squad('a', 11, true), bench: squad('ab', 5, false) };
-    const b = { xi: squad('b', 11, true), bench: squad('bb', 5, false) };
-    const shared = { ...fixture, competition: 'human', sharedSeed: 77 } as FixtureDto;
-    const home = createSessionFromLeagueFixture(
-      club,
-      { ...shared, isHome: true },
-      a.xi,
-      a.bench,
-      '4-4-2',
-      b.xi,
-      { theirBench: b.bench },
+  it('ends a match opened before tactical depth without it', { timeout: 60_000 }, () => {
+    const old = { ...snapshot, rules: 2, ourTactic: { formation: '3-5-2', mentality: 70 } };
+    const stored = readKickoffSnapshot(JSON.parse(JSON.stringify(old)), 'fx-1', 'c1')!;
+    const before = createSessionFromLeagueFixture(club, fixture, xi, [], '4-3-3', null);
+    expect(replayManagerMatch(sessionFromKickoff(stored), 'away', [])).toEqual(
+      replayManagerMatch(before, 'away', []),
     );
-    const away = createSessionFromLeagueFixture(
-      club,
-      { ...shared, isHome: false },
-      b.xi,
-      b.bench,
-      '4-3-3',
-      a.xi,
-      { theirBench: a.bench },
-    );
-    const played = replayManagerMatch(home, 'home', [])!;
-    expect(replayManagerMatch(away, 'away', [])).toEqual(played);
-    expect(played.players.some((p) => p.minutes !== undefined)).toBe(true);
-    // Form from the report (D165): every player who played has a shift, both sides agree.
-    expect(played.players.every((p) => typeof p.ratingShift === 'number')).toBe(true);
-    expect(played.players.some((p) => p.ratingShift !== 0)).toBe(true);
-    expect(home.getMatchState().substitutions.some((s) => s.side === 'home')).toBe(true);
-    expect(parsePlayerLines(JSON.parse(JSON.stringify(played.players)))).toEqual(played.players);
   });
+
+  it.each([false, true])(
+    'a shared match is the same from both clubs (%s)',
+    { timeout: 60_000 },
+    (depth) => {
+      const squad = (tag: string, n: number, starter: boolean) =>
+        ROLES.slice(0, n).map((role, i): RosterPlayerSeed => ({
+          id: `${tag}-${i}`,
+          name: `${tag}${i}`,
+          number: i + 1,
+          pos: 'X',
+          role,
+          starter,
+          captain: starter && i === 5,
+          skill: 55 + i,
+          energy: 45,
+          form: 60,
+          leadership: 80,
+          talents: i === 4 ? ['egzekutor', 'pluca'] : [],
+        }));
+      const a = { xi: squad('a', 11, true), bench: squad('ab', 5, false) };
+      const b = { xi: squad('b', 11, true), bench: squad('bb', 5, false) };
+      const shared = { ...fixture, competition: 'human', sharedSeed: 77 } as FixtureDto;
+      const tacticA = readTactic({
+        formation: '4-4-2',
+        mentality: 70,
+        roles: { 'a-1': 'fb-up' },
+      });
+      const tacticB = readTactic({
+        formation: '4-3-3',
+        mentality: 30,
+        roles: { 'b-2': 'cb-build' },
+      });
+      const home = createSessionFromLeagueFixture(
+        club,
+        { ...shared, isHome: true },
+        a.xi,
+        a.bench,
+        '4-4-2',
+        b.xi,
+        {
+          theirBench: b.bench,
+          ...(depth ? { depth, ourTactic: tacticA, theirTactic: tacticB } : {}),
+        },
+      );
+      const away = createSessionFromLeagueFixture(
+        club,
+        { ...shared, isHome: false },
+        b.xi,
+        b.bench,
+        '4-3-3',
+        a.xi,
+        {
+          theirBench: a.bench,
+          ...(depth ? { depth, ourTactic: tacticB, theirTactic: tacticA } : {}),
+        },
+      );
+      const played = replayManagerMatch(home, 'home', [])!;
+      expect(replayManagerMatch(away, 'away', [])).toEqual(played);
+      expect(played.players.some((p) => p.minutes !== undefined)).toBe(true);
+      // Form from the report (D165): every player who played has a shift, both sides agree.
+      expect(played.players.every((p) => typeof p.ratingShift === 'number')).toBe(true);
+      expect(played.players.some((p) => p.ratingShift !== 0)).toBe(true);
+      expect(home.getMatchState().substitutions.some((s) => s.side === 'home')).toBe(true);
+      if (depth) expect(home.getMatchState().tactics.mentality).toBe(70);
+      expect(parsePlayerLines(JSON.parse(JSON.stringify(played.players)))).toEqual(played.players);
+    },
+  );
 
   it('gives the armband to the best leader when the captain is not in the eleven', () => {
     const led = xi.map((p, i) => ({ ...p, captain: undefined, leadership: i === 4 ? 85 : 50 }));

@@ -84,6 +84,7 @@ export function LeftNavigation() {
               clubName={clubName}
               crestTemplateId={club?.crestTemplateId}
               accentColor={club?.primaryColor}
+              secondaryColor={club?.secondaryColor}
               size="sm"
             />
             <div style={{ minWidth: 0 }}>
@@ -112,6 +113,7 @@ export function LeftNavigation() {
               clubName={clubName}
               crestTemplateId={club?.crestTemplateId}
               accentColor={club?.primaryColor}
+              secondaryColor={club?.secondaryColor}
               size="sm"
             />
             <span style={{ marginLeft: '4px', opacity: 0.72 }}>

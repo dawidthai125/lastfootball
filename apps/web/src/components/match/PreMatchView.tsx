@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { FORMATION_CODES } from '@lastfootball/lfe';
 
 import { AtmosphereLayer } from '@/components/assets';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
@@ -39,7 +40,7 @@ export function PreMatchView({
     .join(' · ');
   const tacticPreview = bundle.tactics.slice(0, 3);
   const checklistReady = bundle.ourLineup.length >= 11;
-  // Both clubs of a Liga ludzi match play the locked line-ups in the same shape.
+  // Both clubs of a Liga ludzi match play the line-ups and tactics closed at kick-off.
   const locked = fixture.kickoffCompetition === 'human';
 
   return (
@@ -79,7 +80,7 @@ export function PreMatchView({
         </ul>
         {firstMatch || locked ? null : (
           <div className="lf-ko__shapes" role="group" aria-label="Układ na ten mecz">
-            {(['4-4-2', '4-3-3'] as const).map((code) => {
+            {FORMATION_CODES.map((code) => {
               const selected = bundle.formation === code;
               return (
                 <Link
@@ -188,6 +189,11 @@ export function PreMatchView({
               </li>
             ))}
           </ul>
+          {firstMatch || locked ? null : (
+            <Link href="/tactics" className="lf-mp__soft">
+              Zmień taktykę i role
+            </Link>
+          )}
           <div className="lf-ko__pitch" aria-label="Podgląd ustawienia">
             <div className="lf-ko__pitch-frame" aria-hidden />
             {bundle.pitchSlots.map((s) => (

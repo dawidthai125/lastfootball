@@ -88,6 +88,7 @@ export function TopBar() {
           clubName={clubName}
           crestTemplateId={club?.crestTemplateId}
           accentColor={club?.primaryColor}
+          secondaryColor={club?.secondaryColor}
           size="sm"
           style={{ lineHeight: 0 }}
         />

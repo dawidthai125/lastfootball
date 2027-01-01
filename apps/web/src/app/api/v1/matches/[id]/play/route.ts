@@ -1,3 +1,4 @@
+import { FORMATION_CODES } from '@lastfootball/lfe';
 import { z } from 'zod';
 
 import { fail, failFromAction, formOf, ok, readBody } from '@/lib/api/http';
@@ -6,26 +7,31 @@ import { clubRoute, WRITE } from '@/lib/api/route';
 import { completeFirstMatch } from '@/lib/first-match/actions';
 import { FIRST_MATCH_ID } from '@/lib/first-match/constants';
 import { completeFixture } from '@/lib/fixtures/complete-fixture';
+import { MANAGER_LOG_MAX } from '@/lib/match/manager-commands';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-const Body = z.strictObject({ formation: z.enum(['4-4-2', '4-3-3']).default('4-4-2') });
+const Body = z.strictObject({
+  formation: z.enum(FORMATION_CODES).optional(),
+  /** Decisions of a match that was led live. Without them a stored match ends as it stands. */
+  log: z.array(z.unknown()).max(MANAGER_LOG_MAX).optional(),
+});
 
-/** No decisions during the match yet. The server plays it and settles it as for the site. */
-const NO_DECISIONS = '[]';
+const MAX_LOG_BODY = 70_000;
 
 export const POST = clubRoute(
   WRITE,
   async ({ request, club, params }) => {
-    const body = await readBody(request, Body);
+    const body = await readBody(request, Body, MAX_LOG_BODY);
     if ('refusal' in body) return body.refusal;
+    const sent = body.value.log ? JSON.stringify(body.value.log) : null;
 
     if (params.id === FIRST_MATCH_ID) {
       if (club.firstMatchCompletedAt) return fail('conflict', 'Ten mecz jest już rozegrany.');
       const first = await completeFirstMatch(
         { error: null },
-        formOf({ managerLog: NO_DECISIONS, stay: '1' }),
+        formOf({ managerLog: sent ?? '[]', stay: '1' }),
       );
       return first.error
         ? failFromAction(first.error)
@@ -39,14 +45,14 @@ export const POST = clubRoute(
       // A repeated call after a lost answer must not look like a failure.
       return ok({ score: { home: dto.homeScore, away: dto.awayScore }, isHome: dto.isHome });
     }
-    const block = await prepareMatch(club, dto);
-    if (block) return fail('conflict', block);
+    const ready = await prepareMatch(club, dto);
+    if ('block' in ready) return fail('conflict', ready.block);
     const result = await completeFixture(
       {},
       formOf({
         fixtureId: dto.id,
-        managerLog: NO_DECISIONS,
-        shape: body.value.formation,
+        managerLog: sent ?? JSON.stringify(ready.log),
+        ...(body.value.formation ? { shape: body.value.formation } : {}),
         stay: '1',
       }),
     );

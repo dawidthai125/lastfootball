@@ -42,6 +42,7 @@ export default async function PublicClubPage({ params }: PageProps) {
           shortName={club.shortName}
           clubName={club.name}
           crestTemplateId={club.crestTemplateId}
+          secondaryColor={club.secondaryColor}
           accentColor={club.primaryColor}
           size="lg"
         />

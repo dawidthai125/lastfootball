@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { money } from '@/lib/format';
 import { useClub, useGame, useLoad } from '@/lib/game';
+import { openPanel } from '@/lib/open-panel';
 import type { Matches } from '@/lib/types';
 import { useShop } from '@/shop/context';
 import { Body, Button, Card, Crest, Fact, Heading, Notice, Page } from '@/ui/kit';
@@ -29,7 +30,7 @@ export default function ClubScreen() {
       refreshing={loading && data !== null}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-        <Crest id={club.crestTemplateId} size={72} />
+        <Crest id={club.crestTemplateId} drawn={club.crestSvg} size={72} />
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Heading style={{ flexShrink: 1 }}>{club.name}</Heading>
@@ -67,13 +68,23 @@ export default function ClubScreen() {
         </>
       ) : data ? (
         <Card title="Następny mecz">
-          <Body>Wszystkie mecze rozegrane. Nowy sezon zaczniesz na stronie gry.</Body>
+          <Body>
+            {club.seasonPhase === 'offseason'
+              ? 'Sezon skończony. Podsumuj go i zacznij następny.'
+              : 'Teraz nie ma meczu do rozegrania.'}
+          </Body>
+          <Button label="Decyzje i nowy sezon" onPress={() => openPanel('season')} />
         </Card>
       ) : null}
       <Card title="Finanse">
         <Fact label="Kasa klubu" value={money(club.cashBalance)} />
       </Card>
+      <Button kind="secondary" label="Taktyka" onPress={() => router.push('/tactics')} />
       <Button kind="secondary" label="Trening" onPress={() => router.push('/training')} />
+      <Button kind="secondary" label="Transfery" onPress={() => openPanel('transfers')} />
+      {next ? (
+        <Button kind="secondary" label="Decyzje do podjęcia" onPress={() => openPanel('season')} />
+      ) : null}
     </Page>
   );
 }

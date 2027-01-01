@@ -1,4 +1,5 @@
 import type { LineupSlot, MatchState, PitchRole, PitchSide, PlayerId } from '../domain';
+import { dutyAt, tacticsOwnedBy } from '../domain';
 
 import { foulWeight } from './incidents';
 
@@ -107,12 +108,22 @@ function pickSlot(
   weight: typeof goalWeight,
   skill: 'finishing' | 'shortPassing' | 'heading',
   unit: number,
+  share?: (slot: LineupSlot) => number,
 ): PlayerId | undefined {
   if (slots.length === 0) return undefined;
-  const weights = slots.map((slot) =>
-    weight(slot.role, state.players.find((p) => p.id === slot.playerId)?.skills[skill] ?? 50),
+  const weights = slots.map(
+    (slot) =>
+      weight(slot.role, state.players.find((p) => p.id === slot.playerId)?.skills[skill] ?? 50) *
+      (share?.(slot) ?? 1),
   );
   return slots[pickByWeight(weights, unit)]!.playerId;
+}
+
+/** A duty moves who shoots and who passes last. It never changes the score. */
+function dutyShare(state: MatchState, side: PitchSide, of: 'shots' | 'assists') {
+  if (!state.rules?.depth) return undefined;
+  const duties = tacticsOwnedBy(state, side).playerInstructions;
+  return (slot: LineupSlot): number => dutyAt(duties[slot.playerId], slot.role)?.[of] ?? 1;
 }
 
 const DEFENSIVE_ROLES: ReadonlySet<PitchRole> = new Set(['CB', 'CDM', 'RB', 'LB', 'RWB', 'LWB']);
@@ -167,7 +178,14 @@ export function attributePlayerForEvent(
   if (kind === 'GOAL' || kind === 'SHOT') {
     // One unit for both: the goal belongs to the shooter.
     const unit = attributionUnit('SHOT', actingSide, tick);
-    return pickSlot(state, lineup.slots, goalWeight, 'finishing', unit);
+    return pickSlot(
+      state,
+      lineup.slots,
+      goalWeight,
+      'finishing',
+      unit,
+      dutyShare(state, actingSide, 'shots'),
+    );
   }
   if (kind === 'FOUL' && state.rules) {
     const weights = lineup.slots.map((s) => foulWeight(state, s.role, s.playerId));
@@ -201,5 +219,6 @@ export function attributeAssistForGoal(
     assistWeight,
     'shortPassing',
     attributionUnit('ASSIST', actingSide, tick),
+    dutyShare(state, actingSide, 'assists'),
   );
 }

@@ -60,6 +60,10 @@ export interface MatchState {
   readonly tactics: MatchTactics;
   /** Which side owns `tactics`. The other side stays on balanced dials. */
   readonly tacticsSide: 'home' | 'away';
+  /** Tactics of the other side. Absent = balanced dials. */
+  readonly rivalTactics?: MatchTactics;
+  /** Morale points each side got from the half-time talk. Absent = nobody spoke. */
+  readonly teamTalks?: Readonly<Partial<Record<'home' | 'away', number>>>;
   /** Full match rules, or null for a match that plays without them. */
   readonly rules: MatchRules | null;
   /** Tick index mirrored from simulation when bound (0 until core wiring). */
@@ -88,6 +92,12 @@ export interface CreateMatchStateInput {
   openingTempo?: number;
   /** Kickoff width for the tactics owner. Omitted keeps 50. */
   openingWidth?: number;
+  /** Kickoff mentality for the tactics owner. Omitted keeps 50. */
+  openingMentality?: number;
+  /** Player id → duty, for the tactics owner. */
+  duties?: Readonly<Record<string, string>>;
+  /** Kickoff tactics of the other side. Omitted keeps balanced dials. */
+  rivalTactics?: Partial<MatchTactics>;
 }
 
 function openingPressingOf(value: number | undefined): number | undefined {
@@ -132,16 +142,32 @@ export function createMatchState(input: CreateMatchStateInput): MatchState {
       ...(openingPressingOf(input.openingWidth) === undefined
         ? {}
         : { width: openingPressingOf(input.openingWidth) }),
+      ...(openingPressingOf(input.openingMentality) === undefined
+        ? {}
+        : { mentality: openingPressingOf(input.openingMentality) }),
+      ...(input.duties ? { playerInstructions: input.duties } : {}),
     }),
     tacticsSide: input.tacticsSide ?? 'home',
+    ...(input.rivalTactics
+      ? {
+          rivalTactics: createMatchTactics({
+            ...input.rivalTactics,
+            formationCode: ((input.tacticsSide ?? 'home') === 'home'
+              ? input.awayLineup
+              : input.homeLineup
+            ).formationCode,
+          }),
+        }
+      : {}),
     rules: input.rules ? createMatchRules(input.rules) : null,
     tick: 0,
   });
 }
 
-/** Dials for one side. Only `tacticsSide` reads `state.tactics`. */
+/** Dials for one side. The other side has its own, or balanced ones. */
 export function tacticsOwnedBy(state: MatchState, side: 'home' | 'away'): MatchTactics {
   if (side === state.tacticsSide) return state.tactics;
+  if (state.rivalTactics) return state.rivalTactics;
   const lineup = side === 'home' ? state.homeLineup : state.awayLineup;
   return createMatchTactics({ formationCode: lineup.formationCode });
 }

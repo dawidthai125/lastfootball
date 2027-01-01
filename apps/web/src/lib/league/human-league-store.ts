@@ -8,7 +8,7 @@ import { OPPONENT_CATALOG } from '@/lib/fixtures/opponent-catalog';
 import { gameDateString } from '@/lib/fixtures/played-unlock';
 import { parseLeagueTier } from '@/lib/league/league-tier';
 import { humanDayBlockReason, warsawDateKey } from '@/lib/fixtures/matchday-gate';
-import { createSessionFromLeagueFixture } from '@/lib/fixtures/create-session';
+import { createSessionFromLeagueFixture, type MatchExtra } from '@/lib/fixtures/create-session';
 import { seedOpponentBench, seedOpponentSquad, type RosterPlayerSeed } from '@/lib/squad';
 import { mapPlayerRow, type PlayerDbRow } from '@/lib/squad/map-player';
 import { reconcileExpiredLoans } from '@/lib/squad/reconcile-loans';
@@ -42,7 +42,13 @@ import {
   type HumanResult,
   type HumanTableRow,
 } from '@/lib/league/human-table';
-import { parseHomeSetup, type HumanHomeSetup } from '@/lib/league/human-home-setup';
+import {
+  parseHomeSetup,
+  type HumanHomeSetup,
+  parseHumanTactics,
+} from '@/lib/league/human-home-setup';
+import { aiTactic, type ClubTactic } from '@/lib/tactics/club-tactic';
+import { loadClubTactics } from '@/lib/tactics/store';
 import { resolveHumanScorers } from '@/lib/league/human-scorers';
 import type { ScorerRow } from '@/lib/stats/scorers';
 import { HUMAN_PRIZES, humanAwards, humanPrizes } from '@/lib/league/human-awards';
@@ -518,6 +524,11 @@ function benchesOf(broadcast: BroadcastRow) {
   return home && away ? { home, away } : null;
 }
 
+async function tacticOf(clubId: string): Promise<ClubTactic | null> {
+  if (isBotClubId(clubId)) return aiTactic(clubId);
+  return (await loadClubTactics(clubId))?.current ?? null;
+}
+
 async function lockBroadcast(
   table: SeatTable,
   pair: HumanPairing,
@@ -532,7 +543,12 @@ async function lockBroadcast(
     return { error: 'Nie udało się odczytać składów. Odśwież stronę.' };
   }
   const homeSetup = await readHomeSetup(pair.home.id);
-  if (!homeSetup) return { error: 'Nie udało się odczytać ustawień gospodarza. Odśwież stronę.' };
+  const awaySetup = await readHomeSetup(pair.away.id);
+  const homeTactic = await tacticOf(pair.home.id);
+  const awayTactic = await tacticOf(pair.away.id);
+  if (!homeSetup || !awaySetup || !homeTactic || !awayTactic) {
+    return { error: 'Nie udało się odczytać ustawień klubów. Odśwież stronę.' };
+  }
 
   const admin = createAdminClient();
   const payload = {
@@ -554,6 +570,10 @@ async function lockBroadcast(
       ...homeSetup,
       homeBench: homeSnap?.bench ?? seedOpponentBench(pair.home.id, 'iv'),
       awayBench: awaySnap?.bench ?? seedOpponentBench(pair.away.id, 'iv'),
+      // The same for the tactics of both clubs (D170).
+      homeTactic,
+      awayTactic,
+      awaySetup,
     } as unknown as Json,
     locked_at: now.toISOString(),
   };
@@ -911,7 +931,7 @@ export type HumanLiveReady = {
   readonly theirXi: readonly RosterPlayerSeed[];
   readonly ourBench: readonly RosterPlayerSeed[];
   readonly theirBench: readonly RosterPlayerSeed[];
-  readonly fullRules: boolean;
+  readonly extra: MatchExtra;
   readonly block: string | null;
 };
 
@@ -926,7 +946,7 @@ export async function prepareHumanLive(
     theirXi: [],
     ourBench: [],
     theirBench: [],
-    fullRules: true,
+    extra: {},
     block,
   });
   const round = humanRoundFromFixture(dto.matchday);
@@ -960,6 +980,7 @@ export async function prepareHumanLive(
   const isHome = pair.home.id === club.id;
   const opponent = isHome ? pair.away : pair.home;
   const benches = benchesOf(locked);
+  const tactics = parseHumanTactics(locked.home_setup);
   const setup = await setupOf(locked);
   if (!setup) return blocked('Nie udało się odczytać meczu. Odśwież stronę.');
   return {
@@ -968,7 +989,14 @@ export async function prepareHumanLive(
     theirXi: isHome ? awayXi : homeXi,
     ourBench: (isHome ? benches?.home : benches?.away) ?? [],
     theirBench: (isHome ? benches?.away : benches?.home) ?? [],
-    fullRules: benches !== null,
+    extra: {
+      theirBench: (isHome ? benches?.away : benches?.home) ?? [],
+      fullRules: benches !== null,
+      depth: tactics !== null,
+      ourTactic: (isHome ? tactics?.home : tactics?.away) ?? null,
+      theirTactic: (isHome ? tactics?.away : tactics?.home) ?? null,
+      awayStyle: tactics?.awayStyle ?? null,
+    },
     fixture: {
       ...dto,
       isHome,
@@ -1028,6 +1056,7 @@ export async function authoritativeHumanScore(
   if ('error' in awayXi) return awayXi;
 
   const benches = benchesOf(broadcast);
+  const tactics = parseHumanTactics(broadcast.home_setup);
   const setup = await setupOf(broadcast);
   if (!setup) return { error: 'Nie udało się odczytać meczu. Spróbuj ponownie.' };
   const session = createSessionFromLeagueFixture(
@@ -1072,7 +1101,14 @@ export async function authoritativeHumanScore(
     benches?.home ?? [],
     '4-4-2',
     awayXi,
-    { theirBench: benches?.away ?? [], fullRules: benches !== null },
+    {
+      theirBench: benches?.away ?? [],
+      fullRules: benches !== null,
+      depth: tactics !== null,
+      ourTactic: tactics?.home ?? null,
+      theirTactic: tactics?.away ?? null,
+      awayStyle: tactics?.awayStyle ?? null,
+    },
   );
   const played = finishSharedSession(session);
   session.dispose();

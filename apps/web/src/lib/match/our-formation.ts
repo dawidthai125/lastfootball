@@ -1,12 +1,17 @@
 import type { FormationCode } from '@lastfootball/lfe';
 
-/** The two shapes a manager can lock before kick-off. Anything else stays 4-4-2. */
-export function parseOurFormation(raw: string | string[] | undefined | null): FormationCode {
+import { isFormationCode } from '@/lib/tactics/club-tactic';
+
+/** The shape chosen for this match. Anything unknown stays with the club's tactic. */
+export function parseOurFormation(
+  raw: string | string[] | undefined | null,
+  usual: FormationCode = '4-4-2',
+): FormationCode {
   const value = Array.isArray(raw) ? raw[0] : raw;
-  return value === '4-3-3' ? '4-3-3' : '4-4-2';
+  return isFormationCode(value) ? value : usual;
 }
 
-/** The chosen shape travels in the address, because nothing is stored before kick-off. */
+/** The chosen shape travels in the address: it is for this match only. */
 export function withShape(path: string, formation: string): string {
-  return formation === '4-3-3' ? `${path}?shape=4-3-3` : path;
+  return isFormationCode(formation) ? `${path}?shape=${formation}` : path;
 }

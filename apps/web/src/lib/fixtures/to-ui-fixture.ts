@@ -4,6 +4,8 @@ import type { ClubDto } from '@/lib/club/types';
 import { STARTER_PACKAGE } from '@/lib/club/types';
 import { stadiumLook, stadiumSeatLabel } from '@/lib/stadium/levels';
 import type { Fixture, LiveMatchBundle, PreMatchBundle } from '@/data/fixtures';
+import type { ClubTactic } from '@/lib/tactics/club-tactic';
+import { MENTALITY_LABEL } from '@/lib/tactics/labels';
 import type { FixtureDto } from '@/lib/fixtures/types';
 import { cupRoundForMatchday, cupRoundLabel } from '@/lib/cup/matchdays';
 import { resolveMatchFacts } from '@/lib/fixtures/match-facts';
@@ -14,6 +16,7 @@ import {
   preMatchWeatherDetail,
   preMatchWeatherNote,
 } from '@/lib/fixtures/pre-match-copy';
+import { LIVE_COMMANDS } from '@/lib/match/manager-commands';
 import { orderForFormation, pitchSlotsFor } from '@/lib/match/order-xi';
 import { resolveOpponentXi } from '@/lib/fixtures/create-session';
 import type { RosterPlayerSeed } from '@/lib/squad';
@@ -172,6 +175,7 @@ export function buildLeaguePreMatchBundle(
   ourXi: readonly RosterPlayerSeed[],
   formationCode: FormationCode = '4-4-2',
   theirXi?: readonly RosterPlayerSeed[] | null,
+  tactic?: ClubTactic | null,
 ): PreMatchBundle {
   const fixture = toUiFixture(dto, club);
   const our = orderForFormation(ourXi, formationCode);
@@ -220,9 +224,9 @@ export function buildLeaguePreMatchBundle(
     ],
     h2h: [],
     formation: formationCode,
-    styleLabel: 'Zbilansowany',
+    styleLabel: MENTALITY_LABEL[tactic?.mentality ?? 50],
     tactics: [
-      { id: 'mentality', label: 'Mentalność', value: 50 },
+      { id: 'mentality', label: 'Mentalność', value: tactic?.mentality ?? 50 },
       { id: 'possession', label: 'Posiadanie', value: 50 },
       { id: 'pressing', label: 'Pressing', value: ownerKickoffPressing(dto) },
       { id: 'tempo', label: 'Tempo', value: ownerKickoffTempo(dto) },
@@ -301,19 +305,7 @@ export function buildLeagueLiveBundle(club: ClubDto, dto: FixtureDto): LiveMatch
                 : `Kolejka ${dto.matchday}: ${club.name} vs ${dto.opponent.name}.`,
       },
     ],
-    commands:
-      dto.competition === 'human'
-        ? []
-        : [
-            { id: 'attack', label: 'Atak agresywny' },
-            { id: 'press', label: 'Pressing wysoki' },
-            { id: 'tempo', label: 'Tempo szybkie' },
-            { id: 'balance', label: 'Zbilansowany' },
-            { id: 'defend', label: 'Blok niski' },
-            { id: 'wide', label: 'Gra szeroka' },
-            { id: 'form-442', label: 'Układ 4-4-2' },
-            { id: 'form-433', label: 'Układ 4-3-3' },
-          ],
+    commands: dto.competition === 'human' ? [] : [...LIVE_COMMANDS],
     subs: {
       remaining: '3/3',
       bench: [

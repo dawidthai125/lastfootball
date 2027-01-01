@@ -34,6 +34,7 @@ export default async function FirstMatchIntroPage() {
           shortName={club.shortName}
           clubName={club.name}
           crestTemplateId={club.crestTemplateId}
+          secondaryColor={club.secondaryColor}
           accentColor={club.primaryColor}
           size="xl"
         />

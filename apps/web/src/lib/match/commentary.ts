@@ -172,6 +172,12 @@ function formationLine(payload: unknown, team: string): string {
   return code ? `${team} zmienia ustawienie na ${code}.` : `${team} zmienia ustawienie.`;
 }
 
+/** Orders are numbers in the engine and words for the manager. */
+function level(value: number | null, low: string, usual: string, high: string): string {
+  if (value === null || (value > 40 && value < 60)) return usual;
+  return value <= 40 ? low : high;
+}
+
 function systemLine(payload: unknown, context: CommentaryContext): string {
   const kind = readString(payload, 'kind') ?? '';
   const value = readFinite(payload, 'value');
@@ -180,17 +186,24 @@ function systemLine(payload: unknown, context: CommentaryContext): string {
     case 'second_half_start':
       return 'Zaczyna się druga połowa.';
     case 'pressing':
-      return rounded === null ? 'Pressing zmieniony.' : `Pressing ustawiony na ${rounded}.`;
+      return level(rounded, 'Niższy pressing.', 'Zwykły pressing.', 'Wysoki pressing.');
     case 'tempo':
-      return rounded === null ? 'Tempo zmienione.' : `Tempo ustawione na ${rounded}.`;
+      return level(rounded, 'Wolniejsze tempo gry.', 'Zwykłe tempo gry.', 'Szybkie tempo gry.');
     case 'width':
-      return rounded === null ? 'Szerokość zmieniona.' : `Szerokość ustawiona na ${rounded}.`;
+      return level(rounded, 'Drużyna gra wąsko.', 'Zwykła szerokość gry.', 'Drużyna gra szeroko.');
     case 'mentality':
-      return rounded === null ? 'Mentalność zmieniona.' : `Mentalność ustawiona na ${rounded}.`;
+      return level(
+        rounded,
+        'Drużyna cofa się do obrony.',
+        'Drużyna gra w równowadze.',
+        'Drużyna stawia na atak.',
+      );
     case 'tactics_change':
       return 'Zmiana taktyki.';
     case 'player_instruction':
       return 'Nowa instrukcja dla zawodnika.';
+    case 'team_talk':
+      return 'Rozmowa w szatni: trener zabiera głos.';
     case 'pause':
       return 'Mecz zatrzymany.';
     case 'resume':

@@ -13,6 +13,7 @@ import { getFixtureByIdForClub } from '@/lib/fixtures';
 import { resolveClubSquad, SquadUnavailableError } from '@/lib/squad';
 import { listClubPlayers } from '@/lib/squad/get-players';
 import { matchPrePath } from '@/lib/match/match-path';
+import { loadTacticOrDefault } from '@/lib/tactics/store';
 import { parseOurFormation } from '@/lib/match/our-formation';
 import { upcomingKickoffSentence } from '@/lib/match/upcoming-kickoff-block';
 import { UI_COPY } from '@/lib/ui/copy';
@@ -27,7 +28,6 @@ type PageProps = {
  */
 export default async function MatchXiPage({ params, searchParams }: PageProps) {
   const { id } = await params;
-  const shape = parseOurFormation((await searchParams).shape);
   const sentence = await upcomingKickoffSentence(id);
   if (sentence) return <KickoffBlocked sentence={sentence} />;
   const club = await getManagerClub();
@@ -44,6 +44,10 @@ export default async function MatchXiPage({ params, searchParams }: PageProps) {
     }
   }
 
+  const shape = parseOurFormation(
+    (await searchParams).shape,
+    (await loadTacticOrDefault(club.id)).formation,
+  );
   const rows = await listClubPlayers(club.id);
   try {
     const squad = resolveClubSquad(club, rows);

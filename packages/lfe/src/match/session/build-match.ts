@@ -31,6 +31,9 @@ export function buildMatchFromConfig(config: MatchSessionConfig): Match {
     openingPressing: config.openingPressing,
     openingTempo: config.openingTempo,
     openingWidth: config.openingWidth,
+    openingMentality: config.openingMentality,
+    duties: config.duties,
+    rivalTactics: config.rivalTactics,
     rules: config.rules,
   });
 

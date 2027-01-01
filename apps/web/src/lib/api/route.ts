@@ -88,3 +88,4 @@ export function clubRoute(
 
 export const READ = { name: 'read', ...API_LIMITS.read };
 export const WRITE = { name: 'write', ...API_LIMITS.write };
+export const LIVE = { name: 'live', ...API_LIMITS.live };

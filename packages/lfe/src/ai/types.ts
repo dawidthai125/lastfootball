@@ -14,6 +14,13 @@ export type MatchAiSideContext = {
   readonly men?: number;
   /** -0.5 … 1, what the captain adds. Absent = 0. */
   readonly captain?: number;
+  /** What duties and shape give this side. Absent = a match without tactical depth. */
+  readonly edges?: {
+    readonly attack: number;
+    readonly finish: number;
+    readonly hold: number;
+    readonly risk: number;
+  };
   readonly goalsFor: number;
   readonly goalsAgainst: number;
   /** goalsFor - goalsAgainst */

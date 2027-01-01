@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 
 import { crestSrc, type CrestKey } from '@/assets';
 import { crestSrcByTemplateId } from '@/lib/club/catalog';
+import { crestSvg, isCrestPattern, svgUrl } from '@/lib/club/look';
 
 const sizeMap = {
   sm: 'var(--lf-space-6)',
@@ -22,6 +23,7 @@ type ClubCrestProps = {
   style?: CSSProperties;
   /** Accent ring from club primary color */
   accentColor?: string | null;
+  secondaryColor?: string | null;
 };
 
 /**
@@ -36,11 +38,15 @@ export function ClubCrest({
   size = 'lg',
   style,
   accentColor,
+  secondaryColor,
 }: ClubCrestProps) {
   const dim = sizeMap[size];
-  const src = crestTemplateId
-    ? crestSrcByTemplateId(crestTemplateId)
-    : crestSrc(shortName, clubName);
+  const drawn = crestTemplateId && isCrestPattern(crestTemplateId) ? crestTemplateId : null;
+  const src = drawn
+    ? svgUrl(crestSvg(drawn, accentColor, secondaryColor, shortName))
+    : crestTemplateId
+      ? crestSrcByTemplateId(crestTemplateId)
+      : crestSrc(shortName, clubName);
   const alt = label ?? clubName ?? shortName ?? 'Herb klubu';
 
   return (
@@ -60,7 +66,7 @@ export function ClubCrest({
           marginInline: 'auto',
           objectFit: 'contain',
           borderRadius: 'var(--lf-radius-sm)',
-          boxShadow: accentColor ? `0 0 0 1px ${accentColor}` : undefined,
+          boxShadow: accentColor && !drawn ? `0 0 0 1px ${accentColor}` : undefined,
         }}
       />
       {label ? (

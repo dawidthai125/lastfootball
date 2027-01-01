@@ -24,6 +24,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { id: 'club', href: '/club', label: 'Klub', shortLabel: 'K' },
       { id: 'squad', href: '/squad', label: 'Kadra', shortLabel: 'Kd' },
+      { id: 'tactics', href: '/tactics', label: 'Taktyka', shortLabel: 'Ta' },
       { id: 'stadium', href: '/stadium', label: 'Stadion', shortLabel: 'S' },
     ],
   },

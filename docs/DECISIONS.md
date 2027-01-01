@@ -1000,6 +1000,20 @@ Zawodnik w licytacji liczy się jak sprzedany (`auction_reserved`): sprzedaż do
 2. Pierwszy mecz zapisuje się przy ostatnim gwizdku, tak jak ligowy. „Dalej” tylko przechodzi dalej.
 3. Junior awaryjny (D160) wchodzi także przy pełnej kadrze 22.
 
+### D171 — Paczki wyglądu i Menedżer Plus · Owner GO 2027-01-01
+
+1. Trzy produkty na stałe, kupowane w aplikacji: `crest_pack` (12 herbów w barwach klubu), `kit_pack` (12 par barw i 7 wzorów koszulek), `manager_plus` (6 miejsc na taktyki zamiast 2, raport drużyny). Ceny ustala sklep, bazowo 14,99 / 14,99 / 19,99 zł.
+2. Żaden produkt nie wpływa na mecz, pieniądze klubu, zawodników ani terminy (D168, GDD §27). `OwnerPerks` nie trafia do silnika.
+3. Barwy, herb i strój z bazowej listy może zmienić każdy klub, kiedy chce. Wybór sprawdza serwer (`resolveLook`).
+4. Po zwrocie pieniędzy klub zachowuje obecny wygląd i zapisane taktyki, ale nie wybierze nowych z paczki.
+
+### D170 — Głębsza taktyka · Owner GO 2027-01-01
+
+1. Pięć ustawień: 4-4-2, 4-3-3, 4-2-3-1, 3-5-2, 5-3-2. Role zawodników i kara za grę poza swoją pozycją. Rozmowa w przerwie raz w meczu, do 60. minuty.
+2. Klub zapisuje taktykę początkową (`club_tactics`). Liczy się w lidze, pucharze, wyzwaniach i w Lidze ludzi, po obu stronach. Rywal nie widzi jej przed meczem.
+3. Działa w meczach zaczętych po zmianie (`MATCH_RULES_VERSION` 3). Mecze zaczęte wcześniej kończą się na swoich zasadach.
+4. Kluby komputera mają stałe ustawienie wyliczone z identyfikatora.
+
 ### D168 — Aplikacja na telefon na tych samych kontach · Owner GO 2026-12-19
 
 Expo w `apps/mobile`, te same konta i ta sama baza. Telefon rozmawia tylko z `/api/v1`, a ten woła
@@ -1024,7 +1038,7 @@ na serwerze, bez wpływu na wynik gry. Plan: `implementation/MOBILE-APP-01-PLAN.
 2. Średnie pozycji z symulacji 25 sezonów: bramkarz 6,0, obrońcy 5,7, pomocnicy 5,9, napastnicy 6,0. Ocenę liczy serwer z odtworzonego meczu, nie przeglądarka.
 3. Mecze bez pełnych zasad (D151) i mecze sprzed zmiany liczą formę po staremu. Symulacja: wyniki bez zmian, rozpiętość formy w drużynie ok. 10 punktów.
 
-   Każde złamanie D1–D28 / D38 / D40–D52 / D63–D168 wymaga **AUDIT** i aktualizacji tego pliku + freeze/GDD/platform docs.
+   Każde złamanie D1–D28 / D38 / D40–D52 / D63–D171 wymaga **AUDIT** i aktualizacji tego pliku + freeze/GDD/platform docs.
    **GDD-§26B (2026-07-25):** kod zsynchronizowany ze §26 (`ECONOMY_THIN` + `TRANSFER_FEE` + jedno CURRENCY).  
    **LFE-TRANSFERS-02-E1 (2026-07-25):** envelope = derive (`resolveTransferEnvelope`, ratio 1); cash = SSOT.  
    **LFE-TRANSFERS-02-N1 (2026-07-25):** stateless buy negotiation Thin; `resolveNegotiationStep` pure; settlement na `agreedAmount`.  

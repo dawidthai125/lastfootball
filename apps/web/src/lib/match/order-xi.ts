@@ -1,4 +1,5 @@
 import {
+  assignPlayersToSlots,
   formationByCode,
   orderPlayersByRole,
   type FormationCode,
@@ -7,12 +8,15 @@ import {
 
 type XiPlayer = { readonly role: PitchRole };
 
-/** Same slot order the match engine uses when the shape changes. */
+/** Same slot order the match engine uses. `depth` = everyone as close to his place as can be. */
 export function orderForFormation<T extends XiPlayer>(
   players: readonly T[],
   formationCode: FormationCode,
+  depth = true,
 ): T[] {
-  return orderPlayersByRole(players, formationCode);
+  return depth
+    ? assignPlayersToSlots(players, formationCode)
+    : orderPlayersByRole(players, formationCode);
 }
 
 /** Shirt numbers on the pre-match pitch, same order the match will use. */

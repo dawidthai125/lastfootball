@@ -2,6 +2,7 @@
 
 import type { FormationCode } from '@lastfootball/lfe';
 import Link from 'next/link';
+import { isTalk } from '@/lib/match/manager-commands';
 import {
   startTransition,
   useActionState,
@@ -1065,7 +1066,11 @@ export function LiveMatchFoundation({
                   onClick={() => {
                     const applied = dispatchUiCommand(commandId);
                     setDecisionError(
-                      applied ? null : 'Taktyka działa tylko gdy oglądasz mecz na żywo.',
+                      applied
+                        ? null
+                        : isTalk(commandId)
+                          ? 'Z drużyną rozmawiasz raz: od przerwy do 60. minuty.'
+                          : 'Taktyka działa tylko gdy oglądasz mecz na żywo.',
                     );
                   }}
                   style={{
