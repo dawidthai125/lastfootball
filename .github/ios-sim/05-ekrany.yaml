@@ -1,0 +1,116 @@
+appId: pl.lastfootball.app
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Więcej.*"
+    timeout: 30000
+- tapOn:
+    text: "Więcej.*"
+- scrollUntilVisible:
+    element: "Sztab. .*"
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: "Sztab. .*"
+- scrollUntilVisible:
+    element: "Linia pressingu"
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- assertNotVisible: "Brak: .*|Nie udało.*|Coś poszło.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "35-sztab"
+- tapOn:
+    point: "8%,9%"
+- tapOn:
+    text: "Więcej.*"
+- scrollUntilVisible:
+    element: "Stadion. .*"
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: "Stadion. .*"
+- scrollUntilVisible:
+    element: "Ceny biletów"
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- assertNotVisible: "Brak: .*|Nie udało.*|Coś poszło.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "36-stadion"
+- tapOn:
+    point: "8%,9%"
+- tapOn:
+    text: "Więcej.*"
+- scrollUntilVisible:
+    element: "Finanse. .*"
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: "Finanse. .*"
+- scrollUntilVisible:
+    element: "Ostatnie operacje"
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- assertNotVisible: "Brak: .*|Nie udało.*|Coś poszło.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "37-finanse"
+- tapOn:
+    point: "8%,9%"
+- tapOn:
+    text: "Więcej.*"
+- scrollUntilVisible:
+    element: "Sponsorzy. .*"
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: "Sponsorzy. .*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertNotVisible: "Brak: .*|Nie udało.*|Coś poszło.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "38-sponsorzy"
+- tapOn:
+    point: "8%,9%"
+- tapOn:
+    text: "Więcej.*"
+- scrollUntilVisible:
+    element: "Zarząd. .*"
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: "Zarząd. .*"
+- scrollUntilVisible:
+    element: "Prestiż klubu"
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- assertNotVisible: "Brak: .*|Nie udało.*|Coś poszło.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "39-zarzad"
+- tapOn:
+    point: "8%,9%"
+- tapOn:
+    text: "Skład.*"
+- extendedWaitUntil:
+    visible: "Karta zawodnika M. Nowak"
+    timeout: 30000
+- tapOn:
+    text: "Karta zawodnika M. Nowak"
+- scrollUntilVisible:
+    element: "Atrybuty"
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: "40-zawodnik"

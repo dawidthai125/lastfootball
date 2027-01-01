@@ -64,11 +64,16 @@ appId: pl.lastfootball.app
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: "13-stroje"
+- scrollUntilVisible:
+    element: "Niebo, w paczce ze sklepu"
+    direction: UP
+    centerElement: true
+    timeout: 30000
 - tapOn:
-    text: ".*, w paczce ze sklepu"
-    index: 0
-- extendedWaitUntil:
-    visible: "Otwórz sklep"
+    text: "Niebo, w paczce ze sklepu"
+- scrollUntilVisible:
+    element: "Otwórz sklep"
+    direction: UP
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
