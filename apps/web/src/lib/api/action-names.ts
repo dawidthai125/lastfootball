@@ -33,6 +33,7 @@ export const ACTION_NAMES = [
   'coach',
   'assistant',
   'physio',
+  'staff-level',
   'individual',
   'press-tone',
   'press-line',

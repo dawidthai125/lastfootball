@@ -97,7 +97,7 @@ export function isPressTone(value: unknown): value is PressTone {
 }
 
 /** Physio clears one extra missed match. A one-match injury still costs that match. */
-export function injuryLeft(matches: number, physio: boolean): number {
-  const step = physio ? 2 : 1;
+export function injuryLeft(matches: number, physio: boolean, extra = 0): number {
+  const step = (physio ? 2 : 1) + extra;
   return Math.max(0, Math.trunc(matches) - step);
 }

@@ -2,6 +2,7 @@ import type { createClient } from '@/lib/supabase/server';
 import { emptyStadiumLevels, type StadiumLevels } from '@/lib/stadium/levels';
 import { isTicketPrice, type TicketPrice } from '@/lib/stadium/ticket-price';
 import { isCoachGroup, type CoachGroup } from '@/lib/training/coach';
+import { parseStaffLevel, type StaffLevel } from '@/lib/training/staff';
 import { clampStyle } from '@/lib/training/style';
 
 type AppSupabase = Awaited<ReturnType<typeof createClient>>;
@@ -19,6 +20,7 @@ export type ClubBuild = {
   readonly assistantGroup: CoachGroup | null;
   readonly ticketPrice: TicketPrice;
   readonly fanMood: number;
+  readonly staffLevel: StaffLevel;
   /** Some part is a default, because the read failed. Do not write back or charge from it. */
   readonly readFailed: boolean;
 };
@@ -72,12 +74,18 @@ export async function readClubBuild(supabase: AppSupabase, clubId: string): Prom
 
   const fans = await supabase
     .from('clubs')
-    .select('ticket_price, fan_mood')
+    .select('ticket_price, fan_mood, staff_level')
     .eq('id', clubId)
     .maybeSingle();
-  const fansRow = (fans.data ?? null) as { ticket_price?: string; fan_mood?: number } | null;
+  const fansRow = (fans.data ?? null) as {
+    ticket_price?: string;
+    fan_mood?: number;
+    staff_level?: number;
+  } | null;
   const ticketPrice = isTicketPrice(fansRow?.ticket_price) ? fansRow.ticket_price : 'normal';
   const fanMood = typeof fansRow?.fan_mood === 'number' ? fansRow.fan_mood : 60;
+
+  const staffLevel = parseStaffLevel(fansRow?.staff_level);
 
   const readFailed = [rich, style, tempo, width, staff, fans].some(
     (read) => read.error || !read.data,
@@ -94,6 +102,7 @@ export async function readClubBuild(supabase: AppSupabase, clubId: string): Prom
       assistantGroup,
       ticketPrice,
       fanMood,
+      staffLevel,
       readFailed,
     };
   }
@@ -118,6 +127,7 @@ export async function readClubBuild(supabase: AppSupabase, clubId: string): Prom
     assistantGroup,
     ticketPrice,
     fanMood,
+    staffLevel,
     readFailed,
   };
 }

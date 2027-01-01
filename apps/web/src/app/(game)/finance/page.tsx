@@ -8,6 +8,7 @@ import { listClubFinanceMovements } from '@/lib/finance/get-movements';
 import { countPlayedInList, ensureClubFixtures } from '@/lib/fixtures';
 import { listClubPlayers } from '@/lib/squad/get-players';
 import { matchWageDue } from '@/lib/squad/truth';
+import { staffPay } from '@/lib/training/staff';
 import { filterSeniorPlayers } from '@/lib/squad/types';
 import { createClient } from '@/lib/supabase/server';
 
@@ -27,7 +28,7 @@ export default async function FinancePage() {
   const finance = resolveClubFinance(
     club,
     movements,
-    matchWageDue(filterSeniorPlayers(players)),
+    matchWageDue(filterSeniorPlayers(players)) + staffPay(club.staffLevel),
     upkeep,
   );
   const fixtures = await ensureClubFixtures(club.id, { seasonPhase: club.seasonPhase });

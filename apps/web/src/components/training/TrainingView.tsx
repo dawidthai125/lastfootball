@@ -13,6 +13,7 @@ import {
   runIndividualSession,
   savePressTone,
 } from '@/lib/training/actions-depth';
+import { StaffLevelBlock } from '@/components/training/StaffLevelBlock';
 import { savePressLine } from '@/lib/training/actions-press-line';
 import { savePressShape } from '@/lib/training/actions-press-shape';
 import { TRAINING_ACTION_INITIAL } from '@/lib/training/action-types';
@@ -65,6 +66,7 @@ export function TrainingView({
   styleTempo = 0,
   styleWidth = 0,
   physio = false,
+  staffLevel,
   assistantGroup = null,
   players = [],
   pressFixtureId = null,
@@ -79,6 +81,7 @@ export function TrainingView({
   styleTempo?: number;
   styleWidth?: number;
   physio?: boolean;
+  staffLevel?: number;
   assistantGroup?: CoachGroup | null;
   players?: readonly { id: string; name: string; energy: number }[];
   pressFixtureId?: string | null;
@@ -193,6 +196,8 @@ export function TrainingView({
           ))}
         </div>
       </section>
+
+      <StaffLevelBlock level={staffLevel} cash={cash} />
 
       <section className="lf-tr__block" aria-label="Sztab">
         <h3 className="lf-tr__block-title">Sztab</h3>

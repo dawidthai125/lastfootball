@@ -1000,6 +1000,12 @@ Zawodnik w licytacji liczy się jak sprzedany (`auction_reserved`): sprzedaż do
 2. Pierwszy mecz zapisuje się przy ostatnim gwizdku, tak jak ligowy. „Dalej” tylko przechodzi dalej.
 3. Junior awaryjny (D160) wchodzi także przy pełnej kadrze 22.
 
+### D173 — Poziomy i pensje sztabu · Owner GO 2027-01-01
+
+1. Cały sztab ma poziom 1–3 (`clubs.staff_level`). Poziom 1 działa jak przed zmianą. Poziom w górę kosztuje raz 40 000 / 120 000 EUR, w dół jest za darmo i bez zwrotu.
+2. Poziom 2: +1 zawodnik może urosnąć na treningu drużyny, pensja 1 500 EUR za mecz. Poziom 3: +2 zawodników, kontuzje krótsze o mecz, pensja 4 000 EUR za mecz.
+3. Pensja sztabu dolicza się do pensji kolejki, więc obowiązuje ta sama zasada przy braku pieniędzy. Wyzwania nie płacą.
+
 ### D172 — Ceny biletów · Owner GO 2027-01-01
 
 1. Klub wybiera jeden z trzech poziomów cen (`clubs.ticket_price`): tanie, zwykłe, drogie. Zwykłe działają tak jak przed zmianą.
@@ -1044,7 +1050,7 @@ na serwerze, bez wpływu na wynik gry. Plan: `implementation/MOBILE-APP-01-PLAN.
 2. Średnie pozycji z symulacji 25 sezonów: bramkarz 6,0, obrońcy 5,7, pomocnicy 5,9, napastnicy 6,0. Ocenę liczy serwer z odtworzonego meczu, nie przeglądarka.
 3. Mecze bez pełnych zasad (D151) i mecze sprzed zmiany liczą formę po staremu. Symulacja: wyniki bez zmian, rozpiętość formy w drużynie ok. 10 punktów.
 
-   Każde złamanie D1–D28 / D38 / D40–D52 / D63–D172 wymaga **AUDIT** i aktualizacji tego pliku + freeze/GDD/platform docs.
+   Każde złamanie D1–D28 / D38 / D40–D52 / D63–D173 wymaga **AUDIT** i aktualizacji tego pliku + freeze/GDD/platform docs.
    **GDD-§26B (2026-07-25):** kod zsynchronizowany ze §26 (`ECONOMY_THIN` + `TRANSFER_FEE` + jedno CURRENCY).  
    **LFE-TRANSFERS-02-E1 (2026-07-25):** envelope = derive (`resolveTransferEnvelope`, ratio 1); cash = SSOT.  
    **LFE-TRANSFERS-02-N1 (2026-07-25):** stateless buy negotiation Thin; `resolveNegotiationStep` pure; settlement na `agreedAmount`.  
