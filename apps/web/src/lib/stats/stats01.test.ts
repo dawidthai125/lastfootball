@@ -18,6 +18,7 @@ import { resolveLeagueTable } from '@/lib/league/resolve-league-table';
 import { parsePlayerLines, toStoredPlayers } from '@/lib/match/match-players';
 import { resolveMatchEvents, type HumanNews } from '@/lib/messages/match-events';
 import { opponentNames } from '@/lib/squad/opponent-names';
+import { recordRows } from '@/lib/stats/record-rows';
 import { resolveClubRecords, type ClubMatch } from '@/lib/stats/records';
 import { resolveLeagueScorers, type StoredLine } from '@/lib/stats/scorers';
 import { sumByPlayer } from '@/lib/stats/totals';
@@ -153,6 +154,26 @@ describe('records and trophies', () => {
     expect(records.biggestLoss).toMatchObject({ theirs: 2 });
     expect(resolveClubRecords([]).biggestWin).toBeNull();
     expect(resolveClubRecords([match(0, 0, 1)])).toMatchObject({ wildest: null, winStreak: 0 });
+  });
+
+  it('writes the records as rows and leaves out what nobody has reached', () => {
+    const rows = recordRows({
+      records: resolveClubRecords([match(3, 0, 1)]),
+      players: [
+        { playerId: 'a', name: 'A', matches: 1, goals: 2, assists: 0, leagueGoals: 2 },
+        { playerId: 'b', name: 'B', matches: 4, goals: 1, assists: 0, leagueGoals: 1 },
+      ],
+      bestMatch: { name: 'A', goals: 2 },
+    });
+    expect(rows).toEqual([
+      ['Bilans', '1 wygr., 0 rem., 0 przegr. · bramki 3:0'],
+      ['Najwyższe zwycięstwo', '3:0 · Rywal · sezon 1'],
+      ['Najwięcej goli w meczu', '3:0 · Rywal · sezon 1'],
+      ['Najlepszy strzelec', 'A · 2'],
+      ['Najwięcej meczów', 'B · 4'],
+      ['Najwięcej goli zawodnika w meczu', 'A · 2'],
+    ]);
+    expect(recordRows({ records: null, players: null, bestMatch: null })).toEqual([]);
   });
 
   it('turns closed seasons into trophies, newest first', () => {

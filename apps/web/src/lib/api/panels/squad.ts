@@ -1,3 +1,4 @@
+import { loadSeasonHistory } from '@/lib/board/store';
 import type { PanelAction, PanelLoader, PanelSection } from '@/lib/api/panels/types';
 import { formatMoney } from '@/lib/finance/format-money';
 import {
@@ -28,10 +29,19 @@ import { listClubPlayers } from '@/lib/squad/get-players';
 import { resolveIntlCallup } from '@/lib/squad/intl-callup';
 import { captainLabel, TALENTS } from '@/lib/squad/talents';
 import { playerStatusLabel } from '@/lib/squad/types';
+import { recordRows } from '@/lib/stats/record-rows';
+import { resolveClubRecords } from '@/lib/stats/records';
 import { resolveTeamReport } from '@/lib/stats/report';
 import { resolveLeagueScorers } from '@/lib/stats/scorers';
-import { loadClubMatches, loadPlayerTotals, loadStoredLines } from '@/lib/stats/store';
+import {
+  loadBestMatch,
+  loadClubMatches,
+  loadHumanAwards,
+  loadPlayerTotals,
+  loadStoredLines,
+} from '@/lib/stats/store';
 import { sumByPlayer } from '@/lib/stats/totals';
+import { resolveTrophies } from '@/lib/stats/trophies';
 import { COACH_GROUP_LABEL, COACH_GROUPS } from '@/lib/training/coach';
 import { TRAINING_THIN } from '@/lib/training/types';
 
@@ -424,18 +434,30 @@ export const seasonPanel: PanelLoader = async ({ club: first }) => {
   return { title: 'Decyzje', sections };
 };
 
-export const reportPanel: PanelLoader = async ({ club }) => {
+export const reportPanel: PanelLoader = async ({ club, supabase }) => {
   const fixtures = await ensureClubFixtures(club.id, { seasonPhase: club.seasonPhase });
   const league = fixtures.filter((f) => f.competition === 'league' && f.status === 'played');
-  const [totals, stored, perks] = await Promise.all([
-    loadPlayerTotals(club.id, { season: club.seasonNumber }),
+  const [allTotals, stored, perks, matches, history, human, bestMatch] = await Promise.all([
+    loadPlayerTotals(club.id),
     loadStoredLines(
       club.id,
       league.map((f) => f.id),
     ),
     ownerPerks(club.ownerId),
+    loadClubMatches(club.id),
+    loadSeasonHistory(supabase, club.id),
+    loadHumanAwards(club.id),
+    loadBestMatch(club.id),
   ]);
-  const squad = totals ? sumByPlayer(totals) : [];
+  const squad = sumByPlayer((allTotals ?? []).filter((t) => t.season === club.seasonNumber));
+  const hidden = (await listHiddenClubs(club.ownerId).catch(() => null)) ?? [];
+  const mask = (text: string) =>
+    hidden.reduce((out, h) => (h.name ? out.replaceAll(h.name, HIDDEN_CLUB.name) : out), text);
+  const records = recordRows({
+    records: matches ? resolveClubRecords(matches) : null,
+    players: allTotals ? sumByPlayer(allTotals) : null,
+    bestMatch,
+  });
   const next = fixtures
     .filter(
       (f) => f.status === 'upcoming' && (f.competition === 'league' || f.competition === 'cup'),
@@ -477,6 +499,28 @@ export const reportPanel: PanelLoader = async ({ club }) => {
         badge: String(s.goals),
       })),
     },
+    {
+      title: 'Gablota',
+      empty: history
+        ? 'Gablota jest pusta. Trafią tu mistrzostwa, awanse, puchary i podium Ligi ludzi.'
+        : 'Nie udało się wczytać trofeów.',
+      items: (history ? resolveTrophies({ history, human }) : []).map((t) => ({
+        id: t.id,
+        title: t.title,
+        detail: t.detail,
+      })),
+    },
+    {
+      title: 'Rekordy klubu',
+      ...(records.length
+        ? { facts: records.map(([label, value]) => [label, mask(value)] as const) }
+        : {
+            text:
+              matches && allTotals
+                ? 'Rekordy pojawią się po pierwszym meczu ligowym.'
+                : 'Nie udało się wczytać rekordów.',
+          }),
+    },
   ];
   if (!perks.managerPlus) {
     sections.push({
@@ -485,15 +529,11 @@ export const reportPanel: PanelLoader = async ({ club }) => {
     });
     return { title: 'Statystyki', sections };
   }
-  const matches = await loadClubMatches(club.id);
   if (!matches) {
     sections.push({ title: 'Raport drużyny', text: 'Nie udało się wczytać raportu.' });
     return { title: 'Statystyki', sections };
   }
   const report = resolveTeamReport(matches, club.seasonNumber, squad);
-  const hidden = (await listHiddenClubs(club.ownerId).catch(() => null)) ?? [];
-  const mask = (text: string) =>
-    hidden.reduce((out, h) => (h.name ? out.replaceAll(h.name, HIDDEN_CLUB.name) : out), text);
   sections.push(
     {
       title: 'Raport drużyny',
