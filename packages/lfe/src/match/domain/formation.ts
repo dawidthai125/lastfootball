@@ -113,13 +113,13 @@ export const FORMATION_532: Formation = Object.freeze({
 });
 
 /** Every shape a manager can choose. */
-export const FORMATION_CODES: readonly FormationCode[] = Object.freeze([
+export const FORMATION_CODES = [
   '4-4-2',
   '4-3-3',
   '4-2-3-1',
   '3-5-2',
   '5-3-2',
-]);
+] as const satisfies readonly FormationCode[];
 
 export function formationByCode(code: FormationCode): Formation {
   switch (code) {

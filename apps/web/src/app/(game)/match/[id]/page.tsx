@@ -16,6 +16,7 @@ import { FIRST_MATCH_ID } from '@/lib/first-match/constants';
 import { lastMoodFixture, resolvePlayedFixtureFanLine } from '@/lib/club/fans';
 import { buildLeaguePreMatchBundle, getFixtureByIdForClub, listClubFixtures } from '@/lib/fixtures';
 import { parseOurFormation } from '@/lib/match/our-formation';
+import { loadTacticOrDefault } from '@/lib/tactics/store';
 import { lineupEditorHref } from '@/lib/match/xi-block-path';
 import { loadClubStartingXi, SquadUnavailableError } from '@/lib/squad/load-starting-xi';
 import { upcomingKickoffSentence } from '@/lib/match/upcoming-kickoff-block';
@@ -47,7 +48,7 @@ function SquadError({ matchId, detail }: { matchId: string; detail?: string }) {
 
 export default async function PreMatchPage({ params, searchParams }: PageProps) {
   const { id } = await params;
-  const shape = parseOurFormation((await searchParams).shape);
+  const askedShape = (await searchParams).shape;
 
   if (id === FIRST_MATCH_ID) {
     const club = await getManagerClub();
@@ -166,14 +167,16 @@ export default async function PreMatchPage({ params, searchParams }: PageProps) 
     const human = dto.competition === 'human' ? await prepareHumanLive(club, dto) : null;
     if (human?.block) return <KickoffBlocked sentence={human.block} />;
     const ourXi = human ? human.ourXi : await loadClubStartingXi(club);
+    const tactic = human ? (human.extra.ourTactic ?? null) : await loadTacticOrDefault(club.id);
     return (
       <PreMatchView
         bundle={buildLeaguePreMatchBundle(
           club,
           human?.fixture ?? dto,
           ourXi,
-          human ? '4-4-2' : shape,
+          human ? (tactic?.formation ?? '4-4-2') : parseOurFormation(askedShape, tactic?.formation),
           human?.theirXi,
+          tactic,
         )}
       />
     );

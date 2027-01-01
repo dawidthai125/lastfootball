@@ -168,7 +168,6 @@ export function createMatchState(input: CreateMatchStateInput): MatchState {
 export function tacticsOwnedBy(state: MatchState, side: 'home' | 'away'): MatchTactics {
   if (side === state.tacticsSide) return state.tactics;
   if (state.rivalTactics) return state.rivalTactics;
-  if (state.rivalTactics) return state.rivalTactics;
   const lineup = side === 'home' ? state.homeLineup : state.awayLineup;
   return createMatchTactics({ formationCode: lineup.formationCode });
 }

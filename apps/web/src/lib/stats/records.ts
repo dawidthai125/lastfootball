@@ -6,6 +6,7 @@ export type ClubMatch = {
   readonly season: number;
   readonly competition: string;
   readonly opponent: string;
+  readonly home?: boolean;
   readonly ours: number;
   readonly theirs: number;
   readonly playedAt: string;
@@ -29,6 +30,7 @@ export function fromClubMatchRow(row: ClubMatchRow): ClubMatch {
     opponent:
       row.opponent_name ??
       (findCupGuest(row.opponent_club_id) ?? requireOpponent(row.opponent_club_id)).name,
+    home: row.is_home,
     ours: row.is_home ? row.home_score : row.away_score,
     theirs: row.is_home ? row.away_score : row.home_score,
     playedAt: row.played_at,

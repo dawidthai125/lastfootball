@@ -383,6 +383,7 @@ function ClubIdentity({
         clubName={club.name}
         crestTemplateId={club.crestTemplateId}
         accentColor={club.primaryColor}
+        secondaryColor={club.secondaryColor}
         size="md"
       />
       <div className="lf-hub__club-text">

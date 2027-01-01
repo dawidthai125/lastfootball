@@ -10,6 +10,6 @@ describe('match labels', () => {
 
   it('keeps the chosen shape in the address', () => {
     expect(withShape('/match/1/xi', '4-3-3')).toBe('/match/1/xi?shape=4-3-3');
-    expect(withShape('/match/1/xi', '4-4-2')).toBe('/match/1/xi');
+    expect(withShape('/match/1/xi', '4-4-2')).toBe('/match/1/xi?shape=4-4-2');
   });
 });

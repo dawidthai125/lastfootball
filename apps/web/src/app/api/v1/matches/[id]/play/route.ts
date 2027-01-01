@@ -1,3 +1,4 @@
+import { FORMATION_CODES } from '@lastfootball/lfe';
 import { z } from 'zod';
 
 import { fail, failFromAction, formOf, ok, readBody } from '@/lib/api/http';
@@ -10,7 +11,7 @@ import { completeFixture } from '@/lib/fixtures/complete-fixture';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-const Body = z.strictObject({ formation: z.enum(['4-4-2', '4-3-3']).default('4-4-2') });
+const Body = z.strictObject({ formation: z.enum(FORMATION_CODES).optional() });
 
 /** No decisions during the match yet. The server plays it and settles it as for the site. */
 const NO_DECISIONS = '[]';
@@ -46,7 +47,7 @@ export const POST = clubRoute(
       formOf({
         fixtureId: dto.id,
         managerLog: NO_DECISIONS,
-        shape: body.value.formation,
+        ...(body.value.formation ? { shape: body.value.formation } : {}),
         stay: '1',
       }),
     );

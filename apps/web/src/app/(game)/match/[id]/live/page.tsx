@@ -30,9 +30,11 @@ import {
   resolveOpponentXi,
   type MatchExtra,
 } from '@/lib/fixtures/create-session';
-import { MATCH_RULES_VERSION } from '@/lib/match/kickoff-snapshot';
+import { MATCH_RULES_VERSION, snapshotExtra } from '@/lib/match/kickoff-snapshot';
 import { enterMatch, startMatch } from '@/lib/match/kickoff-store';
 import { lineupProblem } from '@/lib/squad/lineup-problem';
+import { aiTactic } from '@/lib/tactics/club-tactic';
+import { loadTacticOrDefault } from '@/lib/tactics/store';
 import { upcomingKickoffSentence } from '@/lib/match/upcoming-kickoff-block';
 import { UI_COPY } from '@/lib/ui/copy';
 
@@ -73,7 +75,7 @@ export default async function LiveMatchPage({ params, searchParams }: PageProps)
   const { id } = await params;
   const sentence = await upcomingKickoffSentence(id);
   if (sentence) return <KickoffBlocked sentence={sentence} />;
-  const ourFormation = parseOurFormation((await searchParams).shape);
+  const askedShape = (await searchParams).shape;
 
   if (id === FIRST_MATCH_ID) {
     const club = await getManagerClub();
@@ -134,6 +136,8 @@ export default async function LiveMatchPage({ params, searchParams }: PageProps)
   }
   if (dto.status !== 'upcoming') redirect('/hub');
 
+  const tactic = await loadTacticOrDefault(club.id);
+  const ourFormation = parseOurFormation(askedShape, tactic.formation);
   try {
     const players = await listClubPlayers(club.id);
     const human = dto.competition === 'human' ? await prepareHumanLive(club, dto) : null;
@@ -163,6 +167,8 @@ export default async function LiveMatchPage({ params, searchParams }: PageProps)
           formation: ourFormation,
           theirXi: rival?.xi ?? resolveOpponentXi(club, dto),
           theirBench: rival?.bench ?? resolveOpponentBench(club, dto),
+          ourTactic: { ...tactic, formation: ourFormation },
+          theirTactic: rival?.tactic ?? aiTactic(dto.opponentClubId),
           rules: MATCH_RULES_VERSION,
         },
         entry.replaces,
@@ -191,12 +197,7 @@ export default async function LiveMatchPage({ params, searchParams }: PageProps)
           ? (moodRow.data as { fan_mood: number }).fan_mood
           : 60;
     // A resumed match keeps the rules and the bench it started with.
-    const extra: MatchExtra = human
-      ? { theirBench: human.theirBench, fullRules: human.fullRules }
-      : {
-          theirBench: going?.snapshot.theirBench ?? null,
-          fullRules: going?.snapshot.rules === MATCH_RULES_VERSION,
-        };
+    const extra: MatchExtra = human ? human.extra : going ? snapshotExtra(going.snapshot) : {};
     return (
       <LiveMatchShell playedHref={`/match/${id}`}>
         <FreshEntry token={randomUUID()}>

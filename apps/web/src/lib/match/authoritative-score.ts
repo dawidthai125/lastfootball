@@ -7,6 +7,7 @@ import { newMatchSeed } from '@/lib/match/new-match-seed';
 import type { ManagerLogEntry } from '@/lib/match/manager-commands';
 import { parseOurFormation } from '@/lib/match/our-formation';
 import { replayManagerMatch, type ReplayedMatch } from '@/lib/match/replay-manager-match';
+import { loadTacticOrDefault } from '@/lib/tactics/store';
 import { loadRivalSquad } from '@/lib/rivals/squad';
 import { resolveMatchBench, resolveStartingXi, SquadUnavailableError } from '@/lib/squad';
 import { lineupProblem } from '@/lib/squad/lineup-problem';
@@ -44,14 +45,19 @@ export async function authoritativeManagerScore(
     if (dto.competition === 'challenge' && !rival) {
       return { error: 'Rywal nie ma pełnej jedenastki.' };
     }
+    const tactic = await loadTacticOrDefault(club.id);
     const session = createSessionFromLeagueFixture(
       club,
       { ...dto, matchSeed: newMatchSeed() },
       resolveStartingXi(players),
       resolveMatchBench(players, today),
-      parseOurFormation(typeof shape === 'string' ? shape : null),
+      parseOurFormation(typeof shape === 'string' ? shape : null, tactic.formation),
       rival?.xi ?? null,
-      rival ? { theirBench: rival.bench } : {},
+      {
+        depth: true,
+        ourTactic: tactic,
+        ...(rival ? { theirBench: rival.bench, theirTactic: rival.tactic } : {}),
+      },
     );
     const score = replayManagerMatch(session, dto.isHome ? 'home' : 'away', log);
     session.dispose();

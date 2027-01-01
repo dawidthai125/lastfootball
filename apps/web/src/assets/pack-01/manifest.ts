@@ -125,6 +125,7 @@ export const NAV_ITEM_ICON: Record<string, NavIconId> = {
   panel: 'panel',
   club: 'club',
   squad: 'squad',
+  tactics: 'training',
   stadium: 'stadium',
   league: 'league',
   stats: 'status',

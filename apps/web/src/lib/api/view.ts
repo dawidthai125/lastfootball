@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 
+import { crestSvg, isCrestPattern, kitSvg } from '@/lib/club/look';
 import type { ClubDto } from '@/lib/club/types';
 import { toUiFixture } from '@/lib/fixtures/to-ui-fixture';
 import type { FixtureDto } from '@/lib/fixtures/types';
@@ -25,6 +26,12 @@ export function clubView(club: ClubDto) {
     primaryColor: club.primaryColor,
     secondaryColor: club.secondaryColor,
     crestTemplateId: club.crestTemplateId,
+    kitPattern: club.kitPattern ?? 'plain',
+    /** Drawn crest of the pack; null = one of the bundled crests. */
+    crestSvg: isCrestPattern(club.crestTemplateId)
+      ? crestSvg(club.crestTemplateId, club.primaryColor, club.secondaryColor, club.shortName)
+      : null,
+    kitSvg: kitSvg(club.kitPattern, club.primaryColor, club.secondaryColor),
     cashBalance: club.cashBalance,
     seasonNumber: club.seasonNumber,
     seasonPhase: club.seasonPhase,

@@ -11,6 +11,7 @@ type ClubRow = {
   primary_color: string;
   secondary_color: string;
   crest_template_id: string;
+  kit_pattern?: string | null;
   created_at: string;
   first_match_completed_at: string | null;
   cash_balance: number;
@@ -33,6 +34,7 @@ function mapClub(row: ClubRow): ClubDto {
     primaryColor: row.primary_color,
     secondaryColor: row.secondary_color,
     crestTemplateId: row.crest_template_id,
+    kitPattern: row.kit_pattern ?? 'plain',
     createdAt: row.created_at,
     firstMatchCompletedAt: row.first_match_completed_at,
     cashBalance: row.cash_balance ?? 0,
@@ -58,7 +60,7 @@ export async function getManagerClub(): Promise<ClubDto | null> {
   const { data, error } = await supabase
     .from('clubs')
     .select(
-      'id, owner_id, name, short_name, primary_color, secondary_color, crest_template_id, created_at, first_match_completed_at, cash_balance, transfer_window_open, last_training_on, season_number, season_phase, league_tier, season_goal_paid_for, season_goal_note',
+      'id, owner_id, name, short_name, primary_color, secondary_color, crest_template_id, kit_pattern, created_at, first_match_completed_at, cash_balance, transfer_window_open, last_training_on, season_number, season_phase, league_tier, season_goal_paid_for, season_goal_note',
     )
     .eq('owner_id', user.id)
     .maybeSingle();

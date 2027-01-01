@@ -1,3 +1,4 @@
+import { isCrestPattern } from '@/lib/club/look';
 import Link from 'next/link';
 
 import { AtmosphereLayer, ClubCrest, PlayerPortrait } from '@/components/assets';
@@ -69,7 +70,13 @@ export function PlayerHero({
   club,
 }: {
   player: SquadPlayer;
-  club: { name: string; shortName: string; crestTemplateId?: string | null };
+  club: {
+    name: string;
+    shortName: string;
+    crestTemplateId?: string | null;
+    primaryColor?: string;
+    secondaryColor?: string;
+  };
 }) {
   const tone = statusTone(player.status);
 
@@ -90,6 +97,8 @@ export function PlayerHero({
             shortName={club.shortName}
             clubName={club.name}
             crestTemplateId={club.crestTemplateId}
+            secondaryColor={club.secondaryColor}
+            accentColor={isCrestPattern(club.crestTemplateId ?? '') ? club.primaryColor : undefined}
             size="sm"
           />
         </div>

@@ -191,6 +191,8 @@ function systemLine(payload: unknown, context: CommentaryContext): string {
       return 'Zmiana taktyki.';
     case 'player_instruction':
       return 'Nowa instrukcja dla zawodnika.';
+    case 'team_talk':
+      return 'Rozmowa w szatni: trener zabiera głos.';
     case 'pause':
       return 'Mecz zatrzymany.';
     case 'resume':

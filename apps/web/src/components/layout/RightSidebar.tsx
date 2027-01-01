@@ -63,6 +63,7 @@ export function RightSidebar() {
           shortName={club.shortName}
           clubName={club.name}
           crestTemplateId={club.crestTemplateId}
+          secondaryColor={club.secondaryColor}
           accentColor={club.primaryColor}
           size="md"
         />
