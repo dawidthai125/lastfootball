@@ -40,10 +40,19 @@ import { PUT as saveLineup } from '@/app/api/v1/squad/lineup/route';
 import { GET as readSquad } from '@/app/api/v1/squad/route';
 import { GET as readTable } from '@/app/api/v1/table/route';
 import { GET as readTraining, POST as train } from '@/app/api/v1/training/route';
+import { POST as act } from '@/app/api/v1/actions/[name]/route';
+import { GET as readLook } from '@/app/api/v1/club/look/route';
+import { POST as live, PUT as keepLive } from '@/app/api/v1/matches/[id]/live/route';
+import { GET as readPanel } from '@/app/api/v1/panels/[name]/route';
+import { GET as readTactics } from '@/app/api/v1/tactics/route';
 import { GET as readHidden } from '@/app/api/v1/hidden-clubs/route';
 import { DELETE as showAgain } from '@/app/api/v1/hidden-clubs/[id]/route';
 import { POST as hide } from '@/app/api/v1/matches/[id]/hide/route';
 import { POST as report } from '@/app/api/v1/matches/[id]/report/route';
+import { ACTION_NAMES } from '@/lib/api/action-names';
+import { ACTIONS } from '@/lib/api/actions';
+import { PANELS } from '@/lib/api/panels';
+import type { Panel, PanelAction } from '@/lib/api/panels/types';
 import { apiLimiter, API_LIMITS } from '@/lib/api/rate-limit';
 import { buildStarterPlayerInserts } from '@/lib/squad/build-player-inserts';
 
@@ -189,12 +198,14 @@ async function call(
     body?: unknown;
     method?: string;
     id?: string;
+    name?: string;
+    query?: string;
     headers?: Record<string, string>;
   } = {},
 ) {
   const method = options.method ?? (options.body === undefined ? 'GET' : 'POST');
   const response = await handler(
-    new Request('http://app.test/api/v1/x', {
+    new Request(`http://app.test/api/v1/x${options.query ?? ''}`, {
       method,
       headers: {
         'x-forwarded-for': '203.0.113.5',
@@ -207,7 +218,12 @@ async function call(
             body: typeof options.body === 'string' ? options.body : JSON.stringify(options.body),
           }),
     }),
-    { params: Promise.resolve<Record<string, string>>(options.id ? { id: options.id } : {}) },
+    {
+      params: Promise.resolve<Record<string, string>>({
+        ...(options.id ? { id: options.id } : {}),
+        ...(options.name ? { name: options.name } : {}),
+      }),
+    },
   );
   return {
     status: response.status,
@@ -253,6 +269,12 @@ const PRIVATE: [string, Handler, unknown?, string?][] = [
   ['DELETE hidden club', showAgain, undefined, 'DELETE'],
   ['POST hide', hide, {}],
   ['POST report', report, { reason: 'name' }],
+  ['POST live', live, {}],
+  ['PUT live', keepLive, { tick: 0, log: [] }, 'PUT'],
+  ['GET panel', readPanel],
+  ['POST action', act, {}],
+  ['GET tactics', readTactics],
+  ['GET look', readLook],
   ['DELETE account', deleteAccount, { password: 'x', confirm: 'USUŃ' }, 'DELETE'],
 ];
 
@@ -586,5 +608,171 @@ describe('api/v1 steps', () => {
     const table = await call(readTable, { token: ANNA });
     const rows = table.body.data?.rows as { isMine: boolean; name: string }[];
     expect(rows.filter((row) => row.isMine).map((row) => row.name)).toEqual(['Anna FC']);
+  });
+});
+
+describe('api/v1 panels and actions', () => {
+  const panel = async (name: string, query = '') =>
+    (await call(readPanel, { token: ANNA, name, query })).body.data as unknown as Panel;
+  const actionsOf = (data: Panel): PanelAction[] =>
+    data.sections.flatMap((s) => [
+      ...(s.actions ?? []),
+      ...(s.items ?? []).flatMap((i) => i.actions ?? []),
+    ]);
+
+  it.each([...PANELS.keys()])('%s can be drawn and asks only for known things', async (name) => {
+    for (const phase of ['in_season', 'offseason']) {
+      state.tables.clubs![0]!.season_phase = phase;
+      const answer = await call(readPanel, {
+        token: ANNA,
+        name,
+        query: name === 'player' ? '?id=s-aaaaaaaa-3' : '',
+      });
+      if (answer.status === 409) {
+        expect(answer.body.error?.message).toMatch(/\.$/);
+        continue;
+      }
+      expect([name, answer.status]).toEqual([name, 200]);
+      const data = answer.body.data as unknown as Panel;
+      expect(data.sections.length).toBeGreaterThan(0);
+      for (const action of actionsOf(data)) {
+        const fields = {
+          ...action.fields,
+          ...(action.ask ? { [action.ask.field]: action.ask.initial } : {}),
+        };
+        const parsed = ACTIONS[action.name].fields.safeParse(fields);
+        expect([action.name, parsed.success]).toEqual([action.name, true]);
+      }
+      expect(JSON.stringify(data)).not.toMatch(/undefined|NaN|\[object/);
+    }
+  });
+
+  it('shows an own player and not one of another club', async () => {
+    expect((await panel('player', '?id=s-aaaaaaaa-3')).title).toBeTruthy();
+    const other = await call(readPanel, {
+      token: ANNA,
+      name: 'player',
+      query: '?id=s-bbbbbbbb-3',
+    });
+    expect(other.status).toBe(409);
+  });
+
+  it('hides the name of a hidden club on the market', async () => {
+    state.tables.hidden_clubs = [{ user_id: 'u-anna', club_id: BOREK_CLUB, club_name: 'Borek FC' }];
+    expect(JSON.stringify(await panel('transfers'))).not.toContain('Borek FC');
+  });
+
+  it('knows every action by name and refuses other names and fields', async () => {
+    expect(Object.keys(ACTIONS).sort()).toEqual([...ACTION_NAMES].sort());
+    for (const name of ['toString', 'deleteAccount', '']) {
+      expect((await call(act, { token: ANNA, name, body: {} })).status).toBe(404);
+    }
+    for (const [name, body] of [
+      ['captain', { playerId: 's-aaaaaaaa-1', clubId: BOREK_CLUB }],
+      ['captain', {}],
+      ['build', { part: 'bank', level: '0' }],
+      ['bid', { playerId: 'x', amount: '-5' }],
+      ['sell-player', { playerId: 'x', ask: '1e9' }],
+    ] as const) {
+      expect([name, (await call(act, { token: ANNA, name, body })).status]).toEqual([name, 400]);
+    }
+    expect(state.writes).toEqual([]);
+  });
+
+  it('does not touch a player of another club', async () => {
+    for (const name of ['captain', 'set-piece', 'contract', 'list-player', 'loan-player']) {
+      const extra =
+        name === 'contract'
+          ? { offer: '90000' }
+          : name === 'list-player'
+            ? { intent: 'list' }
+            : name === 'loan-player'
+              ? { intent: 'loan' }
+              : {};
+      const answer = await call(act, {
+        token: ANNA,
+        name,
+        body: { playerId: 's-bbbbbbbb-9', ...extra },
+      });
+      expect([name, answer.status]).toEqual([name, 422]);
+    }
+    expect(state.writes.filter((w) => w.includes('/players'))).toEqual([]);
+  });
+
+  it('gives every formation with eleven places', async () => {
+    state.tables.club_tactics = [];
+    const answer = await call(readTactics, { token: ANNA });
+    expect(answer.status).toBe(200);
+    const data = answer.body.data as {
+      formations: { code: string; slots: { playerId: string }[] }[];
+      slots: number;
+    };
+    expect(data.slots).toBe(2);
+    for (const f of data.formations) {
+      expect(new Set(f.slots.map((s) => s.playerId)).size).toBe(11);
+    }
+  });
+
+  it('locks the looks of the packs and refuses to save them', async () => {
+    const look = (await call(readLook, { token: ANNA })).body.data as unknown as {
+      crests: { id: string; locked: boolean }[];
+      kits: { id: string; locked: boolean }[];
+    };
+    expect(look.crests.some((c) => c.locked)).toBe(true);
+    const crest = look.crests.find((c) => c.locked)!.id;
+    const answer = await call(act, {
+      token: ANNA,
+      name: 'look',
+      body: { colors: 'current', crest, kit: 'plain' },
+    });
+    expect(answer.status).toBe(422);
+    expect(state.writes).toEqual([]);
+  });
+});
+
+describe('api/v1 live match', () => {
+  type Timeline = {
+    side: 'home' | 'away';
+    log: { t: number; c: string }[];
+    endTick: number;
+    frames: number[][];
+    players: { id: string; side: string; bench: boolean; role: string }[];
+    score: { home: number; away: number };
+  };
+  const first = () => {
+    state.tables.clubs![0]!.first_match_completed_at = null;
+    return (body: unknown = {}) => call(live, { token: ANNA, id: 'first', body });
+  };
+
+  it('gives the whole first match and the same score again', async () => {
+    const open = first();
+    const one = (await open()).body.data as unknown as Timeline;
+    const two = (await open()).body.data as unknown as Timeline;
+    expect(one.frames.length).toBeGreaterThan(100);
+    expect(one.frames.every((f) => f.length % 3 === 1)).toBe(true);
+    expect(two.score).toEqual(one.score);
+  });
+
+  it('takes a substitution, keeps it in the log and refuses a wrong one', async () => {
+    const open = first();
+    const start = (await open()).body.data as unknown as Timeline;
+    const mine = start.players.filter((p) => p.side === start.side);
+    const off = mine.find((p) => !p.bench && p.role !== 'GK')!;
+    const on = mine.find((p) => p.bench && p.role !== 'GK')!;
+    const order = { c: 'sub', o: off.id, i: on.id };
+    const done = await open({ tick: 400, log: [], order });
+    expect(done.status).toBe(200);
+    const next = done.body.data as unknown as Timeline;
+    expect(next.log).toHaveLength(1);
+    const wrong = await open({ tick: 400, log: [], order: { ...order, i: 's-bbbbbbbb-1' } });
+    expect(wrong.status).toBe(422);
+    // What the manager saw is what gets saved.
+    const saved = await call(playMatch, { token: ANNA, id: 'first', body: { log: next.log } });
+    expect(saved.body.data).toMatchObject({ score: next.score });
+  });
+
+  it('does not open the match of another club', async () => {
+    const answer = await call(live, { token: ANNA, id: BOREK_MATCH, body: {} });
+    expect(answer.status).toBe(404);
   });
 });

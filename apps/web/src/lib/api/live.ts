@@ -19,6 +19,7 @@ import {
 } from '@/lib/match/manager-commands';
 import { matchPlayerLines } from '@/lib/match/match-players';
 import { openLiveMatch } from '@/lib/match/open-live';
+import { HIDDEN_CLUB, hiddenClubIds, playerRivalId } from '@/lib/moderation/hidden-clubs';
 import { kickOffSession, playToTick } from '@/lib/match/replay-manager-match';
 import { resolveMatchBench, resolveStartingXi, SquadUnavailableError } from '@/lib/squad';
 import { listClubPlayers } from '@/lib/squad/get-players';
@@ -69,10 +70,10 @@ export async function openLiveSource(
     if (opened.kind === 'other') return { block: OPEN_MATCH_ERROR };
     if (opened.kind === 'lineup') return { block: opened.problem };
     const { match, going } = opened;
-    const theirs = {
-      name: match.fixture.opponent.name,
-      shortName: match.fixture.opponent.shortName,
-    };
+    const rivalId = playerRivalId(dto);
+    const hidden = rivalId !== null && (await hiddenClubIds(club.ownerId)).has(rivalId);
+    const { name, shortName } = hidden ? HIDDEN_CLUB : match.fixture.opponent;
+    const theirs = { name, shortName };
     const isHome = match.fixture.isHome;
     return {
       source: {
