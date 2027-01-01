@@ -1000,6 +1000,11 @@ Zawodnik w licytacji liczy się jak sprzedany (`auction_reserved`): sprzedaż do
 2. Pierwszy mecz zapisuje się przy ostatnim gwizdku, tak jak ligowy. „Dalej” tylko przechodzi dalej.
 3. Junior awaryjny (D160) wchodzi także przy pełnej kadrze 22.
 
+### D175 — Prognoza i podsumowanie finansów · Owner GO 2027-01-01
+
+1. Finanse pokazują bilans sezonu według grup i prognozę do ostatniego meczu ligi: przy obecnych wynikach (od 3 meczów) i przy samych porażkach.
+2. Prognoza liczy nagrody, bilety, pensje i akademię. Nie zgaduje pucharu, transferów, premii ani zadań. Nic nie zapisuje.
+
 ### D174 — Raport asystenta o rywalu · Owner GO 2027-01-01
 
 1. Przed meczem ligowym i pucharowym menedżer widzi ustawienie rywala, miejsce i formę w lidze, średnią każdej linii obu drużyn, najlepszego zawodnika i najsłabszą linię. To dokładnie ta drużyna, która zagra w meczu.

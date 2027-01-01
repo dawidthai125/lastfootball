@@ -3,6 +3,9 @@ import { env } from '@/config/env';
 import { mapFinanceMovementRow, type FinanceMovementRow } from '@/lib/finance/map-movement';
 import type { FinanceMovementDto } from '@/lib/finance/types';
 
+/** Enough rows for a whole season. */
+export const SEASON_MOVEMENTS = 1000;
+
 /** Latest movements for club (newest first). */
 export async function listClubFinanceMovements(
   clubId: string,

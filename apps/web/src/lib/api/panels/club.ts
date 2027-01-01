@@ -10,7 +10,8 @@ import { fanMoodLabel } from '@/lib/club/fans';
 import { readClubBuild } from '@/lib/club/read-build';
 import { resolveClubFinance } from '@/lib/finance';
 import { formatMoney } from '@/lib/finance/format-money';
-import { listClubFinanceMovements } from '@/lib/finance/get-movements';
+import { listClubFinanceMovements, SEASON_MOVEMENTS } from '@/lib/finance/get-movements';
+import { resolveSeasonOutlook, seasonOutlookCopy } from '@/lib/finance/season-outlook';
 import { ensureClubFixtures, listClubFixtures } from '@/lib/fixtures';
 import { gameDateString } from '@/lib/fixtures/played-unlock';
 import { resolveHubPhase } from '@/lib/hub';
@@ -29,7 +30,12 @@ import {
   stadiumSeatLabel,
   type StadiumPart,
 } from '@/lib/stadium/levels';
-import { TICKET_PRICE_LABEL, TICKET_PRICES, ticketPriceNote } from '@/lib/stadium/ticket-price';
+import {
+  TICKET_PRICE_LABEL,
+  TICKET_PRICES,
+  ticketPriceNote,
+  ticketPricePercent,
+} from '@/lib/stadium/ticket-price';
 import { partDetail } from '@/lib/stadium/part-detail';
 import { parseStaffLevel, STAFF_LEVELS, staffPay, staffSpec } from '@/lib/training/staff';
 import { tryAdminClient } from '@/lib/supabase/admin';
@@ -424,13 +430,27 @@ export const staffPanel: PanelLoader = async ({ club, supabase }) => {
 };
 
 export const financePanel: PanelLoader = async ({ club, supabase }) => {
-  const [movements, players, upkeep] = await Promise.all([
-    listClubFinanceMovements(club.id),
+  const [movements, players, upkeep, fixtures, build] = await Promise.all([
+    listClubFinanceMovements(club.id, SEASON_MOVEMENTS),
     listClubPlayers(club.id),
     loadAcademyUpkeep(supabase, club.id),
+    listClubFixtures(club.id),
+    readClubBuild(supabase, club.id),
   ]);
   const wages = matchWageDue(filterSeniorPlayers(players)) + staffPay(club.staffLevel);
   const finance = resolveClubFinance(club, movements, wages, upkeep);
+  const outlook = seasonOutlookCopy(
+    resolveSeasonOutlook({
+      cash: club.cashBalance,
+      movements,
+      fixtures,
+      wages,
+      upkeep,
+      leagueTier: club.leagueTier,
+      standsLevel: build.levels.stands,
+      pricePercent: ticketPricePercent(build.ticketPrice, build.fanMood),
+    }),
+  );
   return {
     title: 'Finanse',
     ...(finance.wageNote ? { note: finance.wageNote } : {}),
@@ -443,6 +463,10 @@ export const financePanel: PanelLoader = async ({ club, supabase }) => {
           ['Akademia za mecz', formatMoney(upkeep)],
         ],
       },
+      ...(outlook.text
+        ? [{ title: 'Prognoza do końca sezonu', text: outlook.text, facts: outlook.forecast }]
+        : []),
+      ...(outlook.season.length ? [{ title: 'Ten sezon', facts: outlook.season }] : []),
       {
         title: 'Ostatnie operacje',
         empty: 'Nie ma jeszcze żadnych operacji.',
