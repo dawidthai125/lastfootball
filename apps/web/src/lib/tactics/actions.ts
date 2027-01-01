@@ -7,6 +7,7 @@ import { ownerPerks } from '@/lib/shop/perks';
 import {
   cleanTacticName,
   FREE_TACTIC_SLOTS,
+  isFormationCode,
   PLUS_TACTIC_SLOTS,
   readTactic,
   type SavedTactic,
@@ -30,6 +31,8 @@ export async function saveTactic(_prev: TacticState, form: FormData): Promise<Ta
   } catch {
     raw = null;
   }
+  // Unknown shapes would quietly turn into the default tactic and wipe the saved one.
+  if (!isFormationCode((raw as { formation?: unknown } | null)?.formation)) raw = null;
 
   if (intent === 'save') {
     if (!raw) return { error: 'Nie udało się odczytać ustawień.' };
@@ -56,7 +59,9 @@ export async function saveTactic(_prev: TacticState, form: FormData): Promise<Ta
   const perks = await ownerPerks(club.ownerId);
   const limit = perks.managerPlus ? PLUS_TACTIC_SLOTS : FREE_TACTIC_SLOTS;
   if (others.length >= limit) {
-    return { error: `Masz już ${limit} zapisane taktyki. Usuń jedną albo użyj jej nazwy.` };
+    return {
+      error: `Limit zapisanych taktyk: ${limit}. Usuń jedną albo nadpisz ją tą samą nazwą.`,
+    };
   }
   const saved: SavedTactic[] = [...others, { name, tactic: readTactic(raw) }];
   if (!(await storeClubTactics(club.id, { saved }))) return { error: SAVE_ERROR };
