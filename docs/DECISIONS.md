@@ -1000,6 +1000,10 @@ Zawodnik w licytacji liczy się jak sprzedany (`auction_reserved`): sprzedaż do
 2. Pierwszy mecz zapisuje się przy ostatnim gwizdku, tak jak ligowy. „Dalej” tylko przechodzi dalej.
 3. Junior awaryjny (D160) wchodzi także przy pełnej kadrze 22.
 
+### D177 — Gablota i rekordy w telefonie · Owner GO 2027-01-01
+
+Statystyki w aplikacji pokazują trofea i rekordy klubu, te same co gablota na stronie (D143). Wiersze rekordów liczy jeden wspólny kod. Nazwa ukrytego klubu jest zastąpiona.
+
 ### D176 — Rozmowa z zawodnikiem · Owner GO 2027-01-01
 
 1. Jedna rozmowa dziennie w całym klubie: pochwała, krytyka albo wsparcie. Zmienia morale jednego zawodnika od −6 do +5, zależnie od formy, morale i osobowości.
