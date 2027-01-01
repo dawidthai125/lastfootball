@@ -6,6 +6,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { formatMoney } from '@/lib/finance/format-money';
 import { ContractTalkForm } from '@/components/squad/ContractTalkForm';
 import { LoanButton } from '@/components/squad/LoanButton';
+import { PlayerTalkForm } from '@/components/squad/PlayerTalkForm';
 import { CaptainButton } from '@/components/squad/CaptainButton';
 import { SetPieceButton } from '@/components/squad/SetPieceButton';
 import {
@@ -321,6 +322,7 @@ export function PlayerContract({ player, season }: { player: SquadPlayer; season
           active={player.setPiece === true}
           goalkeeper={player.position === 'BR'}
         />
+        {player.onLoan === true ? null : <PlayerTalkForm playerId={player.id} />}
         {player.emergency === true ? (
           <p style={{ margin: '0.5rem 0 0' }}>
             Junior awaryjny. Ma kontrakt do końca sezonu, nie można go sprzedać ani wypożyczyć.
