@@ -1,7 +1,9 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 
 import { EmptyState, LocationHero } from '@/components/ui';
 import { formatMoney, type ClubFinanceDto, type FinanceMovementDto } from '@/lib/finance';
+import type { seasonOutlookCopy } from '@/lib/finance/season-outlook';
 import { resolveFinanceTransferEntry } from '@/lib/finance/transfer-entry';
 import { polishDay } from '@/lib/ui/polish-day';
 import { UI_COPY } from '@/lib/ui/copy';
@@ -21,16 +23,43 @@ function lastMovementSummary(m: FinanceMovementDto | null): string {
   return `${formatSignedAmount(m.amount)} · ${m.label}`;
 }
 
+function OutlookSection({
+  title,
+  rows,
+  children,
+}: {
+  title: string;
+  rows: readonly (readonly [string, string])[];
+  children?: ReactNode;
+}) {
+  return (
+    <section className="lf-fi__status" aria-label={title}>
+      <h2 className="lf-fi__browse-title">{title}</h2>
+      <dl className="lf-fi__outlook">
+        {rows.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {children}
+    </section>
+  );
+}
+
 /**
  * Finances Experience — LFE-UI-IMPL-03 / HF-FIN-01.
  * Decision-first; economy / DTO unchanged.
  */
 export function FinanceView({
   finance,
+  outlook,
   transferWindowOpen,
   playedCount,
 }: {
   finance: ClubFinanceDto;
+  outlook: ReturnType<typeof seasonOutlookCopy>;
   transferWindowOpen: boolean;
   playedCount: number;
 }) {
@@ -86,6 +115,15 @@ export function FinanceView({
           </p>
         ) : null}
       </section>
+
+      {outlook.text ? (
+        <OutlookSection title="Prognoza do końca sezonu" rows={outlook.forecast}>
+          <p className="lf-fi__status-line">{outlook.text}</p>
+        </OutlookSection>
+      ) : null}
+      {outlook.season.length > 0 ? (
+        <OutlookSection title="Ten sezon" rows={outlook.season} />
+      ) : null}
 
       <section className="lf-fi__browse" aria-labelledby="lf-fi-browse-title">
         <h2 id="lf-fi-browse-title" className="lf-fi__browse-title">

@@ -298,3 +298,21 @@
     transition: none;
   }
 }
+
+.lf-fi__outlook {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.5rem 0;
+}
+
+.lf-fi__outlook > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.lf-fi__outlook dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
