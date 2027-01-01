@@ -1,5 +1,11 @@
-import type { Lineup, MatchState, PitchRole } from '../../match/domain';
-import { createMatchTactics, formationByCode, orderPlayersByRole } from '../../match/domain';
+import type { FormationCode, Lineup, MatchState, PitchRole } from '../../match/domain';
+import {
+  assignPlayersToSlots,
+  createMatchTactics,
+  FORMATION_CODES,
+  formationByCode,
+  orderPlayersByRole,
+} from '../../match/domain';
 import { applySubstitution, freshBench } from '../../match/engine/substitution';
 import type { CommandHandler, CommandValidator, ValidationError } from '../types';
 
@@ -12,6 +18,8 @@ import type {
   SetTempoCommand,
   SetWidthCommand,
   SubstitutePlayerCommand,
+  TeamTalkCommand,
+  TeamTalkTone,
 } from './tactical-commands';
 
 const requireMatchState: CommandValidator = (_command, ctx) => {
@@ -204,17 +212,16 @@ export const setPlayerInstructionHandler: CommandHandler<SetPlayerInstructionCom
   },
 };
 
-const LIVE_FORMATIONS = new Set(['4-4-2', '4-3-3']);
-
 function lineupWithFormation(
   lineup: Lineup,
-  formationCode: '4-4-2' | '4-3-3',
+  formationCode: FormationCode,
   roster: readonly { id: string; preferredRole: PitchRole }[],
+  order: typeof orderPlayersByRole,
 ): Lineup {
   const formation = formationByCode(formationCode);
   const byId = new Map(roster.map((player) => [player.id, player.preferredRole]));
   const current = [...lineup.slots].sort((a, b) => a.slotIndex - b.slotIndex);
-  const ordered = orderPlayersByRole(
+  const ordered = order(
     current.map((slot) => ({
       id: slot.playerId,
       role: byId.get(slot.playerId) ?? slot.role,
@@ -246,10 +253,10 @@ export const changeFormationHandler: CommandHandler<ChangeFormationCommand> = {
       ...requireOwningSide(command, ctx),
     ];
     const code = command.payload?.formationCode;
-    if (!code || !LIVE_FORMATIONS.has(code)) {
+    if (!code || !(FORMATION_CODES as readonly string[]).includes(code)) {
       errors.push({
         code: 'UNKNOWN_FORMATION',
-        message: 'Formation must be 4-4-2 or 4-3-3',
+        message: `Formation must be one of ${FORMATION_CODES.join(', ')}`,
         field: 'payload.formationCode',
       });
     }
@@ -258,9 +265,14 @@ export const changeFormationHandler: CommandHandler<ChangeFormationCommand> = {
   execute(command, ctx) {
     const state = ctx.getMatchState()!;
     const { side } = command.payload!;
-    const formationCode = command.payload!.formationCode as '4-4-2' | '4-3-3';
+    const formationCode = command.payload!.formationCode as FormationCode;
     const lineup = side === 'home' ? state.homeLineup : state.awayLineup;
-    const nextLineup = lineupWithFormation(lineup, formationCode, state.players);
+    const nextLineup = lineupWithFormation(
+      lineup,
+      formationCode,
+      state.players,
+      state.rules?.depth ? assignPlayersToSlots : orderPlayersByRole,
+    );
     const withLineup = Object.freeze({
       ...state,
       homeLineup: side === 'home' ? nextLineup : state.homeLineup,
@@ -272,6 +284,62 @@ export const changeFormationHandler: CommandHandler<ChangeFormationCommand> = {
     ctx.recordEvent('FORMATION_CHANGE', {
       side,
       formationCode,
+      commandId: command.id,
+      minute: state.clock.displayMinute,
+    });
+  },
+};
+
+/** Morale points by the score of the speaking side: behind, level, ahead. */
+const TALK_POINTS: Readonly<Record<TeamTalkTone, readonly [number, number, number]>> = {
+  praise: [-9, 4, 12],
+  demand: [12, 6, -6],
+  calm: [5, 5, 5],
+};
+
+/** The words still count this long after the break. */
+const TALK_UNTIL_MINUTE = 60;
+
+export const teamTalkHandler: CommandHandler<TeamTalkCommand> = {
+  type: 'TeamTalk',
+  validate(command, ctx) {
+    const errors = [
+      ...requireMatchState(command, ctx),
+      ...requireNotFinished(command, ctx),
+      ...requireOwningSide(command, ctx),
+    ];
+    const state = ctx.getMatchState();
+    const payload = command.payload;
+    if (!state) return errors;
+    if (!payload || !Object.hasOwn(TALK_POINTS, payload.tone)) {
+      errors.push({ code: 'UNKNOWN_TONE', message: 'Unknown tone', field: 'payload.tone' });
+      return errors;
+    }
+    const open =
+      state.phase === 'HALF_TIME' ||
+      (state.phase === 'SECOND_HALF' && state.clock.displayMinute < TALK_UNTIL_MINUTE);
+    if (!open) errors.push({ code: 'TALK_CLOSED', message: 'The talk belongs to the break' });
+    if (state.teamTalks?.[payload.side] !== undefined) {
+      errors.push({ code: 'TALK_DONE', message: 'The manager has already spoken' });
+    }
+    return errors;
+  },
+  execute(command, ctx) {
+    const state = ctx.getMatchState()!;
+    const { side, tone } = command.payload!;
+    const lead = (state.score.home - state.score.away) * (side === 'home' ? 1 : -1);
+    const points = TALK_POINTS[tone][lead < 0 ? 0 : lead === 0 ? 1 : 2];
+    ctx.setMatchState(
+      Object.freeze({
+        ...state,
+        teamTalks: Object.freeze({ ...state.teamTalks, [side]: points }),
+      }),
+    );
+    ctx.recordEvent('SYSTEM', {
+      kind: 'team_talk',
+      side,
+      tone,
+      points,
       commandId: command.id,
       minute: state.clock.displayMinute,
     });
@@ -342,5 +410,6 @@ export const TACTICAL_COMMAND_HANDLERS = [
   setMentalityHandler,
   setPlayerInstructionHandler,
   changeFormationHandler,
+  teamTalkHandler,
   substitutePlayerHandler,
 ] as const;

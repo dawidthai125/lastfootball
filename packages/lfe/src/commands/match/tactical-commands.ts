@@ -13,7 +13,8 @@ export type TacticalCommandType =
   | 'SetWidth'
   | 'SetMentality'
   | 'SetPlayerInstruction'
-  | 'ChangeFormation';
+  | 'ChangeFormation'
+  | 'TeamTalk';
 
 export interface ChangeTacticsCommand extends Command<
   'ChangeTactics',
@@ -62,6 +63,14 @@ export interface ChangeFormationCommand extends Command<
   { readonly side: 'home' | 'away'; readonly formationCode: string }
 > {}
 
+export type TeamTalkTone = 'praise' | 'demand' | 'calm';
+
+/** Half-time words of the manager. Once per side. */
+export interface TeamTalkCommand extends Command<
+  'TeamTalk',
+  { readonly side: 'home' | 'away'; readonly tone: TeamTalkTone }
+> {}
+
 export type TacticalCommand =
   | ChangeTacticsCommand
   | SubstitutePlayerCommand
@@ -70,7 +79,8 @@ export type TacticalCommand =
   | SetWidthCommand
   | SetMentalityCommand
   | SetPlayerInstructionCommand
-  | ChangeFormationCommand;
+  | ChangeFormationCommand
+  | TeamTalkCommand;
 
 interface CreateCommandOpts {
   tick: number;
@@ -166,4 +176,10 @@ export function createChangeFormationCommand(
     side: opts.side,
     formationCode: opts.formationCode,
   }) as ChangeFormationCommand;
+}
+
+export function createTeamTalkCommand(
+  opts: CreateCommandOpts & { side: 'home' | 'away'; tone: TeamTalkTone },
+): TeamTalkCommand {
+  return withPayload('TeamTalk', opts, { side: opts.side, tone: opts.tone }) as TeamTalkCommand;
 }

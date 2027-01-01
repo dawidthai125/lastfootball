@@ -1,6 +1,6 @@
 import type { TeamId } from '@lastfootball/domain';
 
-import type { Bench, Lineup, MatchRules, MatchSettings, Player } from './domain';
+import type { Bench, Lineup, MatchRules, MatchSettings, MatchTactics, Player } from './domain';
 
 /**
  * Input contract to create a match session (see MatchSessionConfig).
@@ -25,6 +25,12 @@ export interface MatchInput {
   openingTempo?: number;
   /** Kickoff width for the tactics owner. Omitted keeps the default 50. */
   openingWidth?: number;
+  /** Kickoff mentality for the tactics owner. Omitted keeps the default 50. */
+  openingMentality?: number;
+  /** Player id → duty, for the tactics owner. */
+  duties?: Readonly<Record<string, string>>;
+  /** Kickoff tactics of the other side. Omitted keeps balanced dials. */
+  rivalTactics?: Partial<MatchTactics>;
   /** Full match rules (D151). Omitted plays without them. */
   rules?: Partial<MatchRules>;
 }

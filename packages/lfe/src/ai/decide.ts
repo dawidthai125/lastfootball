@@ -116,6 +116,7 @@ export function decidePossession(ctx: MatchAiContext): MatchAiPossessionDecision
   homeChance += (h.formationAggressiveness - a.formationAggressiveness) * 0.03;
   homeChance += scorePhaseModifier(h, ctx.displayMinute) * 0.2;
   homeChance -= scorePhaseModifier(a, ctx.displayMinute) * 0.2;
+  homeChance += (h.edges?.hold ?? 0) - (a.edges?.hold ?? 0);
   // Slight continuity of current possession share
   homeChance += (h.possessionShare - 0.5) * 0.04;
 
@@ -133,7 +134,8 @@ function exposure(side: MatchAiSideContext): number {
       (side.formationAggressiveness - NEUTRAL_SHAPE) * MATCH_BALANCE.EXPOSURE_FORMATION +
       (side.tactics.tempo / 100 - 0.5) * MATCH_BALANCE.EXPOSURE_TEMPO +
       (side.tactics.width / 100 - 0.5) * MATCH_BALANCE.EXPOSURE_WIDTH +
-      (side.tactics.pressing / 100 - 0.5) * MATCH_BALANCE.EXPOSURE_PRESSING,
+      (side.tactics.pressing / 100 - 0.5) * MATCH_BALANCE.EXPOSURE_PRESSING +
+      (side.edges?.risk ?? 0),
   );
 }
 
@@ -165,7 +167,7 @@ export function decideAction(ctx: MatchAiContext, side: PitchSide): MatchAiActio
       factor(1 + menGap(ours, theirs) * MATCH_BALANCE.MEN_ATTACK) *
       captainFactor(ours) *
       factor(1 + pressure * MATCH_BALANCE.SCORE_ATTACK) *
-      factor(1 + tempo * 0.5 + shape * 0.35 + width * 0.2) *
+      factor(1 + tempo * 0.5 + shape * 0.35 + width * 0.2 + (ours.edges?.attack ?? 0)) *
       exposure(theirs),
   );
   const shotChance = clamp01(MATCH_BALANCE.SHOT * factor(1 + mentality * 0.35));
@@ -182,7 +184,7 @@ export function decideAction(ctx: MatchAiContext, side: PitchSide): MatchAiActio
       factor(1 + menGap(ours, theirs) * MATCH_BALANCE.MEN_GOAL) *
       captainFactor(ours) *
       factor(1 + morale * MATCH_BALANCE.MORALE_GOAL) *
-      factor(1 + mentality * 0.2 + pressure * MATCH_BALANCE.SCORE_GOAL),
+      factor(1 + mentality * 0.2 + pressure * MATCH_BALANCE.SCORE_GOAL + (ours.edges?.finish ?? 0)),
   );
 
   return Object.freeze({

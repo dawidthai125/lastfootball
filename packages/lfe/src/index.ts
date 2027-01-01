@@ -48,6 +48,7 @@ export type {
   PitchSide,
   PitchRole,
   PitchPoint,
+  PlayerDutyId,
 } from './match/domain';
 export {
   createPlayer,
@@ -57,6 +58,12 @@ export {
   createMatchSettings,
   formationByCode,
   orderPlayersByRole,
+  assignPlayersToSlots,
+  positionLoss,
+  dutyAt,
+  dutyFit,
+  PLAYER_DUTIES,
+  FORMATION_CODES,
   FORMATION_442,
   FORMATION_433,
   DEFAULT_MATCH_SETTINGS,
@@ -98,6 +105,8 @@ export type {
   SetMentalityCommand,
   SetPlayerInstructionCommand,
   ChangeFormationCommand,
+  TeamTalkCommand,
+  TeamTalkTone,
 } from './commands';
 export {
   createStartMatchCommand,
@@ -115,6 +124,7 @@ export {
   createSetMentalityCommand,
   createSetPlayerInstructionCommand,
   createChangeFormationCommand,
+  createTeamTalkCommand,
 } from './commands';
 
 export type { Position, SpatialPlayer, SpatialBall, MatchSpatialState } from './match/positioning';

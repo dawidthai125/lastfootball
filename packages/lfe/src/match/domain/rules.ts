@@ -12,6 +12,11 @@ export interface MatchRules {
   readonly maxSubstitutions: number;
   /** Neutral ground: neither side is at home. Absent = the first side hosts. */
   readonly neutral?: boolean;
+  /**
+   * Tactical depth: both sides have their own tactics, a wrong place on the pitch costs
+   * ability and player duties work. Absent in a match that started before them.
+   */
+  readonly depth?: boolean;
 }
 
 export function createMatchRules(input: Partial<MatchRules>): MatchRules {
@@ -19,5 +24,6 @@ export function createMatchRules(input: Partial<MatchRules>): MatchRules {
     autoSides: Object.freeze([...(input.autoSides ?? [])]),
     maxSubstitutions: input.maxSubstitutions ?? 3,
     ...(input.neutral ? { neutral: true } : {}),
+    ...(input.depth ? { depth: true } : {}),
   });
 }

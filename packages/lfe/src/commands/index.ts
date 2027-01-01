@@ -50,6 +50,8 @@ export type {
   SetMentalityCommand,
   SetPlayerInstructionCommand,
   ChangeFormationCommand,
+  TeamTalkCommand,
+  TeamTalkTone,
 } from './match/tactical-commands';
 export {
   createChangeTacticsCommand,
@@ -60,6 +62,7 @@ export {
   createSetMentalityCommand,
   createSetPlayerInstructionCommand,
   createChangeFormationCommand,
+  createTeamTalkCommand,
 } from './match/tactical-commands';
 export { registerMatchCommands } from './match/index';
 export { MATCH_COMMAND_HANDLERS } from './match/handlers';

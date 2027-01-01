@@ -1,5 +1,11 @@
 import type { MatchState, PitchSide, Player } from '../match/domain';
-import { DEFAULT_PLAYER_CONDITION, tacticsOwnedBy } from '../match/domain';
+import {
+  DEFAULT_PLAYER_CONDITION,
+  dutyEffect,
+  lineOfRole,
+  positionLoss,
+  tacticsOwnedBy,
+} from '../match/domain';
 
 import { fatigueOf } from './fatigue';
 import type { MatchAiContext, MatchAiSideContext } from './types';
@@ -27,15 +33,21 @@ function lineupPlayers(state: MatchState, side: PitchSide): readonly Player[] {
   return state.players.filter((p) => p.side === side && ids.has(p.id));
 }
 
-function teamStrength(players: readonly Player[]): number {
+function teamStrength(state: MatchState, side: PitchSide, players: readonly Player[]): number {
   if (players.length === 0) return 0.5;
+  const lineup = side === 'home' ? state.homeLineup : state.awayLineup;
+  const places = state.rules?.depth
+    ? new Map(lineup.slots.map((slot) => [slot.playerId, slot.role]))
+    : null;
   let sum = 0;
   for (const p of players) {
     const s = p.skills;
-    sum +=
+    const own =
       (s.finishing + s.ballControl + s.shortPassing + s.tackling + s.composure + s.positioning) /
       6 /
       100;
+    const place = places?.get(p.id);
+    sum += place ? own * (1 - positionLoss(place, p.preferredRole)) : own;
   }
   return clamp01(sum / players.length);
 }
@@ -64,6 +76,29 @@ function captainEdge(state: MatchState, side: PitchSide): number {
   return captain ? Math.max(-0.5, Math.min(1, (captain.leadership - 50) / 40)) : 0;
 }
 
+/** A central midfielder more than in 4-4-2 keeps the ball a little better. */
+const MIDDLE_HOLD = 0.006;
+
+/** What the duties and the shape give this side. Null = a match without tactical depth. */
+function sideEdges(state: MatchState, side: PitchSide, players: readonly Player[]) {
+  if (!state.rules?.depth) return null;
+  const lineup = side === 'home' ? state.homeLineup : state.awayLineup;
+  const duties = tacticsOwnedBy(state, side).playerInstructions;
+  const middle = lineup.slots.filter((slot) => lineOfRole(slot.role) === 'middle').length;
+  const edges = { attack: 0, finish: 0, hold: (middle - 2) * MIDDLE_HOLD, risk: 0 };
+  for (const slot of lineup.slots) {
+    const duty = duties[slot.playerId];
+    const player = duty ? players.find((p) => p.id === slot.playerId) : undefined;
+    const effect = player ? dutyEffect(duty!, slot.role, player) : null;
+    if (!effect) continue;
+    edges.attack += effect.attack;
+    edges.finish += effect.finish;
+    edges.hold += effect.hold;
+    edges.risk += effect.risk;
+  }
+  return edges;
+}
+
 function tacticsForSide(state: MatchState, side: PitchSide) {
   return tacticsOwnedBy(state, side);
 }
@@ -78,15 +113,17 @@ function buildSide(state: MatchState, side: PitchSide): MatchAiSideContext {
     side === 'home' ? state.statistics.away.possessionTicks : state.statistics.home.possessionTicks;
   const total = ourTicks + theirTicks;
   const tactics = tacticsForSide(state, side);
+  const edges = sideEdges(state, side, players);
 
   return Object.freeze({
     side,
     tactics,
-    strength: teamStrength(players),
+    strength: teamStrength(state, side, players),
     freshness: teamFreshness(state, players),
     men: state.rules ? players.length : 11,
     captain: captainEdge(state, side),
-    morale: teamMorale(players),
+    morale: teamMorale(players) + (state.teamTalks?.[side] ?? 0),
+    ...(edges ? { edges } : {}),
     goalsFor,
     goalsAgainst,
     scoreDiff: goalsFor - goalsAgainst,
