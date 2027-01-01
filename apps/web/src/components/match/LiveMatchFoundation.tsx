@@ -70,6 +70,7 @@ export function LiveMatchFoundation({
   theirXi = null,
   developmentNames = [],
   fanMoodBefore = 60,
+  fanMoodTickets = 0,
   resume = null,
   extra,
 }: {
@@ -85,6 +86,8 @@ export function LiveMatchFoundation({
   developmentNames?: readonly string[];
   /** Fan mood before settle — Post Match Δ line (Information Thin). */
   fanMoodBefore?: number;
+  /** Mood from the ticket price, when this match sells tickets. */
+  fanMoodTickets?: number;
   /** A match that already went on continues from here. */
   resume?: MatchResume | null;
   /** Rival's bench and the rules this match plays by. */
@@ -350,6 +353,7 @@ export function LiveMatchFoundation({
   const fanMoodLine = describeFanMoodChange(
     fanMoodBefore,
     fanResultFromScores(official.home, official.away, isHomeSide),
+    fanMoodTickets,
   );
 
   const openReplayAt = (item?: PostMatchTimelineItem) => {

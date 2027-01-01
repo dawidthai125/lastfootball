@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState } from 'react';
+import { useActionState, type ReactNode } from 'react';
 
 import { LocationHero, Panel, Button } from '@/components/ui';
 import { formatMoney } from '@/lib/finance/format-money';
@@ -107,10 +107,12 @@ export function StadiumView({
   stadium,
   ground,
   cash = 0,
+  children,
 }: {
   stadium: ClubStadiumDto;
   ground?: StadiumLevels;
   cash?: number;
+  children?: ReactNode;
 }) {
   const levels = ground ?? { stands: 0, pitch: 0, trainingCenter: 0 };
   const look = stadiumLook(levels);
@@ -193,6 +195,8 @@ export function StadiumView({
           </div>
         </Panel>
       </div>
+
+      {children ? <div className="mt-3">{children}</div> : null}
 
       <div className="mt-3">
         <Panel title="Frekwencja (jakościowa)" flush>

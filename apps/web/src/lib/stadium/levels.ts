@@ -157,9 +157,14 @@ export function upgradePart(input: {
 export function ticketIncome(input: {
   readonly standsLevel: number;
   readonly attendance: AttendanceBand;
+  /** Percent of the usual gate, from the ticket price. */
+  readonly pricePercent?: number;
 }): number {
   const base = valueAt(TICKET_BASE_EUR, input.standsLevel);
-  return Math.max(0, Math.round(base * attendanceMultiplier(input.attendance)));
+  return Math.max(
+    0,
+    Math.round((base * attendanceMultiplier(input.attendance) * (input.pricePercent ?? 100)) / 100),
+  );
 }
 
 /**

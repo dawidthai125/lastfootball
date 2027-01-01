@@ -12,6 +12,7 @@ import { resolveFixtureReward } from '@/lib/finance';
 import { unpaidWageMoraleDelta, WAGES_LABEL, WAGES_SHORT_LABEL } from '@/lib/finance/unpaid-wages';
 import { parseLeagueTier } from '@/lib/league/league-tier';
 import { ticketIncome } from '@/lib/stadium/levels';
+import { sellsTickets, ticketPriceMood, ticketPricePercent } from '@/lib/stadium/ticket-price';
 import type { CompleteFixtureState } from '@/lib/fixtures/action-types';
 import { listClubFixtures } from '@/lib/fixtures/get-fixture';
 import { archivedLastPlayed, laterOf } from '@/lib/fixtures/last-played';
@@ -39,7 +40,6 @@ import { kickoffDay } from '@/lib/match/kickoff-day';
 import { incidentsById, toStoredPlayers, type MatchPlayerLine } from '@/lib/match/match-players';
 import { continuesLog, parseManagerLog } from '@/lib/match/manager-commands';
 import { tryAdminClient } from '@/lib/supabase/admin';
-import { isCupFinal } from '@/lib/cup/matchdays';
 import { closeSeasonIfComplete } from '@/lib/season/close-season';
 import { createClient } from '@/lib/supabase/server';
 import { payFirstSponsorBase } from '@/lib/sponsors/pay-due';
@@ -234,14 +234,18 @@ export async function completeFixture(
     isHome: row.is_home,
     leagueTier: parseLeagueTier(clubRow.league_tier),
   });
-  // Challenges are always at home and repeatable, and the cup final is neutral: no tickets.
-  const ticketTake =
-    row.is_home && row.competition !== 'challenge' && !isCupFinal(row)
-      ? ticketIncome({
-          standsLevel: build.levels.stands,
-          attendance: home > away ? 'lively' : home < away ? 'quiet' : 'steady',
-        })
-      : 0;
+  const ticketed = sellsTickets({
+    atHome: row.is_home,
+    competition: row.competition,
+    matchday: row.matchday,
+  });
+  const ticketTake = ticketed
+    ? ticketIncome({
+        standsLevel: build.levels.stands,
+        attendance: home > away ? 'lively' : home < away ? 'quiet' : 'steady',
+        pricePercent: ticketPricePercent(build.ticketPrice, build.fanMood),
+      })
+    : 0;
 
   // Result, cash, ledger and the next fixture land together or not at all.
   const settlement = {
@@ -354,7 +358,8 @@ export async function completeFixture(
     return { error: dev.error };
   }
   // Once per match, also when an earlier save stopped before the squad was written.
-  if (!dev.skipped) await recordFanMood(clubId, result);
+  if (!dev.skipped)
+    await recordFanMood(clubId, result, ticketed ? ticketPriceMood(build.ticketPrice) : 0);
   await clearKickoffs(clubId, row.id);
   if (row.competition === 'league') {
     await payFirstSponsorBase(clubId, clubRow.season_number ?? 1);

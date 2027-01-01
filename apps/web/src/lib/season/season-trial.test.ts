@@ -35,6 +35,6 @@ describe('second season (season trial 2026-11-24)', () => {
 
   it('shows no invented fan change at the edge', () => {
     expect(describeFanMoodAfterResult(100, 'win')).toBe('Kibice: Gorący 100');
-    expect(describeFanMoodAfterResult(80, 'win')).toBe('Kibice: Gorący 80 (+6)');
+    expect(describeFanMoodAfterResult(80, 'win')).toBe('Kibice: Gorący 80 (wynik +6)');
   });
 });

@@ -13,6 +13,7 @@ import { EmptyState, LocationHero } from '@/components/ui';
 import { readClubBuild } from '@/lib/club/read-build';
 import { isFirstMatchCompleted } from '@/lib/club/types';
 import { getManagerClub } from '@/lib/club/get-manager-club';
+import { sellsTickets, ticketPriceMood } from '@/lib/stadium/ticket-price';
 import { createClient } from '@/lib/supabase/server';
 import { buildFirstLiveBundle } from '@/lib/first-match/bundles';
 import { FIRST_MATCH_ID } from '@/lib/first-match/constants';
@@ -141,13 +142,12 @@ export default async function LiveMatchPage({ params, searchParams }: PageProps)
       new Set(ourXi.map((p) => p.id)),
     );
     const supabase = await createClient();
-    const moodRow = await supabase.from('clubs').select('fan_mood').eq('id', club.id).maybeSingle();
-    const fanMoodBefore =
-      moodRow.error || !moodRow.data
-        ? 60
-        : typeof (moodRow.data as { fan_mood?: number }).fan_mood === 'number'
-          ? (moodRow.data as { fan_mood: number }).fan_mood
-          : 60;
+    const { fanMood, ticketPrice } = await readClubBuild(supabase, club.id);
+    const ticketed = sellsTickets({
+      atHome: dto.isHome,
+      competition: dto.competition,
+      matchday: dto.matchday,
+    });
     return (
       <LiveMatchShell playedHref={`/match/${id}`}>
         <FreshEntry token={randomUUID()}>
@@ -162,7 +162,8 @@ export default async function LiveMatchPage({ params, searchParams }: PageProps)
             extra={opened.extra}
             resume={going ? { tick: going.tick, log: going.log } : null}
             developmentNames={developmentNames}
-            fanMoodBefore={fanMoodBefore}
+            fanMoodBefore={fanMood}
+            fanMoodTickets={ticketed ? ticketPriceMood(ticketPrice) : 0}
           />
         </FreshEntry>
       </LiveMatchShell>

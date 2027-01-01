@@ -23,6 +23,7 @@ export const ACTION_NAMES = [
   'callup',
   'next-season',
   'build',
+  'ticket-price',
   'academy-invite',
   'academy-take',
   'academy-decline',
