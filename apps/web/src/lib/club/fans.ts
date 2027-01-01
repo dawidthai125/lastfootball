@@ -4,9 +4,9 @@ export function fanMoodDelta(result: FanResult): number {
   return result === 'win' ? 6 : result === 'loss' ? -6 : 1;
 }
 
-export function nextFanMood(current: number, result: FanResult): number {
+export function nextFanMood(current: number, result: FanResult, extra = 0): number {
   const base = Number.isFinite(current) ? Math.trunc(current) : 60;
-  return Math.max(0, Math.min(100, base + fanMoodDelta(result)));
+  return Math.max(0, Math.min(100, base + fanMoodDelta(result) + extra));
 }
 
 export function fanMoodLabel(mood: number): string {
@@ -18,9 +18,9 @@ export function fanMoodLabel(mood: number): string {
 }
 
 /** Qualitative post-match line — REUSE nextFanMood / fanMoodLabel (no DB). */
-export function describeFanMoodChange(current: number, result: FanResult): string {
+export function describeFanMoodChange(current: number, result: FanResult, extra = 0): string {
   const before = Number.isFinite(current) ? Math.trunc(current) : 60;
-  const after = nextFanMood(before, result);
+  const after = nextFanMood(before, result, extra);
   const delta = after - before;
   const signed = delta > 0 ? `+${delta}` : `${delta}`;
   return `Kibice: ${fanMoodLabel(after)} ${after} (${signed})`;
@@ -38,7 +38,8 @@ export function describeFanMoodAfterResult(storedMood: number, result: FanResult
     return `Kibice: ${fanMoodLabel(after)} ${after}`;
   }
   const signed = delta > 0 ? `+${delta}` : `${delta}`;
-  return `Kibice: ${fanMoodLabel(after)} ${after} (${signed})`;
+  // Ticket prices also move the stored mood, so the number names its own part.
+  return `Kibice: ${fanMoodLabel(after)} ${after} (wynik ${signed})`;
 }
 
 export function fanResultFromScores(

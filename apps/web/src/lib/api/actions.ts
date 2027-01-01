@@ -27,6 +27,8 @@ import { acceptIncomingLoan, returnIncomingLoan } from '@/lib/squad/actions-loan
 import { setClubSetPiece } from '@/lib/squad/actions-set-piece';
 import { assignShirtNumber } from '@/lib/squad/actions-shirt';
 import { raiseGroundPart } from '@/lib/stadium/actions-build';
+import { saveTicketPrice } from '@/lib/stadium/actions-tickets';
+import { TICKET_PRICES } from '@/lib/stadium/ticket-price';
 import { saveTactic } from '@/lib/tactics/actions';
 import { hireClubCoach } from '@/lib/training/actions-coach';
 import {
@@ -266,6 +268,11 @@ export const ACTIONS: Readonly<Record<ActionName, ApiAction>> = {
     fields: fields({ part: z.enum(['stands', 'pitch', 'training_center']), level }),
     run: act(raiseGroundPart),
     done: 'Rozbudowa gotowa.',
+  },
+  'ticket-price': {
+    fields: fields({ price: z.enum(TICKET_PRICES) }),
+    run: act(saveTicketPrice),
+    done: 'Ceny biletów zapisane.',
   },
   'academy-invite': { fields: none, run: act(intakeAcademyProspect), done: 'Nabór otwarty.' },
   'academy-take': {

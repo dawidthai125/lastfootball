@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 
 import { StadiumView } from '@/components/stadium/StadiumView';
+import { TicketPricePanel } from '@/components/stadium/TicketPricePanel';
 import { readClubBuild } from '@/lib/club/read-build';
 import { getManagerClub } from '@/lib/club/get-manager-club';
 import { createClient } from '@/lib/supabase/server';
@@ -19,7 +20,6 @@ function homeOutcome(fixture: FixtureDto): HomeMatchOutcome | null {
 
 /**
  * Stadium — fed only by resolveClubStadium() (LFE-STADIUM-01 · D109).
- * Information Thin — no Server Actions / no persist / no tickets (D110 · D112).
  */
 export default async function StadiumPage() {
   const club = await getManagerClub();
@@ -46,5 +46,9 @@ export default async function StadiumPage() {
   const supabase = await createClient();
   const build = await readClubBuild(supabase, club.id);
 
-  return <StadiumView stadium={stadium} ground={build.levels} cash={club.cashBalance} />;
+  return (
+    <StadiumView stadium={stadium} ground={build.levels} cash={club.cashBalance}>
+      <TicketPricePanel price={build.ticketPrice} fanMood={build.fanMood} />
+    </StadiumView>
+  );
 }

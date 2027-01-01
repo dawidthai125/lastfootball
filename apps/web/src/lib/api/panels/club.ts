@@ -6,6 +6,7 @@ import { loadAcademyUpkeep } from '@/lib/academy/read-level';
 import { loadAcademyRecords } from '@/lib/academy/store';
 import { loadBoardState } from '@/lib/board/load-board-state';
 import type { BoardTaskDto } from '@/lib/board/tasks';
+import { fanMoodLabel } from '@/lib/club/fans';
 import { readClubBuild } from '@/lib/club/read-build';
 import { resolveClubFinance } from '@/lib/finance';
 import { formatMoney } from '@/lib/finance/format-money';
@@ -28,6 +29,7 @@ import {
   stadiumSeatLabel,
   type StadiumPart,
 } from '@/lib/stadium/levels';
+import { TICKET_PRICE_LABEL, TICKET_PRICES, ticketPriceNote } from '@/lib/stadium/ticket-price';
 import { partDetail } from '@/lib/stadium/part-detail';
 import { tryAdminClient } from '@/lib/supabase/admin';
 import { COACH_GROUP_LABEL, COACH_GROUPS, COACH_THIN, type CoachGroup } from '@/lib/training/coach';
@@ -198,7 +200,7 @@ const PARTS: readonly (readonly [StadiumPart, string])[] = [
 ];
 
 export const stadiumPanel: PanelLoader = async ({ club, supabase }) => {
-  const { levels, readFailed } = await readClubBuild(supabase, club.id);
+  const { levels, readFailed, ticketPrice, fanMood } = await readClubBuild(supabase, club.id);
   if (readFailed) return { block: 'Nie udało się odczytać stadionu. Spróbuj ponownie.' };
   return {
     title: 'Stadion',
@@ -209,6 +211,27 @@ export const stadiumPanel: PanelLoader = async ({ club, supabase }) => {
           ['Miejsca', stadiumSeatLabel(levels.stands)],
           ['Kasa klubu', formatMoney(club.cashBalance)],
         ],
+      },
+      {
+        title: 'Ceny biletów',
+        facts: [['Kibice', `${fanMoodLabel(fanMood)} (${fanMood} ze 100)`]],
+        items: TICKET_PRICES.map((price) => ({
+          id: price,
+          title: TICKET_PRICE_LABEL[price],
+          detail: ticketPriceNote(price, fanMood),
+          ...(price === ticketPrice ? { badge: 'Wybrane' } : {}),
+          actions:
+            price === ticketPrice
+              ? []
+              : [
+                  {
+                    label: 'Wybierz',
+                    name: 'ticket-price' as const,
+                    fields: { price },
+                    kind: 'secondary' as const,
+                  },
+                ],
+        })),
       },
       {
         title: 'Rozbudowa',

@@ -27,10 +27,11 @@ describe('fans', () => {
   it('describes the post-match mood delta', () => {
     expect(describeFanMoodChange(60, 'win')).toBe('Kibice: Spokojni 66 (+6)');
     expect(describeFanMoodChange(60, 'loss')).toBe('Kibice: Spokojni 54 (-6)');
+    expect(describeFanMoodChange(60, 'win', -4)).toBe('Kibice: Spokojni 62 (+2)');
   });
 
   it('describes stored mood after a settled result', () => {
-    expect(describeFanMoodAfterResult(54, 'loss')).toBe('Kibice: Spokojni 54 (-6)');
+    expect(describeFanMoodAfterResult(54, 'loss')).toBe('Kibice: Spokojni 54 (wynik -6)');
   });
 
   it('maps scores to our result', () => {
@@ -49,7 +50,7 @@ describe('fans', () => {
         isHome: false,
         storedMood: 54,
       }),
-    ).toBe('Kibice: Spokojni 54 (-6)');
+    ).toBe('Kibice: Spokojni 54 (wynik -6)');
     expect(
       resolvePlayedFixtureFanLine({
         fixtureId: 'fx-old',
@@ -81,7 +82,7 @@ describe('fans', () => {
         awayScore: 5,
         isHome: false,
       }),
-    ).toBe('Kibice: Spokojni 54 (-6)');
+    ).toBe('Kibice: Spokojni 54 (wynik -6)');
     expect(resolveHubFanLabel(54, null)).toBe('Kibice: Spokojni 54');
     expect(resolveHubFanLabel(null, null)).toBeNull();
   });

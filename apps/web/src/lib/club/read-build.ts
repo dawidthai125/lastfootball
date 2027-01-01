@@ -1,5 +1,6 @@
 import type { createClient } from '@/lib/supabase/server';
 import { emptyStadiumLevels, type StadiumLevels } from '@/lib/stadium/levels';
+import { isTicketPrice, type TicketPrice } from '@/lib/stadium/ticket-price';
 import { isCoachGroup, type CoachGroup } from '@/lib/training/coach';
 import { clampStyle } from '@/lib/training/style';
 
@@ -16,6 +17,8 @@ export type ClubBuild = {
   readonly styleWidth: number;
   readonly physio: boolean;
   readonly assistantGroup: CoachGroup | null;
+  readonly ticketPrice: TicketPrice;
+  readonly fanMood: number;
   /** Some part is a default, because the read failed. Do not write back or charge from it. */
   readonly readFailed: boolean;
 };
@@ -67,7 +70,18 @@ export async function readClubBuild(supabase: AppSupabase, clubId: string): Prom
   const physio = staffRow?.physio === true;
   const assistantGroup = isCoachGroup(staffRow?.assistant_group) ? staffRow.assistant_group : null;
 
-  const readFailed = [rich, style, tempo, width, staff].some((read) => read.error || !read.data);
+  const fans = await supabase
+    .from('clubs')
+    .select('ticket_price, fan_mood')
+    .eq('id', clubId)
+    .maybeSingle();
+  const fansRow = (fans.data ?? null) as { ticket_price?: string; fan_mood?: number } | null;
+  const ticketPrice = isTicketPrice(fansRow?.ticket_price) ? fansRow.ticket_price : 'normal';
+  const fanMood = typeof fansRow?.fan_mood === 'number' ? fansRow.fan_mood : 60;
+
+  const readFailed = [rich, style, tempo, width, staff, fans].some(
+    (read) => read.error || !read.data,
+  );
 
   if (rich.error || !rich.data) {
     return {
@@ -78,6 +92,8 @@ export async function readClubBuild(supabase: AppSupabase, clubId: string): Prom
       styleWidth,
       physio,
       assistantGroup,
+      ticketPrice,
+      fanMood,
       readFailed,
     };
   }
@@ -100,6 +116,8 @@ export async function readClubBuild(supabase: AppSupabase, clubId: string): Prom
     styleWidth,
     physio,
     assistantGroup,
+    ticketPrice,
+    fanMood,
     readFailed,
   };
 }
