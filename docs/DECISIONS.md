@@ -1000,6 +1000,10 @@ Zawodnik w licytacji liczy się jak sprzedany (`auction_reserved`): sprzedaż do
 2. Pierwszy mecz zapisuje się przy ostatnim gwizdku, tak jak ligowy. „Dalej” tylko przechodzi dalej.
 3. Junior awaryjny (D160) wchodzi także przy pełnej kadrze 22.
 
+### D179 — Porównanie z rynku · Owner GO 2027-01-01
+
+Przy każdym zawodniku na rynku widać, czy wzmocni skład: jest lepszy od najlepszego na swojej pozycji, byłby zmiennikiem albo nie pomoże. Liczą się tylko seniorzy, którzy są w klubie. To tylko podpowiedź, nic nie zapisuje.
+
 ### D178 — Plan kadry · Owner GO 2027-01-01
 
 Statystyki pokazują dla każdej linii liczbę zawodników, średnią umiejętności i wieku oraz najlepszego, a także kończące się umowy i zawodników, którzy po sezonie osłabną z wiekiem. Bezpieczna kadra to 2 bramkarzy, 6 obrońców, 6 pomocników i 3 napastników. To tylko podpowiedź, nic nie zapisuje.

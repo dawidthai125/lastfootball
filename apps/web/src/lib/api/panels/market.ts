@@ -234,6 +234,7 @@ export const transfersPanel: PanelLoader = async ({ club: first, supabase, hidde
           ? `licytacja: ${formatMoney(auction.highAmount)}, ${timeLeft(auction.endsAt)}`
           : null,
         leading ? 'prowadzisz' : null,
+        p.fit,
       ]
         .filter(Boolean)
         .join(' · '),
@@ -301,7 +302,7 @@ export const transfersPanel: PanelLoader = async ({ club: first, supabase, hidde
     return {
       id: p.marketId,
       title: p.name,
-      detail: `${about(p)} · ${p.clubLabel}`,
+      detail: `${about(p)} · ${p.clubLabel} · ${p.fit}`,
       badge: p.feeLabel,
       actions,
     };
