@@ -6,7 +6,9 @@ import { getManagerClub } from '@/lib/club/get-manager-club';
 import { FIRST_MATCH_BOT, FIRST_MATCH_ID } from '@/lib/first-match/constants';
 import { getFixtureByIdForClub, listClubFixtures } from '@/lib/fixtures';
 import { humanRoundFromFixture } from '@/lib/league/human-league';
+import { loadRivalReport } from '@/lib/match/load-rival-report';
 import { buildRivalCardLines, lastRivalResult, type RivalCardInput } from '@/lib/match/rival-card';
+import { rivalReportLines } from '@/lib/match/rival-report';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export type MatchPathContext = {
@@ -116,6 +118,8 @@ export async function loadMatchPathContext(matchId: string): Promise<MatchPathCo
   if (dto.status === 'played') redirect('/hub');
   if (dto.status !== 'upcoming') redirect('/hub');
 
+  const report = await loadRivalReport(club, dto).catch(() => null);
+  const assistant = report ? rivalReportLines(report) : [];
   const homeShort = dto.isHome ? club.shortName : dto.opponent.shortName;
   const homeName = dto.isHome ? club.name : dto.opponent.name;
   const awayShort = dto.isHome ? dto.opponent.shortName : club.shortName;
@@ -138,6 +142,6 @@ export async function loadMatchPathContext(matchId: string): Promise<MatchPathCo
             : `Kolejka ${dto.matchday} · ${dto.isHome ? 'U siebie' : 'Wyjazd'}`,
     firstMatch: false,
     lockedLineups: dto.competition === 'human',
-    rivalLines: await rivalLinesFor(club.id, dto.opponentClubId),
+    rivalLines: [...(await rivalLinesFor(club.id, dto.opponentClubId)), ...assistant],
   };
 }
