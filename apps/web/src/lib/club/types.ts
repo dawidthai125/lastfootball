@@ -8,6 +8,8 @@ export type ClubDto = {
   primaryColor: string;
   secondaryColor: string;
   crestTemplateId: string;
+  /** Shirt of the kit pack; 'plain' for everyone else (D171). */
+  kitPattern?: string;
   createdAt: string;
   /** SSOT — set once after first match Post Match confirm. */
   firstMatchCompletedAt: string | null;

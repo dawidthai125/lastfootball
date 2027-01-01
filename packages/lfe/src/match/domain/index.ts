@@ -21,8 +21,11 @@ export type { Team, TeamColors } from './team';
 export { createTeam } from './team';
 
 export type { Formation, FormationSlot, FormationCode } from './formation';
-export { FORMATION_433, FORMATION_442, formationByCode } from './formation';
-export { orderPlayersByRole } from './order-lineup';
+export { FORMATION_433, FORMATION_442, FORMATION_CODES, formationByCode } from './formation';
+export { assignPlayersToSlots, orderPlayersByRole } from './order-lineup';
+export { lineOfRole, positionLoss } from './position-fit';
+export type { DutyEffect, PlayerDutyId } from './duties';
+export { dutyAt, dutyById, dutyEffect, dutyFit, PLAYER_DUTIES } from './duties';
 
 export type { Lineup, LineupSlot, CreateLineupInput } from './lineup';
 export { createLineup } from './lineup';

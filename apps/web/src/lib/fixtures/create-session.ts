@@ -15,6 +15,7 @@ import type { ClubDto } from '@/lib/club/types';
 import type { FixtureDto } from '@/lib/fixtures/types';
 import { hashSeed } from '@/lib/match/hash-seed';
 import { orderForFormation } from '@/lib/match/order-xi';
+import { aiTactic, type ClubTactic } from '@/lib/tactics/club-tactic';
 import { clampSkill, mapPlayerSkillToLfeSkills } from '@/lib/match/map-player-skill-to-lfe';
 import { homePitchBonus } from '@/lib/stadium/levels';
 import { kickoffPressingWithLine } from '@/lib/training/press-line';
@@ -133,6 +134,20 @@ export type MatchExtra = {
   readonly theirBench?: readonly RosterPlayerSeed[] | null;
   /** False only for a match that was opened before D151. */
   readonly fullRules?: boolean;
+  /** Positions, duties and both sides' tactics count. Only for matches started with it. */
+  readonly depth?: boolean;
+  readonly ourTactic?: ClubTactic | null;
+  readonly theirTactic?: ClubTactic | null;
+  /** Training habits of the away club of a shared match. */
+  readonly awayStyle?: SideStyle | null;
+};
+
+export type SideStyle = {
+  readonly pressing: number;
+  readonly tempo: number;
+  readonly width: number;
+  readonly line: 'high' | 'mid' | 'low';
+  readonly shape: 'left_high' | 'right_high' | 'split' | 'flat';
 };
 
 /** Talents and leadership of a seed. A rival without them stays neutral. */
@@ -165,13 +180,19 @@ export function createSessionFromLeagueFixture(
   // A match that started before full rules (D151) ends under the rules it started with.
   const fullRules = extra.fullRules !== false;
   const shared = typeof fixture.sharedSeed === 'number';
-  const formation: FormationCode = shared ? '4-4-2' : ourFormation;
-  const our = orderForFormation(ourXi, formation);
+  const depth = fullRules && extra.depth === true;
+  const ourTactic = depth ? (extra.ourTactic ?? null) : null;
+  const theirTactic = depth
+    ? (extra.theirTactic ?? (theirXi ? null : aiTactic(fixture.opponentClubId)))
+    : null;
+  const formation: FormationCode = shared ? (ourTactic?.formation ?? '4-4-2') : ourFormation;
+  const theirFormation: FormationCode = theirTactic?.formation ?? '4-4-2';
+  const our = orderForFormation(ourXi, formation, depth);
   const cup = fixture.competition === 'cup';
   const theirSource = theirXi && theirXi.length === 11 ? theirXi : resolveOpponentXi(club, fixture);
-  const their = orderForFormation(theirSource, '4-4-2');
-  const homeFormation: FormationCode = fixture.isHome ? formation : '4-4-2';
-  const awayFormation: FormationCode = fixture.isHome ? '4-4-2' : formation;
+  const their = orderForFormation(theirSource, theirFormation, depth);
+  const homeFormation: FormationCode = fixture.isHome ? formation : theirFormation;
+  const awayFormation: FormationCode = fixture.isHome ? theirFormation : formation;
 
   const homeTeamId = 'team-home';
   const awayTeamId = 'team-away';
@@ -191,6 +212,9 @@ export function createSessionFromLeagueFixture(
     tacticsSide === 'home' ? (fixture.homeStyleTempo ?? 0) : (fixture.viewerStyleTempo ?? 0);
   const widthHabit =
     tacticsSide === 'home' ? (fixture.homeStyleWidth ?? 0) : (fixture.viewerStyleWidth ?? 0);
+  const openingTactic = tacticsSide === ourSide ? ourTactic : theirTactic;
+  const rivalTactic = tacticsSide === ourSide ? theirTactic : ourTactic;
+  const rivalStyle = shared && depth ? extra.awayStyle : null;
   const pitchBonus = homePitchBonus(fixture.homePitchLevel ?? 0);
 
   const ourPlayers = our.map((p) => {
@@ -336,6 +360,7 @@ export function createSessionFromLeagueFixture(
             // Nobody leads a shared match live, so the engine makes both sides' changes.
             autoSides: shared ? (['home', 'away'] as const) : [theirSide],
             maxSubstitutions: LIVE_SUB_LIMIT,
+            ...(depth ? { depth: true } : {}),
             ...(isCupFinal(fixture) ? { neutral: true } : {}),
           },
         }
@@ -344,6 +369,29 @@ export function createSessionFromLeagueFixture(
     openingPressing: kickoffPressingWithLine(habit, pressLine, pressShape),
     openingTempo: kickoffTempo(tempoHabit),
     openingWidth: kickoffWidth(widthHabit),
+    ...(openingTactic
+      ? { openingMentality: openingTactic.mentality, duties: openingTactic.roles }
+      : {}),
+    ...(rivalTactic || rivalStyle
+      ? {
+          rivalTactics: {
+            ...(rivalTactic
+              ? { mentality: rivalTactic.mentality, playerInstructions: rivalTactic.roles }
+              : {}),
+            ...(rivalStyle
+              ? {
+                  pressing: kickoffPressingWithLine(
+                    rivalStyle.pressing,
+                    rivalStyle.line,
+                    rivalStyle.shape,
+                  ),
+                  tempo: kickoffTempo(rivalStyle.tempo),
+                  width: kickoffWidth(rivalStyle.width),
+                }
+              : {}),
+          },
+        }
+      : {}),
     settings: {
       halfDurationMs: 45_000,
       halfTimeDurationMs: 3_000,

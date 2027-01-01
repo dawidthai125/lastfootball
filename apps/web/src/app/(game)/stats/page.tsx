@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { ScorerTable } from '@/components/stats/ScorerTable';
+import { TeamReportPanel } from '@/components/stats/TeamReportPanel';
 import { Panel } from '@/components/ui/Panel';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Table } from '@/components/ui/Table';
@@ -9,9 +10,11 @@ import { getManagerClub } from '@/lib/club/get-manager-club';
 import { listClubFixtures } from '@/lib/fixtures';
 import { loadHumanScorers } from '@/lib/league/human-league-store';
 import { resolveLeagueTierLabel } from '@/lib/league/league-tier';
+import { ownerPerks } from '@/lib/shop/perks';
 import { formatSeasonLabel } from '@/lib/season/types';
+import { resolveTeamReport } from '@/lib/stats/report';
 import { resolveLeagueScorers } from '@/lib/stats/scorers';
-import { loadPlayerTotals, loadStoredLines } from '@/lib/stats/store';
+import { loadClubMatches, loadPlayerTotals, loadStoredLines } from '@/lib/stats/store';
 import { sumByPlayer, type PlayerLine } from '@/lib/stats/totals';
 
 const num = (value: number) => <span className="tabular-nums">{value}</span>;
@@ -24,15 +27,17 @@ export default async function StatsPage() {
 
   const fixtures = await listClubFixtures(club.id);
   const league = fixtures.filter((f) => f.competition === 'league' && f.status === 'played');
-  const [totals, stored, human] = await Promise.all([
+  const [totals, stored, human, perks] = await Promise.all([
     loadPlayerTotals(club.id, { season: club.seasonNumber }),
     loadStoredLines(
       club.id,
       league.map((f) => f.id),
     ),
     loadHumanScorers(club.id).catch(() => null),
+    ownerPerks(club.ownerId),
   ]);
   const squad = totals ? sumByPlayer(totals) : null;
+  const matches = perks.managerPlus ? await loadClubMatches(club.id) : null;
   const counted = new Set(stored?.map((line) => line.matchId));
   const missing = stored ? league.filter((f) => !counted.has(f.id)).length : 0;
 
@@ -86,6 +91,13 @@ export default async function StatsPage() {
           <ScorerTable rows={human} />
         </Panel>
       ) : null}
+      {perks.managerPlus && !matches ? (
+        <p className={NOTE}>Nie udało się wczytać raportu. Odśwież stronę.</p>
+      ) : (
+        <TeamReportPanel
+          report={matches ? resolveTeamReport(matches, club.seasonNumber, squad ?? []) : null}
+        />
+      )}
     </div>
   );
 }

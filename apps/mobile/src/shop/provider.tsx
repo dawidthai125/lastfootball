@@ -35,7 +35,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const reload = useCallback(async () => {
     const epoch = api.epoch();
     try {
-      const next = await api.get<Shop>('/shop');
+      const next = await api.get<Shop>('/shop?catalog=2');
       if (epoch !== api.epoch()) return;
       setShop(next);
       setError(null);

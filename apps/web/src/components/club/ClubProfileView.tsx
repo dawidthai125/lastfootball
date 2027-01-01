@@ -50,6 +50,7 @@ export function ClubProfileView({ profile }: { profile: ClubProfileDto }) {
           clubName={identity.name}
           crestTemplateId={identity.crestTemplateId}
           accentColor={identity.primaryColor}
+          secondaryColor={identity.secondaryColor}
           size="xl"
         />
         <div className="min-w-0 flex-1">
@@ -90,6 +91,13 @@ export function ClubProfileView({ profile }: { profile: ClubProfileDto }) {
               }}
             />
           </div>
+          <Link
+            href="/club/look"
+            className="mt-2 inline-flex min-h-11 items-center"
+            style={{ fontSize: 'var(--lf-type-caption)', color: 'var(--lf-color-text-gold)' }}
+          >
+            Zmień barwy, herb i strój
+          </Link>
         </div>
       </section>
 

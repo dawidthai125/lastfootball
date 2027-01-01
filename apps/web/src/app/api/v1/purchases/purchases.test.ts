@@ -78,6 +78,7 @@ vi.mock('@apple/app-store-server-library', async (original) => {
   return { ...real, SignedDataVerifier: Verifier, AppStoreServerAPIClient: Client };
 });
 
+import { SHOP_PRODUCTS } from '@/lib/shop/catalog';
 import { POST as appleNote } from '@/app/api/v1/purchases/notifications/apple/route';
 import { POST as googleNote } from '@/app/api/v1/purchases/notifications/google/route';
 import { POST as verify } from '@/app/api/v1/purchases/verify/route';
@@ -173,9 +174,9 @@ type Handler = (
   context: { params: Promise<Record<string, string>> },
 ) => Promise<Response>;
 
-async function call(handler: Handler, token: string | null, body?: unknown) {
+async function call(handler: Handler, token: string | null, body?: unknown, query = '') {
   const response = await handler(
-    new Request('http://app.test/api/v1/x', {
+    new Request(`http://app.test/api/v1/x${query}`, {
       method: body === undefined ? 'GET' : 'POST',
       headers: token ? { authorization: `Bearer ${token}` } : {},
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -292,8 +293,14 @@ describe('before the launch', () => {
     world.openFor = [ANNA_ID];
     expect((await call(shop, ANNA)).data).toMatchObject({
       stores: { apple: true, google: true },
-      products: [{ id: BADGE, onSale: true, owned: false }],
+      products: SHOP_PRODUCTS.filter((p) => p.since === 1).map((p) => ({
+        id: p.id,
+        onSale: true,
+        owned: false,
+      })),
     });
+    const newer = await call(shop, ANNA, undefined, '?catalog=2');
+    expect((newer.data as { products: unknown[] }).products).toHaveLength(SHOP_PRODUCTS.length);
     expect((await call(verify, ANNA, byApple(APPLE_TX))).status).toBe(200);
   });
 });

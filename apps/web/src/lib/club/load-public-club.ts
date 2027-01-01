@@ -21,6 +21,7 @@ export type PublicClub = {
   readonly name: string;
   readonly shortName: string;
   readonly primaryColor: string;
+  readonly secondaryColor: string;
   readonly crestTemplateId: string;
   readonly leagueTier: LeagueTier;
   readonly season: number;
@@ -49,7 +50,7 @@ export async function loadPublicClub(clubId: string): Promise<PublicClub | null 
     admin
       .from('clubs')
       .select(
-        'id, name, short_name, primary_color, crest_template_id, league_tier, season_number, created_at',
+        'id, name, short_name, primary_color, secondary_color, crest_template_id, league_tier, season_number, created_at',
       )
       .eq('id', clubId)
       .maybeSingle(),
@@ -84,6 +85,7 @@ export async function loadPublicClub(clubId: string): Promise<PublicClub | null 
     name: string;
     short_name: string;
     primary_color: string;
+    secondary_color: string;
     crest_template_id: string;
     league_tier: string | null;
     season_number: number | null;
@@ -105,6 +107,7 @@ export async function loadPublicClub(clubId: string): Promise<PublicClub | null 
     name: row.name,
     shortName: row.short_name,
     primaryColor: row.primary_color,
+    secondaryColor: row.secondary_color,
     crestTemplateId: row.crest_template_id,
     leagueTier: parseLeagueTier(row.league_tier),
     season: row.season_number ?? 1,

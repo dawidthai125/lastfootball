@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import type { FormationCode } from '@lastfootball/lfe';
 import { useRouter } from 'next/navigation';
 
 import { PlayerPortrait } from '@/components/assets';
@@ -32,14 +33,14 @@ export function MatchXiView({
   matchId,
   players: initialPlayers,
   todayUtc = gameDateString(),
-  shape = '4-4-2',
+  shape = '4-4-2' as FormationCode,
 }: {
   matchId: string;
   players: readonly SquadPlayerDto[];
   /** Inject for tests; defaults to UTC today (intl gate parity with save). */
   todayUtc?: string;
   /** Shape chosen on the pre-match screen. */
-  shape?: string;
+  shape?: FormationCode;
 }) {
   const router = useRouter();
   const [players, setPlayers] = useState(() => initialPlayers.map((p) => ({ ...p })));
@@ -68,7 +69,7 @@ export function MatchXiView({
   );
   const canRepair = repaired.some((p, i) => p.starter !== players[i]?.starter);
 
-  const best = useMemo(() => pickBestXi(players, todayUtc), [players, todayUtc]);
+  const best = useMemo(() => pickBestXi(players, todayUtc, shape), [players, todayUtc, shape]);
   const canImprove = best.some((p, i) => p.starter !== players[i]?.starter);
 
   const need = useMemo(() => emergencyNeed(players, todayUtc), [players, todayUtc]);
@@ -99,6 +100,7 @@ export function MatchXiView({
         <p className="lf-xi__meta">
           XI {starters.length}/11
           {validation.hasGoalkeeper ? '' : ' · brak bramkarza'}
+          {` · ${shape}`}
           {selectedId ? ' · wybierz drugiego zawodnika do wymiany' : ' · tapnij zawodnika'}
         </p>
       </header>

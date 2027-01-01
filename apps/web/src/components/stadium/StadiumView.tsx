@@ -9,15 +9,13 @@ import type { ClubStadiumDto, StadiumAttendanceBand } from '@/lib/stadium';
 import { raiseGroundPart, type GroundActionState } from '@/lib/stadium/actions-build';
 import {
   STADIUM_UPGRADE_COST,
-  homePitchBonus,
   stadiumLook,
   stadiumSeatLabel,
   standDress,
-  ticketIncome,
-  trainingSessionCap,
   type StadiumLevels,
   type StadiumPart,
 } from '@/lib/stadium/levels';
+import { partDetail } from '@/lib/stadium/part-detail';
 import { UI_COPY } from '@/lib/ui/copy';
 
 import './stadium-card.css';
@@ -45,31 +43,6 @@ function partLevel(levels: StadiumLevels, part: StadiumPart): number {
   if (part === 'stands') return levels.stands;
   if (part === 'pitch') return levels.pitch;
   return levels.trainingCenter;
-}
-
-function partDetail(part: StadiumPart, level: number): string {
-  if (part === 'stands') {
-    const seats = stadiumSeatLabel(level);
-    const tickets = formatMoney(ticketIncome({ standsLevel: level, attendance: 'lively' }));
-    if (level >= 3) {
-      return `Miejsca: ${seats}. Bilety przy pełnej frekwencji: ${tickets}. Na boisku widać dach.`;
-    }
-    const nextSeats = stadiumSeatLabel(level + 1);
-    const nextTickets = formatMoney(ticketIncome({ standsLevel: level + 1, attendance: 'lively' }));
-    return `Teraz ${seats}, bilety ${tickets}. Po rozbudowie ${nextSeats}, bilety ${nextTickets}.`;
-  }
-  if (part === 'pitch') {
-    const now = homePitchBonus(level);
-    if (level >= 3)
-      return `Twoi zawodnicy u siebie: +${now} do gry. Obaj widzowie meczu biorą poziom domu.`;
-    if (level <= 0) {
-      return 'Od poziomu 1 twoi zawodnicy grają lepiej u siebie. Obaj widzowie meczu biorą poziom domu.';
-    }
-    return `Twoi zawodnicy u siebie: +${now} do gry. Po rozbudowie +${homePitchBonus(level + 1)}.`;
-  }
-  const now = trainingSessionCap(level);
-  if (level >= 3) return `Na jednym treningu rośnie do ${now} zawodników.`;
-  return `Na jednym treningu rośnie do ${now} zawodników. Po rozbudowie do ${trainingSessionCap(level + 1)}.`;
 }
 
 function LevelPips({ level }: { level: number }) {

@@ -14,6 +14,8 @@ export const API_LIMITS = {
   refresh: { limit: 30, windowMs: 5 * MINUTE },
   read: { limit: 120, windowMs: MINUTE },
   write: { limit: 20, windowMs: MINUTE },
+  /** A match led from the phone: orders and how far it is. */
+  live: { limit: 40, windowMs: MINUTE },
   deleteAccount: { limit: 5, windowMs: 15 * MINUTE },
 } as const satisfies Record<string, RateRule>;
 

@@ -5,6 +5,7 @@ const EARLY_CLUB_OPEN = new Set([
   'panel',
   'club',
   'squad',
+  'tactics',
   'matches',
   'rivals',
   'messages',

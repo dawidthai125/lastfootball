@@ -1,9 +1,10 @@
 import type { FormationCode, MatchSession } from '@lastfootball/lfe';
 
 import type { ClubDto } from '@/lib/club/types';
-import { createSessionFromLeagueFixture } from '@/lib/fixtures/create-session';
+import { createSessionFromLeagueFixture, type MatchExtra } from '@/lib/fixtures/create-session';
 import type { FixtureDto } from '@/lib/fixtures/types';
 import { parseOurFormation } from '@/lib/match/our-formation';
+import { readTactic, type ClubTactic } from '@/lib/tactics/club-tactic';
 import type { RosterPlayerSeed } from '@/lib/squad/seed-roster';
 
 /** Everything createSessionFromLeagueFixture reads (D130). Stored by the server only. */
@@ -15,11 +16,24 @@ export type KickoffSnapshot = {
   readonly formation: FormationCode;
   readonly theirXi: readonly RosterPlayerSeed[] | null;
   readonly theirBench?: readonly RosterPlayerSeed[] | null;
-  /** 2 = full match rules (D151). Absent = opened before them. */
+  readonly ourTactic?: ClubTactic | null;
+  readonly theirTactic?: ClubTactic | null;
+  /** 3 = tactical depth (D170) · 2 = full match rules (D151). Absent = opened before them. */
   readonly rules?: number;
 };
 
-export const MATCH_RULES_VERSION = 2;
+export const MATCH_RULES_VERSION = 3;
+
+/** What the engine gets for a match started under these rules. */
+export function snapshotExtra(s: KickoffSnapshot): MatchExtra {
+  return {
+    theirBench: s.theirBench ?? null,
+    fullRules: (s.rules ?? 1) >= 2,
+    depth: (s.rules ?? 1) >= 3,
+    ourTactic: s.ourTactic ?? null,
+    theirTactic: s.theirTactic ?? null,
+  };
+}
 
 /** A started match can be finished for this long; later the stored squad counts again. */
 export const KICKOFF_VALID_MS = 6 * 60 * 60 * 1000;
@@ -53,7 +67,9 @@ export function readKickoffSnapshot(
     formation: parseOurFormation(s.formation),
     theirXi: s.theirXi ?? null,
     theirBench: s.theirBench ?? null,
-    rules: s.rules === MATCH_RULES_VERSION ? MATCH_RULES_VERSION : 1,
+    ourTactic: s.ourTactic ? readTactic(s.ourTactic) : null,
+    theirTactic: s.theirTactic ? readTactic(s.theirTactic) : null,
+    rules: s.rules === 3 || s.rules === 2 ? s.rules : 1,
   };
 }
 
@@ -71,6 +87,6 @@ export function sessionFromKickoff(s: KickoffSnapshot): MatchSession {
     s.ourBench,
     s.formation,
     s.theirXi,
-    { theirBench: s.theirBench ?? null, fullRules: s.rules === MATCH_RULES_VERSION },
+    snapshotExtra(s),
   );
 }

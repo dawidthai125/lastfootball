@@ -38,21 +38,6 @@ export default function Login() {
           </Body>
         </View>
       )}
-      {typing ? null : (
-        <View style={{ gap: space.md }}>
-          {(['apple', 'google'] as const).map((provider) => (
-            <SocialButton
-              key={provider}
-              provider={provider}
-              disabled={busy}
-              onPress={() => void run(() => signInWith(provider))}
-            />
-          ))}
-          <Body tone="muted" style={{ textAlign: 'center' }}>
-            albo e-mailem
-          </Body>
-        </View>
-      )}
       {/* One native view in both layouts, so the field being typed in keeps the keyboard. */}
       <View collapsable={false} style={{ flexDirection: low ? 'row' : 'column', gap: space.lg }}>
         <Field
@@ -90,6 +75,21 @@ export default function Login() {
         busy={busy}
         disabled={!email.trim() || !password}
       />
+      {/* Below the form: it stays in place when the keyboard comes and goes, so no tap meant for
+          the form lands on it. */}
+      <View style={{ gap: space.md }}>
+        <Body tone="muted" style={{ textAlign: 'center' }}>
+          albo jednym kliknięciem
+        </Body>
+        {(['apple', 'google'] as const).map((provider) => (
+          <SocialButton
+            key={provider}
+            provider={provider}
+            disabled={busy || typing}
+            onPress={() => void run(() => signInWith(provider))}
+          />
+        ))}
+      </View>
       <Button
         kind="secondary"
         label="Załóż konto na stronie"

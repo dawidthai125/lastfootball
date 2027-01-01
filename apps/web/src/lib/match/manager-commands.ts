@@ -5,6 +5,7 @@ import {
   createSetTempoCommand,
   createSetWidthCommand,
   createSubstitutePlayerCommand,
+  createTeamTalkCommand,
   type MatchSession,
   type PitchSide,
 } from '@lastfootball/lfe';
@@ -46,6 +47,18 @@ export function managerCommand(
       return createChangeFormationCommand({ tick, source: 'ui', side, formationCode: '4-4-2' });
     case 'form-433':
       return createChangeFormationCommand({ tick, source: 'ui', side, formationCode: '4-3-3' });
+    case 'form-4231':
+      return createChangeFormationCommand({ tick, source: 'ui', side, formationCode: '4-2-3-1' });
+    case 'form-352':
+      return createChangeFormationCommand({ tick, source: 'ui', side, formationCode: '3-5-2' });
+    case 'form-532':
+      return createChangeFormationCommand({ tick, source: 'ui', side, formationCode: '5-3-2' });
+    case 'talk-praise':
+      return createTeamTalkCommand({ tick, source: 'ui', side, tone: 'praise' });
+    case 'talk-demand':
+      return createTeamTalkCommand({ tick, source: 'ui', side, tone: 'demand' });
+    case 'talk-calm':
+      return createTeamTalkCommand({ tick, source: 'ui', side, tone: 'calm' });
     default:
       return null;
   }
@@ -104,3 +117,23 @@ export function parseManagerLog(raw: unknown): readonly ManagerLogEntry[] | null
   }
   return out;
 }
+
+/** What the manager can do during a match, in the order it is shown. */
+export const LIVE_COMMANDS: readonly { readonly id: string; readonly label: string }[] = [
+  { id: 'attack', label: 'Atak agresywny' },
+  { id: 'press', label: 'Pressing wysoki' },
+  { id: 'tempo', label: 'Tempo szybkie' },
+  { id: 'balance', label: 'Zbilansowany' },
+  { id: 'defend', label: 'Blok niski' },
+  { id: 'wide', label: 'Gra szeroka' },
+  { id: 'form-442', label: 'Układ 4-4-2' },
+  { id: 'form-433', label: 'Układ 4-3-3' },
+  { id: 'form-4231', label: 'Układ 4-2-3-1' },
+  { id: 'form-352', label: 'Układ 3-5-2' },
+  { id: 'form-532', label: 'Układ 5-3-2' },
+  { id: 'talk-praise', label: 'Przerwa: pochwal' },
+  { id: 'talk-demand', label: 'Przerwa: wymagaj więcej' },
+  { id: 'talk-calm', label: 'Przerwa: uspokój' },
+];
+
+export const isTalk = (commandId: string): boolean => commandId.startsWith('talk-');

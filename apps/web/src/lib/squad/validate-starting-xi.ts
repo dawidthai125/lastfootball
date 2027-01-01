@@ -1,3 +1,5 @@
+import { formationByCode, type FormationCode } from '@lastfootball/lfe';
+
 import { resolveDressingConflict } from '@/lib/squad/dressing-room';
 import type { Personality } from '@/lib/squad/depth';
 import type { PlayerStatus, SquadPlayerDto } from '@/lib/squad/types';
@@ -234,8 +236,6 @@ export function replaceUnavailableStarters(
   return list;
 }
 
-const SLOTS_442 = ['GK', 'RB', 'CB', 'CB', 'LB', 'RM', 'CM', 'CM', 'LM', 'ST', 'ST'] as const;
-
 function roleLine(role: string): 'G' | 'D' | 'M' | 'W' | 'A' {
   if (role === 'GK') return 'G';
   if (['RB', 'LB', 'CB', 'RWB', 'LWB'].includes(role)) return 'D';
@@ -276,16 +276,21 @@ export function xiReadiness(player: Pick<SquadPlayerDto, 'skill' | 'energy'>): n
 }
 
 /**
- * The strongest available XI for 4-4-2, energy included. Saves nothing.
+ * The strongest available XI for this shape, energy included. Saves nothing.
  * Without eleven available players, or a goalkeeper, the squad comes back unchanged.
  * A second goalkeeper plays in the field only when there is nobody else.
  */
-export function pickBestXi(players: readonly SquadPlayerDto[], today: string): SquadPlayerDto[] {
+export function pickBestXi(
+  players: readonly SquadPlayerDto[],
+  today: string,
+  formation: FormationCode = '4-4-2',
+): SquadPlayerDto[] {
+  const slots = formationByCode(formation).slots.map((slot) => slot.role);
   const free = players.filter((p) => p.status !== 'DEPARTED' && !isUnavailable(p, today));
   const pairs = free
     .flatMap((player) => {
       const role = player.pitchRole ?? ROLE_BY_POSITION[player.position] ?? 'CM';
-      return SLOTS_442.flatMap((slot, index) =>
+      return slots.flatMap((slot, index) =>
         isGoalkeeper(player) !== (slot === 'GK')
           ? []
           : [{ id: player.id, index, score: xiReadiness(player) - slotCost(slot, role) }],
@@ -300,12 +305,12 @@ export function pickBestXi(players: readonly SquadPlayerDto[], today: string): S
     taken.add(pair.index);
     chosen.add(pair.id);
   }
-  if (taken.has(0) && chosen.size < SLOTS_442.length) {
+  if (taken.has(0) && chosen.size < slots.length) {
     const spare = free
       .filter((p) => !chosen.has(p.id))
       .sort((a, b) => xiReadiness(b) - xiReadiness(a) || a.id.localeCompare(b.id));
-    for (const player of spare.slice(0, SLOTS_442.length - chosen.size)) chosen.add(player.id);
+    for (const player of spare.slice(0, slots.length - chosen.size)) chosen.add(player.id);
   }
-  if (chosen.size !== SLOTS_442.length) return players.map((p) => ({ ...p }));
+  if (chosen.size !== slots.length) return players.map((p) => ({ ...p }));
   return players.map((p) => ({ ...p, starter: chosen.has(p.id) }));
 }

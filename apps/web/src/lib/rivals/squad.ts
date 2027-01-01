@@ -1,3 +1,5 @@
+import type { ClubTactic } from '@/lib/tactics/club-tactic';
+import { loadTacticOrDefault } from '@/lib/tactics/store';
 import { createClient } from '@/lib/supabase/server';
 import {
   resolveMatchBench,
@@ -18,6 +20,7 @@ function asStatus(raw: string): PlayerStatus {
 export async function loadRivalSquad(rivalClubId: string): Promise<{
   xi: readonly RosterPlayerSeed[];
   bench: readonly RosterPlayerSeed[];
+  tactic: ClubTactic;
 } | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('rival_match_squad', {
@@ -75,7 +78,11 @@ export async function loadRivalSquad(rivalClubId: string): Promise<{
   // The rival is not here to fix an injured starter, so he is replaced for this match.
   const squadRows = repairLineup(rivalClubId, rows);
   try {
-    return { xi: resolveStartingXi(squadRows), bench: resolveMatchBench(squadRows) };
+    return {
+      xi: resolveStartingXi(squadRows),
+      bench: resolveMatchBench(squadRows),
+      tactic: await loadTacticOrDefault(rivalClubId),
+    };
   } catch (problem) {
     if (problem instanceof SquadUnavailableError) return null;
     throw problem;

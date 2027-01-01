@@ -1,0 +1,204 @@
+.lf-tac {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lf-space-4);
+  width: 100%;
+  max-width: 42rem;
+  margin-inline: auto;
+  min-width: 0;
+  padding-bottom: var(--lf-space-6);
+}
+
+.lf-tac__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lf-space-2);
+  padding: var(--lf-space-4);
+  background: var(--lf-color-bg-panel);
+  border-bottom: var(--lf-border-width-thick) solid var(--lf-color-border-gold);
+  border-radius: var(--lf-radius-md);
+}
+
+.lf-tac__eyebrow,
+.lf-tac__label {
+  margin: 0;
+  font-family: var(--font-ui), system-ui, sans-serif;
+  font-size: var(--lf-type-label);
+  font-weight: 700;
+  letter-spacing: var(--lf-type-tracking-label);
+  text-transform: uppercase;
+  color: var(--lf-color-text-gold);
+}
+
+.lf-tac__title {
+  margin: 0;
+  font-family: var(--font-ui), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.25rem, 4vw, var(--lf-type-h1));
+  color: var(--lf-color-text-primary);
+}
+
+.lf-tac__note,
+.lf-tac__hint,
+.lf-tac__off {
+  margin: 0;
+  font-size: var(--lf-type-caption);
+  line-height: 1.45;
+  color: var(--lf-color-text-muted);
+}
+
+.lf-tac__off {
+  color: var(--lf-color-status-warning, var(--lf-color-text-gold));
+}
+
+.lf-tac__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lf-space-3);
+}
+
+.lf-tac__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lf-space-2);
+}
+
+.lf-tac__chip,
+.lf-tac__select,
+.lf-tac__input {
+  min-height: 44px;
+  padding: 0 var(--lf-space-3);
+  font-size: var(--lf-type-body);
+  color: var(--lf-color-text-primary);
+  background: var(--lf-color-bg-panel);
+  border: var(--lf-border-width-hair) solid var(--lf-color-border-subtle);
+  border-radius: var(--lf-radius-sm);
+}
+
+.lf-tac__chip {
+  cursor: pointer;
+}
+
+.lf-tac__chip[aria-pressed='true'] {
+  border-color: var(--lf-color-border-gold);
+  background: var(--lf-color-gold-soft);
+  color: var(--lf-color-text-gold);
+  font-weight: 600;
+}
+
+.lf-tac__chip:disabled,
+.lf-tac__primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.lf-tac__pitch {
+  position: relative;
+  width: min(100%, 17rem);
+  aspect-ratio: 2 / 3;
+  margin-inline: auto;
+  background: var(--lf-color-pitch);
+  border: var(--lf-border-width-hair) solid var(--lf-color-border-gold);
+  border-radius: var(--lf-radius-sm);
+  overflow: hidden;
+}
+
+.lf-tac__pitch::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: var(--lf-border-width-hair) solid var(--lf-color-border-gold);
+  opacity: 0.5;
+}
+
+.lf-tac__spot {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--lf-color-bg-panel);
+  border: 2px solid var(--lf-color-border-gold);
+  color: var(--lf-color-text-gold);
+  font-size: var(--lf-type-caption);
+  font-weight: 700;
+}
+
+.lf-tac__spot--off {
+  border-style: dashed;
+}
+
+.lf-tac__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lf-tac__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lf-space-2);
+  padding: var(--lf-space-2) 0;
+  border-bottom: var(--lf-border-width-hair) solid var(--lf-color-border-subtle);
+}
+
+.lf-tac__pos {
+  width: 2rem;
+  font-size: var(--lf-type-caption);
+  font-weight: 700;
+  color: var(--lf-color-text-gold);
+}
+
+.lf-tac__who {
+  display: flex;
+  flex: 1 1 9rem;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--lf-color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.lf-tac__select {
+  flex: 0 1 13rem;
+  min-width: 0;
+}
+
+.lf-tac__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lf-space-2);
+}
+
+.lf-tac__form--row {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.lf-tac__input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.lf-tac__primary {
+  min-height: 48px;
+  border: 0;
+  border-radius: var(--lf-radius-sm);
+  background: var(--lf-color-gold-base);
+  color: var(--lf-color-text-on-gold, var(--lf-color-bg-void));
+  font-size: var(--lf-type-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lf-tac__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--lf-color-text-gold);
+}
