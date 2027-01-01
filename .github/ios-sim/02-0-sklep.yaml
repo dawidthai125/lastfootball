@@ -1,0 +1,22 @@
+appId: pl.lastfootball.app
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Więcej.*"
+    timeout: 30000
+- tapOn:
+    text: "Więcej.*"
+- scrollUntilVisible:
+    element: "Sklep. .*"
+    direction: DOWN
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    text: "Sklep. .*"
+- extendedWaitUntil:
+    visible: "Paczka herbów"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "16-sklep"

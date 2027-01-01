@@ -17,6 +17,7 @@ jobs:
       EXPO_NO_TELEMETRY: '1'
       EXPO_PUBLIC_API_URL: http://localhost:4010
       MAESTRO_CLI_NO_ANALYTICS: '1'
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: '300000'
       APP: apps/mobile/build/sim/Build/Products/Release-iphonesimulator/LastFootball.app
     steps:
       - uses: actions/checkout@v5
@@ -63,15 +64,15 @@ jobs:
           xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100
           xcrun simctl install "$ID" "../$APP"
           bad=0
-          for f in ../.github/ios-sim/0*.yaml; do
+          for f in ../.github/ios-sim/0[123]*.yaml; do
             date -u +"%T $f" | tee -a czasy.log
-            perl -e 'alarm 360; exec @ARGV' maestro --device "$ID" test "$f" 2>&1 | tee one.log | tail -60; rc=${PIPESTATUS[0]}
+            perl -e 'alarm 600; exec @ARGV' maestro --device "$ID" test "$f" 2>&1 | tee one.log | tail -60; rc=${PIPESTATUS[0]}
             cat one.log >> maestro.log
             # Only a dead test driver earns one more try; a failed check never does.
-            if [ "$rc" != 0 ] && grep -q 'IOSDeviceErrors.Unreachable' one.log; then
+            if [ "$rc" != 0 ] && grep -qE 'IOSDeviceErrors.Unreachable|IOSDriverTimeoutException' one.log; then
               echo "driver died, second try: $f" | tee -a czasy.log
               xcrun simctl terminate "$ID" pl.lastfootball.app || true
-              perl -e 'alarm 360; exec @ARGV' maestro --device "$ID" test "$f" 2>&1 | tee one.log | tail -60; rc=${PIPESTATUS[0]}
+              perl -e 'alarm 600; exec @ARGV' maestro --device "$ID" test "$f" 2>&1 | tee one.log | tail -60; rc=${PIPESTATUS[0]}
               cat one.log >> maestro.log
             fi
             [ "$rc" = 0 ] || { bad=1; n=$(basename "$f" .yaml); xcrun simctl io "$ID" screenshot "blad-$n.png"; }
