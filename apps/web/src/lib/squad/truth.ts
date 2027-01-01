@@ -317,9 +317,10 @@ function applyOne(
   role: MatchRole,
   physio = false,
   incidents: Readonly<Record<string, MatchIncident>> | null = null,
+  injuryCut = 0,
 ): SquadTruthPlayer {
   if (player.status === 'INJURED' && role === 'out') {
-    const left = injuryLeft(player.injuryMatches ?? 0, physio);
+    const left = injuryLeft(player.injuryMatches ?? 0, physio, injuryCut);
     return {
       ...player,
       status: left > 0 ? 'INJURED' : 'READY',
@@ -426,6 +427,8 @@ export function applyMatchSquadTruth(
     readonly result: MatchResult;
     readonly roleById: Readonly<Record<string, MatchRole>>;
     readonly physio?: boolean;
+    /** More matches off an injury, from the level of the staff. */
+    readonly injuryCut?: number;
     /** Facts of a full-rules match. Null keeps the draw by match key. */
     readonly incidents?: Readonly<Record<string, MatchIncident>> | null;
   },
@@ -439,6 +442,7 @@ export function applyMatchSquadTruth(
       role,
       input.physio === true,
       input.incidents ?? null,
+      input.injuryCut ?? 0,
     );
     if (typeof player.morale !== 'number') return next;
     return {

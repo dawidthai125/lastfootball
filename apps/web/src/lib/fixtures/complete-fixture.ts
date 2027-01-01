@@ -11,6 +11,7 @@ import { isPersonality, nextMorale } from '@/lib/squad/depth';
 import { resolveFixtureReward } from '@/lib/finance';
 import { unpaidWageMoraleDelta, WAGES_LABEL, WAGES_SHORT_LABEL } from '@/lib/finance/unpaid-wages';
 import { parseLeagueTier } from '@/lib/league/league-tier';
+import { staffPay, staffSpec } from '@/lib/training/staff';
 import { ticketIncome } from '@/lib/stadium/levels';
 import { sellsTickets, ticketPriceMood, ticketPricePercent } from '@/lib/stadium/ticket-price';
 import type { CompleteFixtureState } from '@/lib/fixtures/action-types';
@@ -134,7 +135,7 @@ export async function completeFixture(
   const seniors = filterSeniorPlayers(players);
   // A challenge is a friendly: no wages and no academy upkeep (D141).
   const friendly = row.competition === 'challenge';
-  const wageDue = friendly ? 0 : matchWageDue(seniors);
+  const wageDue = friendly ? 0 : matchWageDue(seniors) + staffPay(build.staffLevel);
 
   const lookup = await loadKickoff(row.id, clubId);
   const kickoff = lookup.kind === 'found' ? lookup.snapshot : null;
@@ -319,7 +320,14 @@ export async function completeFixture(
         morale: p.morale ?? 60,
         personality: isPersonality(p.personality) ? p.personality : 'spokojny',
       })),
-      { matchKey: row.id, result, roleById, physio: build.physio, incidents: incidentsById(facts) },
+      {
+        matchKey: row.id,
+        result,
+        roleById,
+        physio: build.physio,
+        injuryCut: staffSpec(build.staffLevel).injuryCut,
+        incidents: incidentsById(facts),
+      },
     );
     const truthById = Object.fromEntries(
       afterTruth.map((p) => [

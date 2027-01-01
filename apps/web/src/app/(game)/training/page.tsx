@@ -65,6 +65,7 @@ export default async function TrainingPage() {
       styleTempo={build.styleTempo}
       styleWidth={build.styleWidth}
       physio={build.physio}
+      staffLevel={build.staffLevel}
       assistantGroup={build.assistantGroup}
       players={filterSeniorPlayers(activePlayers)
         .filter((player) => player.status !== 'INJURED')

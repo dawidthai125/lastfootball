@@ -31,6 +31,7 @@ import {
 } from '@/lib/stadium/levels';
 import { TICKET_PRICE_LABEL, TICKET_PRICES, ticketPriceNote } from '@/lib/stadium/ticket-price';
 import { partDetail } from '@/lib/stadium/part-detail';
+import { parseStaffLevel, STAFF_LEVELS, staffPay, staffSpec } from '@/lib/training/staff';
 import { tryAdminClient } from '@/lib/supabase/admin';
 import { COACH_GROUP_LABEL, COACH_GROUPS, COACH_THIN, type CoachGroup } from '@/lib/training/coach';
 import {
@@ -283,6 +284,7 @@ export const staffPanel: PanelLoader = async ({ club, supabase }) => {
     supabase.from('clubs').select('press_line, press_shape').eq('id', club.id).maybeSingle(),
   ]);
   if (build.readFailed) return { block: 'Nie udało się odczytać sztabu. Spróbuj ponownie.' };
+  const staffLevel = parseStaffLevel(build.staffLevel);
   const poor = club.cashBalance < COACH_THIN.HIRE_FEE;
   const fee = formatMoney(COACH_THIN.HIRE_FEE);
   const press = pressRow.data as { id: string; press_tone: string | null } | null;
@@ -345,6 +347,36 @@ export const staffPanel: PanelLoader = async ({ club, supabase }) => {
           ]
         : []),
       {
+        title: 'Poziom sztabu',
+        text: 'Opłata za zatrudnienie nie wraca. Pensje sztabu schodzą razem z pensjami zawodników.',
+        items: STAFF_LEVELS.map((level) => {
+          const spec = staffSpec(level);
+          const up = level > staffLevel;
+          const price = formatMoney(spec.fee);
+          return {
+            id: String(level),
+            title: spec.label,
+            detail: `${spec.effect}${spec.pay > 0 ? ` Pensja: ${formatMoney(spec.pay)} za mecz.` : ''}`,
+            ...(level === staffLevel ? { badge: 'Teraz' } : {}),
+            actions:
+              Math.abs(level - staffLevel) === 1
+                ? [
+                    {
+                      label: up ? `Zatrudnij za ${price}` : 'Wróć do tego poziomu',
+                      name: 'staff-level' as const,
+                      fields: { level: String(level) },
+                      kind: 'secondary' as const,
+                      disabled: up && club.cashBalance < spec.fee,
+                      confirm: up
+                        ? `Zatrudnić sztab: ${spec.label}? Koszt ${price} i ${formatMoney(spec.pay)} za każdy mecz.`
+                        : `Wrócić do poziomu: ${spec.label}? Opłata za lepszy sztab nie wróci.`,
+                    },
+                  ]
+                : [],
+          };
+        }),
+      },
+      {
         title: 'Trener',
         text: build.coachGroup
           ? `Specjalność: ${COACH_GROUP_LABEL[build.coachGroup]}. Trening tej grupy daje więcej.`
@@ -397,7 +429,7 @@ export const financePanel: PanelLoader = async ({ club, supabase }) => {
     listClubPlayers(club.id),
     loadAcademyUpkeep(supabase, club.id),
   ]);
-  const wages = matchWageDue(filterSeniorPlayers(players));
+  const wages = matchWageDue(filterSeniorPlayers(players)) + staffPay(club.staffLevel);
   const finance = resolveClubFinance(club, movements, wages, upkeep);
   return {
     title: 'Finanse',
@@ -407,7 +439,7 @@ export const financePanel: PanelLoader = async ({ club, supabase }) => {
         facts: [
           ['Kasa klubu', finance.cashLabel],
           ['Budżet na transfery', finance.envelopeLabel],
-          ['Pensje za mecz', formatMoney(wages)],
+          ['Pensje za mecz (ze sztabem)', formatMoney(wages)],
           ['Akademia za mecz', formatMoney(upkeep)],
         ],
       },

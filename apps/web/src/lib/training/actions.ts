@@ -9,6 +9,7 @@ import { countClubPlayedFixtures } from '@/lib/fixtures/count-played';
 import { unlockPlayedCount } from '@/lib/fixtures/played-unlock';
 import { listClubPlayers } from '@/lib/squad/get-players';
 import { readClubBuild } from '@/lib/club/read-build';
+import { staffSpec } from '@/lib/training/staff';
 import { trainingSessionCap } from '@/lib/stadium/levels';
 import { completeTrainingSession } from '@/lib/training/complete-session';
 import { gainStyle, gainTempo, gainWidth } from '@/lib/training/style';
@@ -78,7 +79,8 @@ export async function runTrainingSession(
       intensityId,
       coachGroup: build.coachGroup,
       assistantGroup: build.assistantGroup,
-      sessionCap: trainingSessionCap(build.levels.trainingCenter),
+      sessionCap:
+        trainingSessionCap(build.levels.trainingCenter) + staffSpec(build.staffLevel).extraGrowth,
     });
   let result = await train(activePlayers);
   // A match or a transfer landed in between: once more on the squad as it is now.

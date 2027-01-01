@@ -31,6 +31,8 @@ export type ClubDto = {
   seasonPhase: 'in_season' | 'offseason';
   /** League rung SSOT (LFE-PROMOTION-01 · D88). */
   leagueTier: LeagueTier;
+  /** 1 to 3, see `lib/training/staff`. Missing in older match snapshots. */
+  staffLevel?: number;
   /** Season number already paid for the top-half goal. Null until the first payout. */
   seasonGoalPaidFor?: number | null;
   /** Sentence written when the manager confirms the next season. */

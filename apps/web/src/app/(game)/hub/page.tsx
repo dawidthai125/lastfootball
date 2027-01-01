@@ -9,6 +9,7 @@ import { resolveSeasonGoalProgressLine } from '@/lib/season/season-goal';
 import { getManagerClub } from '@/lib/club/get-manager-club';
 import { resolveClubSquad } from '@/lib/squad/resolve-club-squad';
 import { matchWageDue } from '@/lib/squad/truth';
+import { staffPay } from '@/lib/training/staff';
 import { filterSeniorPlayers } from '@/lib/squad/types';
 import { validateStartingXi } from '@/lib/squad/validate-starting-xi';
 import { resolveStarterPath } from '@/lib/starter/steps';
@@ -152,7 +153,7 @@ export default async function HubPage() {
   const finance = resolveClubFinance(
     club,
     movements,
-    matchWageDue(seniors),
+    matchWageDue(seniors) + staffPay(club.staffLevel),
     await loadAcademyUpkeep(supabase, club.id),
   );
   const cashLabel =

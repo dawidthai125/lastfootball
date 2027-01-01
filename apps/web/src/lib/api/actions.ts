@@ -30,6 +30,7 @@ import { raiseGroundPart } from '@/lib/stadium/actions-build';
 import { saveTicketPrice } from '@/lib/stadium/actions-tickets';
 import { TICKET_PRICES } from '@/lib/stadium/ticket-price';
 import { saveTactic } from '@/lib/tactics/actions';
+import { changeStaffLevel } from '@/lib/training/actions-staff';
 import { hireClubCoach } from '@/lib/training/actions-coach';
 import {
   hireClubAssistant,
@@ -310,6 +311,11 @@ export const ACTIONS: Readonly<Record<ActionName, ApiAction>> = {
     fields: none,
     run: async () => (await hireClubPhysio()) as Result,
     done: 'Fizjoterapeuta zatrudniony.',
+  },
+  'staff-level': {
+    fields: fields({ level }),
+    run: act(changeStaffLevel),
+    done: 'Sztab zmieniony.',
   },
   individual: {
     fields: fields({ playerId: id, group }),

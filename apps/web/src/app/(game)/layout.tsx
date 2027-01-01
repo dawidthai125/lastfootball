@@ -38,6 +38,7 @@ import { resolveIncomingLoanOffers } from '@/lib/squad/incoming-loan';
 import { resolveIntlCallup } from '@/lib/squad/intl-callup';
 import { listClubPlayers } from '@/lib/squad/get-players';
 import { matchWageDue } from '@/lib/squad/truth';
+import { staffPay } from '@/lib/training/staff';
 import { filterSeniorPlayers, isAcademyProspect } from '@/lib/squad/types';
 import { contractFarewell, contractReminder } from '@/lib/season/contract-expiry';
 import { createClient } from '@/lib/supabase/server';
@@ -172,7 +173,7 @@ export default async function GameLayout({ children }: { children: ReactNode }) 
       wageNote: resolveClubFinance(
         club,
         movements,
-        matchWageDue(filterSeniorPlayers(activePlayers)),
+        matchWageDue(filterSeniorPlayers(activePlayers)) + staffPay(club.staffLevel),
         upkeep,
       ).wageNote,
       boardTaskNote: board ? resolveBoardTaskNote(board.tasks) : null,

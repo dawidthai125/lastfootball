@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { env } from '@/config/env';
 import type { ClubDto } from '@/lib/club/types';
+import { parseStaffLevel } from '@/lib/training/staff';
 import { parseLeagueTier } from '@/lib/league/league-tier';
 
 type ClubRow = {
@@ -22,6 +23,7 @@ type ClubRow = {
   league_tier: string | null;
   season_goal_paid_for?: number | null;
   season_goal_note?: string | null;
+  staff_level?: number | null;
 };
 
 function mapClub(row: ClubRow): ClubDto {
@@ -45,6 +47,7 @@ function mapClub(row: ClubRow): ClubDto {
     leagueTier: parseLeagueTier(row.league_tier),
     seasonGoalPaidFor: row.season_goal_paid_for ?? null,
     seasonGoalNote: row.season_goal_note ?? null,
+    staffLevel: parseStaffLevel(row.staff_level),
   };
 }
 
@@ -60,7 +63,7 @@ export async function getManagerClub(): Promise<ClubDto | null> {
   const { data, error } = await supabase
     .from('clubs')
     .select(
-      'id, owner_id, name, short_name, primary_color, secondary_color, crest_template_id, kit_pattern, created_at, first_match_completed_at, cash_balance, transfer_window_open, last_training_on, season_number, season_phase, league_tier, season_goal_paid_for, season_goal_note',
+      'id, owner_id, name, short_name, primary_color, secondary_color, crest_template_id, kit_pattern, created_at, first_match_completed_at, cash_balance, transfer_window_open, last_training_on, season_number, season_phase, league_tier, season_goal_paid_for, season_goal_note, staff_level',
     )
     .eq('owner_id', user.id)
     .maybeSingle();
