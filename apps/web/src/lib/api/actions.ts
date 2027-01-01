@@ -26,6 +26,8 @@ import { savePlayerLoan } from '@/lib/squad/actions-loan';
 import { acceptIncomingLoan, returnIncomingLoan } from '@/lib/squad/actions-loan-incoming';
 import { setClubSetPiece } from '@/lib/squad/actions-set-piece';
 import { assignShirtNumber } from '@/lib/squad/actions-shirt';
+import { talkWithPlayer } from '@/lib/squad/actions-talk';
+import { TALK_TONES } from '@/lib/squad/player-talk';
 import { raiseGroundPart } from '@/lib/stadium/actions-build';
 import { saveTicketPrice } from '@/lib/stadium/actions-tickets';
 import { TICKET_PRICES } from '@/lib/stadium/ticket-price';
@@ -321,6 +323,11 @@ export const ACTIONS: Readonly<Record<ActionName, ApiAction>> = {
     fields: fields({ playerId: id, group }),
     run: act(runIndividualSession),
     done: 'Trening zrobiony.',
+  },
+  talk: {
+    fields: fields({ playerId: id, tone: z.enum(TALK_TONES) }),
+    run: act(talkWithPlayer),
+    done: (result) => result.message ?? 'Porozmawiałeś z zawodnikiem.',
   },
   'press-tone': {
     fields: fields({ fixtureId: id, tone: z.enum(['praise', 'calm', 'criticize']) }),

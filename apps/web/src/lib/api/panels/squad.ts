@@ -20,6 +20,7 @@ import {
   isTalkPersonality,
   renewedContractSeason,
 } from '@/lib/squad/contract-talk';
+import { TALK_HINT, TALK_LABEL, TALK_TAKEN, TALK_TONES } from '@/lib/squad/player-talk';
 import { isPersonality, personalityLabel } from '@/lib/squad/depth';
 import { resolveDressingConflict } from '@/lib/squad/dressing-room';
 import { emergencyNeed } from '@/lib/squad/emergency-junior';
@@ -37,7 +38,7 @@ import { TRAINING_THIN } from '@/lib/training/types';
 /** Same as on the site: below this a player does not want to talk. */
 const TALK_MORALE = 40;
 
-export const playerPanel: PanelLoader = async ({ club, query }) => {
+export const playerPanel: PanelLoader = async ({ club, query, supabase }) => {
   const rows = await listClubPlayers(club.id);
   const id = query.get('id') ?? '';
   let player;
@@ -69,6 +70,14 @@ export const playerPanel: PanelLoader = async ({ club, query }) => {
   const mood = isTalkPersonality(player.personality ?? '') ? player.personality : 'spokojny';
   const demand = demandWage(player.contract.wage, mood as Parameters<typeof demandWage>[1]);
   const until = renewedContractSeason(club.seasonNumber);
+
+  const { data: talk } = await supabase
+    .from('clubs')
+    .select('last_talk_on')
+    .eq('id', club.id)
+    .maybeSingle();
+  const lastTalk = (talk as { last_talk_on: string | null } | null)?.last_talk_on ?? '';
+  const talked = lastTalk >= gameDateString();
 
   const roles: PanelAction[] = [
     ...(!player.captain && !player.onLoan
@@ -215,6 +224,22 @@ export const playerPanel: PanelLoader = async ({ club, query }) => {
         ],
         actions: roles,
       },
+      ...(player.onLoan
+        ? []
+        : [
+            {
+              title: 'Rozmowa',
+              text: talked ? TALK_TAKEN : TALK_HINT,
+              actions: talked
+                ? []
+                : TALK_TONES.map((tone) => ({
+                    label: TALK_LABEL[tone],
+                    name: 'talk' as const,
+                    fields: { ...fields, tone },
+                    kind: 'secondary' as const,
+                  })),
+            },
+          ]),
       contract,
       ...(moves.length || player.onLoan || player.loanedIn
         ? [

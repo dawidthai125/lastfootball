@@ -35,6 +35,7 @@ export const ACTION_NAMES = [
   'physio',
   'staff-level',
   'individual',
+  'talk',
   'press-tone',
   'press-line',
   'press-shape',

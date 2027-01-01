@@ -1000,6 +1000,11 @@ Zawodnik w licytacji liczy się jak sprzedany (`auction_reserved`): sprzedaż do
 2. Pierwszy mecz zapisuje się przy ostatnim gwizdku, tak jak ligowy. „Dalej” tylko przechodzi dalej.
 3. Junior awaryjny (D160) wchodzi także przy pełnej kadrze 22.
 
+### D176 — Rozmowa z zawodnikiem · Owner GO 2027-01-01
+
+1. Jedna rozmowa dziennie w całym klubie: pochwała, krytyka albo wsparcie. Zmienia morale jednego zawodnika od −6 do +5, zależnie od formy, morale i osobowości.
+2. Dzień rozmowy i morale zapisują się razem na serwerze. Trwający mecz się nie zmienia.
+
 ### D175 — Prognoza i podsumowanie finansów · Owner GO 2027-01-01
 
 1. Finanse pokazują bilans sezonu według grup i prognozę do ostatniego meczu ligi: przy obecnych wynikach (od 3 meczów) i przy samych porażkach.
