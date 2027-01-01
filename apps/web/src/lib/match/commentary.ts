@@ -192,7 +192,12 @@ function systemLine(payload: unknown, context: CommentaryContext): string {
     case 'width':
       return level(rounded, 'Drużyna gra wąsko.', 'Zwykła szerokość gry.', 'Drużyna gra szeroko.');
     case 'mentality':
-      return level(rounded, 'Drużyna cofa się do obrony.', 'Drużyna gra w równowadze.', 'Drużyna stawia na atak.');
+      return level(
+        rounded,
+        'Drużyna cofa się do obrony.',
+        'Drużyna gra w równowadze.',
+        'Drużyna stawia na atak.',
+      );
     case 'tactics_change':
       return 'Zmiana taktyki.';
     case 'player_instruction':
