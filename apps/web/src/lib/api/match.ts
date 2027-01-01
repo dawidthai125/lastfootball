@@ -3,6 +3,7 @@ import { getFixtureByIdForClub } from '@/lib/fixtures';
 import type { FixtureDto } from '@/lib/fixtures/types';
 import { prepareHumanLive } from '@/lib/league/human-league-store';
 import { dropKickoff, enterMatch, openMatchOf, OPEN_MATCH_ERROR } from '@/lib/match/kickoff-store';
+import type { ManagerLogEntry } from '@/lib/match/manager-commands';
 import { upcomingKickoffSentence } from '@/lib/match/upcoming-kickoff-block';
 import { listClubPlayers } from '@/lib/squad/get-players';
 import { lineupProblem } from '@/lib/squad/lineup-problem';
@@ -14,7 +15,6 @@ export async function findOwnMatch(club: ClubDto, id: string | undefined) {
   return id && UUID.test(id) ? getFixtureByIdForClub(club.id, id) : null;
 }
 
-const IN_PROGRESS = 'Ten mecz trwa na stronie. Dokończ go w przeglądarce.';
 const UNREAD = 'Nie udało się odczytać meczu. Spróbuj ponownie.';
 
 /** Why this match cannot start now, in the order the site checks it. Changes nothing. */
@@ -27,20 +27,31 @@ export async function matchBlock(club: ClubDto, dto: FixtureDto): Promise<string
   if (dto.competition === 'human') return null;
   const open = await openMatchOf(club.id);
   if (open === 'unknown') return UNREAD;
-  if (open) return open === dto.id ? IN_PROGRESS : OPEN_MATCH_ERROR;
+  // A match that went on is finished from where it stopped.
+  if (open) return open === dto.id ? null : OPEN_MATCH_ERROR;
   return lineupProblem(club.id, await listClubPlayers(club.id));
 }
 
-/** Last step before the shared action plays the match. Null when the way is clear. */
-export async function prepareMatch(club: ClubDto, dto: FixtureDto): Promise<string | null> {
+/** Whether this very match was started and waits to be finished. */
+export const isMatchGoing = async (club: ClubDto, dto: FixtureDto): Promise<boolean> =>
+  dto.status === 'upcoming' && (await openMatchOf(club.id)) === dto.id;
+
+/** Last step before the shared action plays the match: the stored decisions, or why it cannot. */
+export async function prepareMatch(
+  club: ClubDto,
+  dto: FixtureDto,
+): Promise<{ readonly block: string } | { readonly log: readonly ManagerLogEntry[] }> {
   const block = await matchBlock(club, dto);
-  if (block) return block;
-  if (dto.competition === 'human') return (await prepareHumanLive(club, dto)).block;
+  if (block) return { block };
+  if (dto.competition === 'human') {
+    const human = await prepareHumanLive(club, dto);
+    return human.block ? { block: human.block } : { log: [] };
+  }
   const entry = await enterMatch(club.id, dto.id);
-  if (entry.kind === 'error') return UNREAD;
-  if (entry.kind === 'other') return OPEN_MATCH_ERROR;
-  if (entry.kind === 'resume') return IN_PROGRESS;
+  if (entry.kind === 'error') return { block: UNREAD };
+  if (entry.kind === 'other') return { block: OPEN_MATCH_ERROR };
+  if (entry.kind === 'resume') return { log: entry.log };
   // Opened in a browser but never started: the copy may hold an older line-up.
-  if (entry.replaces && !(await dropKickoff(club.id, entry.replaces))) return UNREAD;
-  return null;
+  if (entry.replaces && !(await dropKickoff(club.id, entry.replaces))) return { block: UNREAD };
+  return { log: [] };
 }

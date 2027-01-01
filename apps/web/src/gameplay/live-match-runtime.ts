@@ -9,7 +9,13 @@ import { FIRST_MATCH_ID } from '@/lib/first-match/constants';
 import { createSessionFromLeagueFixture, type MatchExtra } from '@/lib/fixtures/create-session';
 import type { FixtureDto } from '@/lib/fixtures/types';
 import type { ClubDto } from '@/lib/club/types';
-import { commentaryLine } from '@/lib/match/commentary';
+import {
+  formatClock,
+  isFeedEvent,
+  isLastingEvent,
+  mapFeedItem,
+  mapPeriod,
+} from '@/lib/match/live-feed';
 import { momentumFromEvents } from '@/lib/match/momentum';
 import type { RosterPlayerSeed } from '@/lib/squad';
 import {
@@ -65,25 +71,6 @@ export { LIVE_SUB_LIMIT };
 
 /** Live pulses are 200ms apart. Blend across almost the whole gap so the ball travels. */
 export const LIVE_BALL_INTERP_MS = 180;
-
-const FEED_TYPES = new Set([
-  'MATCH_START',
-  'HALF_END',
-  'MATCH_END',
-  'GOAL',
-  'SHOT',
-  'ATTACK',
-  'FOUL',
-  'CORNER',
-  'CARD',
-  'INJURY',
-  'PENALTY',
-  'FREE_KICK',
-  'OFFSIDE',
-  'SUBSTITUTION',
-  'FORMATION_CHANGE',
-  'SYSTEM',
-]);
 
 /** Thrown when a live match has no club session. Seed clubs are not a fallback. */
 export class MatchSessionDataError extends Error {
@@ -403,17 +390,9 @@ export class LiveMatchRuntime {
 
     const feed = events
       .map((e, i) => ({ e, i }))
-      .filter(({ e }) => FEED_TYPES.has(String(e.type)))
-      .filter(({ e }) => {
-        if (e.type !== 'SYSTEM') return true;
-        const kind =
-          e.payload && typeof e.payload === 'object' && 'kind' in e.payload
-            ? String((e.payload as { kind: string }).kind)
-            : '';
-        return kind !== 'lifecycle' && kind !== 'kickoff';
-      })
+      .filter(({ e }) => isFeedEvent(e))
       // Goals, cards and changes stay for the whole match; the rest shows the last moments.
-      .filter(({ e }, at, all) => at >= all.length - 40 || LASTING_TYPES.has(String(e.type)))
+      .filter(({ e }, at, all) => at >= all.length - 40 || isLastingEvent(e))
       .map(({ e, i }) =>
         mapFeedItem(e, i, matchState.clock.displayMinute, matchState.players, {
           homeName: this.homeName,
@@ -579,103 +558,6 @@ export class LiveMatchRuntime {
     this.version += 1;
     for (const l of this.listeners) l();
   }
-}
-
-function formatClock(displayMinute: number): string {
-  const m = Math.floor(displayMinute);
-  const s = Math.floor((displayMinute - m) * 60);
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-}
-
-const LASTING_TYPES: ReadonlySet<string> = new Set(['GOAL', 'CARD', 'INJURY', 'SUBSTITUTION']);
-
-function mapPeriod(phase: string, period: string): string {
-  if (phase === 'FINISHED') return 'Koniec';
-  if (phase === 'FULL_TIME') return 'Koniec regulaminowy';
-  if (phase === 'PENALTIES') return 'Karne';
-  if (phase === 'PRE_MATCH' || period === 'pre_match') return 'Przed meczem';
-  if (period === 'first_half' || phase === 'FIRST_HALF') return '1. połowa';
-  if (period === 'second_half' || phase === 'SECOND_HALF') return '2. połowa';
-  if (period === 'half_time' || phase === 'HALF_TIME') return 'Przerwa';
-  if (phase === 'EXTRA_TIME' || period === 'extra_time_first' || period === 'extra_time_second') {
-    return 'Dogrywka';
-  }
-  if (phase === 'PENALTIES' || period === 'penalties') return 'Karne';
-  return phase;
-}
-
-function mapFeedItem(
-  e: EngineEvent,
-  index: number,
-  minute: number,
-  players: MatchState['players'],
-  teams: { homeName: string; awayName: string },
-): LiveMatchSnapshot['feed'][number] {
-  const rawMinute =
-    e.payload && typeof e.payload === 'object' && 'minute' in e.payload
-      ? Number((e.payload as { minute: number }).minute)
-      : Number.NaN;
-  const payloadMinute = Number.isFinite(rawMinute)
-    ? rawMinute
-    : e.type === 'MATCH_START'
-      ? 0
-      : isSecondHalfStart(e)
-        ? 45
-        : minute;
-  return {
-    id: `ev-${index}-${e.type}-${e.tick}`,
-    minute: `${Math.floor(payloadMinute)}'`,
-    kind: eventKind(String(e.type)),
-    text: humanizeEvent(e, players, teams),
-    highlight: e.type === 'GOAL',
-  };
-}
-
-function isSecondHalfStart(e: EngineEvent): boolean {
-  return (
-    e.type === 'SYSTEM' &&
-    (e.payload as { readonly kind?: unknown } | undefined)?.kind === 'second_half_start'
-  );
-}
-
-function eventKind(type: string): LiveEventKind {
-  switch (type) {
-    case 'GOAL':
-      return 'goal';
-    case 'CARD':
-    case 'INJURY':
-      return 'card';
-    case 'SUBSTITUTION':
-      return 'sub';
-    case 'SHOT':
-    case 'ATTACK':
-    case 'PENALTY':
-    case 'FREE_KICK':
-      return 'shot';
-    case 'CORNER':
-      return 'corner';
-    default:
-      return 'info';
-  }
-}
-
-function nameOf(players: MatchState['players'], id: string): string {
-  return players.find((player) => player.id === id)?.name ?? 'zawodnik';
-}
-
-function humanizeEvent(
-  e: EngineEvent,
-  players: MatchState['players'],
-  teams: { homeName: string; awayName: string },
-): string {
-  return commentaryLine(
-    { type: e.type, payload: e.payload },
-    {
-      homeName: teams.homeName,
-      awayName: teams.awayName,
-      playerName: (id) => nameOf(players, id),
-    },
-  );
 }
 
 function resolveSession(
