@@ -14,6 +14,8 @@ import { ownerPerks } from '@/lib/shop/perks';
 import { formatSeasonLabel } from '@/lib/season/types';
 import { resolveTeamReport } from '@/lib/stats/report';
 import { resolveLeagueScorers } from '@/lib/stats/scorers';
+import { listClubPlayers } from '@/lib/squad/get-players';
+import { resolveSquadPlan, type SquadPlanLine } from '@/lib/squad/squad-plan';
 import { loadClubMatches, loadPlayerTotals, loadStoredLines } from '@/lib/stats/store';
 import { sumByPlayer, type PlayerLine } from '@/lib/stats/totals';
 
@@ -27,7 +29,7 @@ export default async function StatsPage() {
 
   const fixtures = await listClubFixtures(club.id);
   const league = fixtures.filter((f) => f.competition === 'league' && f.status === 'played');
-  const [totals, stored, human, perks] = await Promise.all([
+  const [totals, stored, human, perks, rows] = await Promise.all([
     loadPlayerTotals(club.id, { season: club.seasonNumber }),
     loadStoredLines(
       club.id,
@@ -35,7 +37,9 @@ export default async function StatsPage() {
     ),
     loadHumanScorers(club.id).catch(() => null),
     ownerPerks(club.ownerId),
+    listClubPlayers(club.id),
   ]);
+  const plan = resolveSquadPlan(rows, club.seasonNumber);
   const squad = totals ? sumByPlayer(totals) : null;
   const matches = perks.managerPlus ? await loadClubMatches(club.id) : null;
   const counted = new Set(stored?.map((line) => line.matchId));
@@ -47,6 +51,23 @@ export default async function StatsPage() {
         title="Statystyki"
         subtitle={`${resolveLeagueTierLabel(club.leagueTier)} · ${formatSeasonLabel(club.seasonNumber)}`}
       />
+      <Panel title="Plan kadry" flush>
+        <p className={NOTE}>{plan.advice}</p>
+        <Table<SquadPlanLine>
+          rowKey={(r) => r.line}
+          rows={[...plan.lines]}
+          columns={[
+            { key: 'line', header: 'Linia', render: (r) => r.line },
+            { key: 'count', header: 'Ilu', align: 'right', render: (r) => num(r.count) },
+            { key: 'skill', header: 'Średnia', align: 'right', render: (r) => num(r.skill) },
+            { key: 'age', header: 'Wiek', align: 'right', render: (r) => num(r.age) },
+            { key: 'best', header: 'Najlepszy', render: (r) => r.best },
+          ]}
+        />
+        <p className={NOTE}>
+          Umowa do końca sezonu: {plan.ending}. Po sezonie osłabną z wiekiem: {plan.fading}.
+        </p>
+      </Panel>
       <Panel title="Twoi zawodnicy" flush>
         {!squad ? (
           <p className={NOTE}>Nie udało się wczytać statystyk. Odśwież stronę.</p>

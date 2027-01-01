@@ -5,8 +5,8 @@ import { resolveLeagueTable } from '@/lib/league/resolve-league-table';
 import { planAiMatchesForPlayedWeeks } from '@/lib/league/simulate-ai-results';
 import { aiTactic } from '@/lib/tactics/club-tactic';
 
-const LINES = ['Bramka', 'Obrona', 'Pomoc', 'Atak'] as const;
-type Line = (typeof LINES)[number];
+export const LINES = ['Bramka', 'Obrona', 'Pomoc', 'Atak'] as const;
+export type Line = (typeof LINES)[number];
 
 export type RivalReport = {
   readonly name: string;
@@ -26,7 +26,7 @@ export type RivalReport = {
 
 type Rated = { readonly role: string; readonly skill?: number };
 
-function lineOf(role: string): Line {
+export function lineOf(role: string): Line {
   if (role === 'GK') return 'Bramka';
   if (['RB', 'LB', 'CB', 'RWB', 'LWB'].includes(role)) return 'Obrona';
   if (['CDM', 'CM', 'CAM', 'RM', 'LM'].includes(role)) return 'Pomoc';
