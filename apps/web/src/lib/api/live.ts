@@ -149,7 +149,8 @@ export function liveTimeline(
   const names = { homeName: source.home.name, awayName: source.away.name };
   const frames: number[][] = [];
   const periods: { t: number; label: string }[] = [];
-  const stats: { t: number; home: number[]; away: number[] }[] = [];
+  /** `energy`: our players as [index, energy]; the energy of the rival stays unknown. */
+  const stats: { t: number; home: number[]; away: number[]; energy: [number, number][] }[] = [];
   const events: {
     t: number;
     minute: string;
@@ -218,7 +219,17 @@ export function liveTimeline(
       team.yellowCards,
       team.redCards,
     ];
-    stats.push({ t: tick, home: row(home, share), away: row(away, 100 - share) });
+    stats.push({
+      t: tick,
+      home: row(home, share),
+      away: row(away, 100 - share),
+      energy: state.players.flatMap((p): [number, number][] => {
+        const index = indexOf.get(String(p.id));
+        return p.side === side && index !== undefined
+          ? [[index, Math.round(p.condition.energy)]]
+          : [];
+      }),
+    });
   };
 
   kickOffSession(session);

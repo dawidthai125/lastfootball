@@ -70,7 +70,7 @@ export const academyPanel: PanelLoader = async ({ club }) => {
   const { upgrade, offer } = academy;
   return {
     title: 'Akademia',
-    note: academy.summary,
+    note: `Teraz: ${academy.summary.charAt(0).toLowerCase()}${academy.summary.slice(1)}`,
     sections: [
       {
         facts: [
@@ -80,7 +80,7 @@ export const academyPanel: PanelLoader = async ({ club }) => {
         ],
         ...(upgrade
           ? {
-              text: upgrade.effects,
+              text: `Po rozbudowie: ${upgrade.effects.charAt(0).toLowerCase()}${upgrade.effects.slice(1)}`,
               actions: [
                 {
                   label: `Rozbuduj za ${formatMoney(upgrade.cost)}`,
@@ -468,7 +468,7 @@ export const boardPanel: PanelLoader = async ({ club }) => {
   if (!board) return { block: 'Nie udało się wczytać zadań zarządu. Spróbuj później.' };
   return {
     title: 'Zarząd',
-    note: board.prestige.sponsorLabel,
+    note: `Premia u sponsorów za prestiż: ${board.prestige.sponsorLabel}`,
     sections: [
       {
         title: 'Prestiż klubu',

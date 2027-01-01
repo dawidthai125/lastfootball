@@ -16,7 +16,7 @@ export default function FirstMatch() {
   return (
     <Page>
       <View style={{ alignItems: 'center', gap: 12, paddingVertical: 24 }}>
-        <Crest id={club.crestTemplateId} size={112} />
+        <Crest id={club.crestTemplateId} drawn={club.crestSvg} size={112} />
         <Heading>{club.name}</Heading>
         <Body tone="muted">{club.leagueLabel}</Body>
       </View>
@@ -38,7 +38,13 @@ export default function FirstMatch() {
           </Body>
           <Notice text={error} />
           <Button
-            label="Zagraj pierwszy mecz"
+            label="Prowadź mecz na żywo"
+            disabled={busy}
+            onPress={() => router.push({ pathname: '/live/[id]', params: { id: 'first' } })}
+          />
+          <Button
+            kind="secondary"
+            label="Rozegraj od razu"
             busy={busy}
             onPress={() =>
               void run(async () => {

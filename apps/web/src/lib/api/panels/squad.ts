@@ -1,6 +1,12 @@
 import type { PanelAction, PanelLoader, PanelSection } from '@/lib/api/panels/types';
 import { formatMoney } from '@/lib/finance/format-money';
-import { ensureClubFixtures, gameDateString } from '@/lib/fixtures';
+import {
+  countPlayedInList,
+  ensureClubFixtures,
+  gameDateString,
+  hasPlayedUnlock,
+  unlockPlayedCount,
+} from '@/lib/fixtures';
 import { resolveLeagueTable } from '@/lib/league/resolve-league-table';
 import { HIDDEN_CLUB, listHiddenClubs } from '@/lib/moderation/hidden-clubs';
 import { closeSeasonIfComplete, resolveDeparturePreview, resolveSeasonReport } from '@/lib/season';
@@ -25,6 +31,7 @@ import { resolveLeagueScorers } from '@/lib/stats/scorers';
 import { loadClubMatches, loadPlayerTotals, loadStoredLines } from '@/lib/stats/store';
 import { sumByPlayer } from '@/lib/stats/totals';
 import { COACH_GROUP_LABEL, COACH_GROUPS } from '@/lib/training/coach';
+import { TRAINING_THIN } from '@/lib/training/types';
 
 /** Same as on the site: below this a player does not want to talk. */
 const TALK_MORALE = 40;
@@ -47,6 +54,12 @@ export const playerPanel: PanelLoader = async ({ club, query }) => {
   const now = totals
     ? sumByPlayer(totals.filter((t) => t.season === club.seasonNumber))[0]
     : undefined;
+  const fixtures = await ensureClubFixtures(club.id, { seasonPhase: club.seasonPhase });
+  const played = unlockPlayedCount(
+    countPlayedInList(fixtures.filter((f) => f.competition === 'league')),
+    club.seasonNumber,
+  );
+  const training = hasPlayedUnlock(played, TRAINING_THIN.UNLOCK_AFTER_PLAYED);
   const fields = { playerId: player.id };
   const keeper = player.position === 'BR';
   const busy = player.onLoan === true || player.loanedIn === true || player.emergency === true;
@@ -216,16 +229,18 @@ export const playerPanel: PanelLoader = async ({ club, query }) => {
         : [
             {
               title: 'Trening indywidualny',
-              text: 'Jeden zawodnik dziennie. Kosztuje 8 energii.',
-              actions: COACH_GROUPS.filter(
-                (g) => (g === 'goalkeeping') === keeper || g === 'physical',
-              ).map((group) => ({
-                label: COACH_GROUP_LABEL[group],
-                name: 'individual' as const,
-                fields: { ...fields, group },
-                kind: 'secondary' as const,
-                disabled: player.energy < 8,
-              })),
+              text: training
+                ? 'Jeden zawodnik dziennie. Kosztuje 8 energii.'
+                : `Odblokuje się po rozegraniu meczów ligowych: ${played} z ${TRAINING_THIN.UNLOCK_AFTER_PLAYED}.`,
+              actions: (training ? COACH_GROUPS : [])
+                .filter((g) => (g === 'goalkeeping') === keeper || g === 'physical')
+                .map((group) => ({
+                  label: COACH_GROUP_LABEL[group],
+                  name: 'individual' as const,
+                  fields: { ...fields, group },
+                  kind: 'secondary' as const,
+                  disabled: player.energy < 8,
+                })),
             },
           ]),
       {

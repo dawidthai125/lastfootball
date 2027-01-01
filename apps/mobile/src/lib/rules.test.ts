@@ -19,6 +19,7 @@ const player = (id: string, over: Partial<Player> = {}): Player => ({
   onLoan: false,
   starter: false,
   captain: false,
+  morale: 60,
   ...over,
 });
 

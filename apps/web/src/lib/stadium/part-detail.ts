@@ -22,9 +22,9 @@ export function partDetail(part: StadiumPart, level: number): string {
   if (part === 'pitch') {
     const now = homePitchBonus(level);
     if (level >= 3)
-      return `Twoi zawodnicy u siebie: +${now} do gry. Obaj widzowie meczu biorą poziom domu.`;
+      return `Twoi zawodnicy u siebie: +${now} do gry. Liczy się poziom stadionu gospodarza.`;
     if (level <= 0) {
-      return 'Od poziomu 1 twoi zawodnicy grają lepiej u siebie. Obaj widzowie meczu biorą poziom domu.';
+      return 'Od poziomu 1 twoi zawodnicy grają lepiej u siebie. Liczy się poziom stadionu gospodarza.';
     }
     return `Twoi zawodnicy u siebie: +${now} do gry. Po rozbudowie +${homePitchBonus(level + 1)}.`;
   }

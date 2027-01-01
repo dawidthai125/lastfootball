@@ -239,8 +239,73 @@ export function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function Crest({ id, size = 48 }: { id: string; size?: number }) {
-  return <SvgXml xml={CRESTS[id] ?? CRESTS.DEFAULT ?? null} width={size} height={size} />;
+/** `drawn`: a crest of the pack, drawn by the server in the colours of the club. */
+export function Crest({
+  id,
+  drawn = null,
+  size = 48,
+}: {
+  id: string;
+  drawn?: string | null;
+  size?: number;
+}) {
+  return <SvgXml xml={drawn ?? CRESTS[id] ?? CRESTS.DEFAULT ?? null} width={size} height={size} />;
+}
+
+/** A short choice next to others. */
+export function Chip({
+  label,
+  selected = false,
+  disabled = false,
+  onPress,
+}: {
+  label: string;
+  selected?: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected, disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.chip,
+        selected && styles.optionOn,
+        (pressed || disabled) && styles.dim,
+      ]}
+    >
+      <Body bold small tone={selected ? 'gold' : 'text'}>
+        {label}
+      </Body>
+    </Pressable>
+  );
+}
+
+export function Chips({ children }: { children: ReactNode }) {
+  return <View style={styles.chips}>{children}</View>;
+}
+
+/** A value from 0 to 100. */
+export function Bar({ label, value }: { label: string; value: number }) {
+  const width = Math.max(0, Math.min(100, Math.round(value)));
+  return (
+    <View accessible accessibilityLabel={`${label}: ${width}`} style={{ gap: space.xs }}>
+      <View style={styles.fact}>
+        <Body small tone="muted">
+          {label}
+        </Body>
+        <Body small bold tone="text">
+          {width}
+        </Body>
+      </View>
+      <View style={styles.track}>
+        <View style={[styles.bar, { width: `${width}%` }]} />
+      </View>
+    </View>
+  );
 }
 
 export function Loading() {
@@ -333,6 +398,20 @@ const styles = StyleSheet.create({
   },
   optionOn: { borderColor: color.gold },
   fill: { flex: 1 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  chip: {
+    minHeight: TOUCH,
+    minWidth: TOUCH,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: color.border,
+    borderRadius: 10,
+    paddingHorizontal: space.md,
+    backgroundColor: color.inset,
+  },
+  track: { height: 6, borderRadius: 3, backgroundColor: color.border, overflow: 'hidden' },
+  bar: { height: 6, backgroundColor: color.gold },
   fact: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
   factValue: { flexShrink: 1, textAlign: 'right' },
   center: {

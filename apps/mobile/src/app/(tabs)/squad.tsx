@@ -1,9 +1,11 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, SectionList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { playerNote } from '@/lib/format';
 import { api, useAction, useLoad } from '@/lib/game';
 import { canStart, LINEUP_SIZE, sameLineup, startersOf, toggleStarter } from '@/lib/lineup';
+import { openPanel } from '@/lib/open-panel';
 import type { Player, Squad } from '@/lib/types';
 import { Body, Button, Failure, Loading, Notice } from '@/ui/kit';
 import { color, columnWidth, font, space, TOUCH } from '@/ui/theme';
@@ -44,7 +46,8 @@ export default function SquadScreen() {
             <Notice text={error} />
             {changed ? null : <Notice tone="warn" text={data.lineupProblem} />}
             <Body small tone="muted">
-              Dotknij zawodnika, żeby dodać go do jedenastki albo z niej zdjąć.
+              Dotknij zawodnika, żeby dodać go do jedenastki albo z niej zdjąć. Ikona obok otwiera
+              jego kartę: kontrakt, trening, sprzedaż.
             </Body>
           </View>
         }
@@ -117,7 +120,7 @@ function PlayerRow({
     </Body>
   );
   const note = playerNote(player);
-  return (
+  const row = (
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked: on, disabled: locked }}
@@ -147,10 +150,33 @@ function PlayerRow({
       <Text style={[styles.mark, { color: on ? color.gold : color.border }]}>{on ? '●' : '○'}</Text>
     </Pressable>
   );
+  return (
+    <View style={{ flexDirection: 'row', gap: space.sm }}>
+      {row}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Karta zawodnika ${player.name}`}
+        onPress={() => openPanel('player', player.id)}
+        style={({ pressed }) => [styles.card, pressed && { opacity: 0.6 }]}
+      >
+        <Ionicons name="person-outline" size={20} color={color.gold} />
+      </Pressable>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
+  card: {
+    width: TOUCH,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: color.border,
+    borderRadius: 10,
+    backgroundColor: color.panel,
+  },
   row: {
+    flex: 1,
     minHeight: TOUCH,
     flexDirection: 'row',
     alignItems: 'center',

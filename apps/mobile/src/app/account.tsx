@@ -62,6 +62,9 @@ export default function AccountScreen() {
               onChangeText={setConfirm}
               autoCapitalize="characters"
               autoCorrect={false}
+              autoComplete="off"
+              importantForAutofill="no"
+              textContentType="none"
             />
             <Notice text={error} />
             <Button

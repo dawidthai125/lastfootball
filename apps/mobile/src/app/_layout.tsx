@@ -87,6 +87,9 @@ function Screens() {
       <Stack.Protected redirectTo={home} guard={step === 'ready'}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="match/[id]" options={{ title: 'Mecz' }} />
+        <Stack.Screen name="panel/[name]" options={{ title: '' }} />
+        <Stack.Screen name="tactics" options={{ title: 'Taktyka' }} />
+        <Stack.Screen name="look" options={{ title: 'Wygląd klubu' }} />
         <Stack.Screen name="rival/[id]" options={{ title: 'Klub rywala' }} />
         <Stack.Screen name="hidden-clubs" options={{ title: 'Ukryte kluby' }} />
         <Stack.Screen name="training" options={{ title: 'Trening' }} />
@@ -97,6 +100,9 @@ function Screens() {
       </Stack.Protected>
       <Stack.Protected redirectTo={home} guard={step === 'first_match'}>
         <Stack.Screen name="first-match" options={{ title: 'Pierwszy mecz' }} />
+      </Stack.Protected>
+      <Stack.Protected redirectTo={home} guard={step === 'first_match' || step === 'ready'}>
+        <Stack.Screen name="live/[id]" options={{ title: 'Mecz na żywo' }} />
       </Stack.Protected>
       <Stack.Protected redirectTo={home} guard={step !== undefined}>
         <Stack.Screen name="account" options={{ title: 'Konto' }} />
