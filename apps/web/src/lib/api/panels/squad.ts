@@ -27,6 +27,7 @@ import { resolveDressingConflict } from '@/lib/squad/dressing-room';
 import { emergencyNeed } from '@/lib/squad/emergency-junior';
 import { listClubPlayers } from '@/lib/squad/get-players';
 import { resolveIntlCallup } from '@/lib/squad/intl-callup';
+import { resolveSquadPlan } from '@/lib/squad/squad-plan';
 import { captainLabel, TALENTS } from '@/lib/squad/talents';
 import { playerStatusLabel } from '@/lib/squad/types';
 import { recordRows } from '@/lib/stats/record-rows';
@@ -437,7 +438,7 @@ export const seasonPanel: PanelLoader = async ({ club: first }) => {
 export const reportPanel: PanelLoader = async ({ club, supabase }) => {
   const fixtures = await ensureClubFixtures(club.id, { seasonPhase: club.seasonPhase });
   const league = fixtures.filter((f) => f.competition === 'league' && f.status === 'played');
-  const [allTotals, stored, perks, matches, history, human, bestMatch] = await Promise.all([
+  const [allTotals, stored, perks, matches, history, human, bestMatch, rows] = await Promise.all([
     loadPlayerTotals(club.id),
     loadStoredLines(
       club.id,
@@ -448,7 +449,9 @@ export const reportPanel: PanelLoader = async ({ club, supabase }) => {
     loadSeasonHistory(supabase, club.id),
     loadHumanAwards(club.id),
     loadBestMatch(club.id),
+    listClubPlayers(club.id),
   ]);
+  const plan = resolveSquadPlan(rows, club.seasonNumber);
   const squad = sumByPlayer((allTotals ?? []).filter((t) => t.season === club.seasonNumber));
   const hidden = (await listHiddenClubs(club.ownerId).catch(() => null)) ?? [];
   const mask = (text: string) =>
@@ -480,6 +483,21 @@ export const reportPanel: PanelLoader = async ({ club, supabase }) => {
           },
         ]
       : []),
+    {
+      title: 'Plan kadry',
+      text: plan.advice,
+      facts: [
+        ...plan.lines.map(
+          (l) =>
+            [
+              l.line,
+              `${l.count} zaw. · średnia ${l.skill} · wiek ${l.age} · najlepszy ${l.best}`,
+            ] as const,
+        ),
+        ['Umowa do końca sezonu', plan.ending],
+        ['Po sezonie osłabną z wiekiem', plan.fading],
+      ],
+    },
     {
       title: 'Twoi zawodnicy',
       empty: 'Gole i asysty pojawią się po najbliższym meczu.',
