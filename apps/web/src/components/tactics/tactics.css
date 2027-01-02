@@ -47,6 +47,10 @@
   color: var(--lf-color-text-muted);
 }
 
+.lf-tac__note a {
+  color: var(--lf-color-text-gold);
+}
+
 .lf-tac__off {
   color: var(--lf-color-status-warning, var(--lf-color-text-gold));
 }

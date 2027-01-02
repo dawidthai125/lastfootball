@@ -1,59 +1,40 @@
-/**
- * Static UI crops for Landing showcase — mirror real Hub / Live / XI chrome
- * with design tokens only (no game logic, no new illustrations).
- */
+import Image from 'next/image';
+
+/** Real screens of the game on a phone, taken on a test club. */
+const SCREENS = [
+  {
+    src: '/assets/landing/hub.webp',
+    caption: 'Gabinet',
+    alt: 'Gabinet menedżera z najbliższym meczem ligowym i zadaniami na tydzień',
+  },
+  {
+    src: '/assets/landing/tactics.webp',
+    caption: 'Taktyka',
+    alt: 'Ustawienie 4-4-2 na boisku i nastawienie na początek meczu',
+  },
+  {
+    src: '/assets/landing/look.webp',
+    caption: 'Wygląd klubu',
+    alt: 'Herb, koszulka i pary barw klubu do wyboru',
+  },
+] as const;
+
 export function LandingUiCrops() {
   return (
-    <div className="lf-landing__showcase-grid" aria-hidden>
-      <figure className="lf-landing__crop">
-        <figcaption className="lf-landing__crop-caption">Gabinet · sprawa dnia</figcaption>
-        <div className="lf-landing__crop-frame lf-landing__crop-frame--decision">
-          <p className="lf-landing__crop-eyebrow">Sprawa dnia</p>
-          <p className="lf-landing__crop-title">Kolejka 3 · vs FC Rivale</p>
-          <p className="lf-landing__crop-meta">Sobota · 18:00 · Dom</p>
-          <span className="lf-landing__crop-primary">Wejdź na mecz</span>
-        </div>
-      </figure>
-
-      <figure className="lf-landing__crop">
-        <figcaption className="lf-landing__crop-caption">Mecz · na żywo</figcaption>
-        <div className="lf-landing__crop-frame lf-landing__crop-frame--scorebug">
-          <div className="lf-landing__crop-live">
-            <span className="lf-landing__crop-live-dot" />
-            Na żywo
-          </div>
-          <div className="lf-landing__crop-scoreline">
-            <span>Twój klub</span>
-            <strong className="lf-landing__crop-score">1 – 0</strong>
-            <span>FC Rivale</span>
-          </div>
-          <div className="lf-landing__crop-minute">67′</div>
-        </div>
-      </figure>
-
-      <figure className="lf-landing__crop">
-        <figcaption className="lf-landing__crop-caption">Skład na mecz</figcaption>
-        <div className="lf-landing__crop-frame lf-landing__crop-frame--xi">
-          <div className="lf-landing__crop-pitch">
-            <span className="lf-landing__crop-slot" style={{ gridArea: 'gk' }}>
-              BR
-            </span>
-            <span className="lf-landing__crop-slot" style={{ gridArea: 'df1' }}>
-              ŚO
-            </span>
-            <span className="lf-landing__crop-slot" style={{ gridArea: 'df2' }}>
-              ŚO
-            </span>
-            <span className="lf-landing__crop-slot" style={{ gridArea: 'mf' }}>
-              ŚP
-            </span>
-            <span className="lf-landing__crop-slot" style={{ gridArea: 'fw' }}>
-              N
-            </span>
-          </div>
-          <p className="lf-landing__crop-xi-label">4-3-3 · gotowy do gry</p>
-        </div>
-      </figure>
+    <div className="lf-landing__showcase-grid">
+      {SCREENS.map((screen) => (
+        <figure key={screen.src} className="lf-landing__crop">
+          <figcaption className="lf-landing__crop-caption">{screen.caption}</figcaption>
+          <Image
+            src={screen.src}
+            alt={screen.alt}
+            width={780}
+            height={1560}
+            sizes="(max-width: 767px) 80vw, 320px"
+            className="lf-landing__screen"
+          />
+        </figure>
+      ))}
     </div>
   );
 }

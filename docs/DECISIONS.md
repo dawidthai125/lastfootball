@@ -1000,6 +1000,13 @@ Zawodnik w licytacji liczy się jak sprzedany (`auction_reserved`): sprzedaż do
 2. Pierwszy mecz zapisuje się przy ostatnim gwizdku, tak jak ligowy. „Dalej” tylko przechodzi dalej.
 3. Junior awaryjny (D160) wchodzi także przy pełnej kadrze 22.
 
+### D180 — Sklep na stronie i linki do aplikacji · Owner GO 2027-01-02
+
+1. Strona `/shop` pokazuje dodatki z `SHOP_PRODUCTS` i to, co konto już ma. Niczego nie sprzedaje i nie podaje cen: kupuje się tylko w aplikacji.
+2. Zablokowany herb, strój i barwy można na stronie przymierzyć, ale nie zapisać. Zapis dalej sprawdza serwer.
+3. Strona startowa pokazuje prawdziwe ekrany gry i prowadzi do obu sklepów. Telefon dostaje propozycję aplikacji zamiast instalacji strony (zmienia D167).
+4. `WAITING_FOR_APPLE` w `lib/app-stores.ts` opróżnić po przyjęciu 1.1.0 w App Store.
+
 ### D179 — Porównanie z rynku · Owner GO 2027-01-01
 
 Przy każdym zawodniku na rynku widać, czy wzmocni skład: jest lepszy od najlepszego na swojej pozycji, byłby zmiennikiem albo nie pomoże. Liczą się tylko seniorzy, którzy są w klubie. To tylko podpowiedź, nic nie zapisuje.

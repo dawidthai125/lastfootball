@@ -48,6 +48,7 @@ const PROTECTED_PREFIXES = [
   '/player',
   '/rankings',
   '/stats',
+  '/shop',
 ];
 
 function startsWithAny(pathname: string, prefixes: string[]): boolean {

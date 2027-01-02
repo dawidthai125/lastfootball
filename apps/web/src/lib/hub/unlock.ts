@@ -11,6 +11,7 @@ const EARLY_CLUB_OPEN = new Set([
   'messages',
   'achievements',
   'rankings',
+  'shop',
   'profile',
   'settings',
   'help',

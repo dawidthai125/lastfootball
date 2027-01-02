@@ -33,7 +33,7 @@ function lockCopy(dto: TrainingDto): string {
     case 'not_unlocked':
       return resolveNavLockReason('training', dto.playedCount);
     case 'already_trained_today':
-      return 'Dzisiejsza sesja już odbyta. Następna od 1:00, a w czasie letnim od 2:00.';
+      return 'Dzisiejsza sesja już odbyta. Następna po północy czasu polskiego.';
     case 'squad_unavailable':
       return 'Brak aktywnej kadry — trening niedostępny.';
     default:

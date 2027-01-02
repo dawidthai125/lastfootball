@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { Panel } from '@/components/ui/Panel';
 import { Table } from '@/components/ui/Table';
 import type { ReportLine, TeamReport } from '@/lib/stats/report';
@@ -11,8 +13,11 @@ export function TeamReportPanel({ report }: { report: TeamReport | null }) {
     return (
       <Panel title="Raport drużyny" flush>
         <p className={NOTE}>
-          Podział na dom i wyjazd, forma i udział zawodników w golach. Daje go „Menedżer Plus” w
-          aplikacji.
+          Podział na dom i wyjazd, forma i udział zawodników w golach. Daje go{' '}
+          <Link href="/shop" className="text-[var(--lf-gold)] underline">
+            Menedżer Plus
+          </Link>
+          .
         </p>
       </Panel>
     );
