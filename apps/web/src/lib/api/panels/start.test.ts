@@ -17,6 +17,7 @@ const base: StartInput = {
   rivalsBlocked: false,
   week: null,
   invite: null,
+  reminders: null,
   site: 'https://gra.test',
 };
 const section = (input: Partial<StartInput>, title: string) =>
@@ -78,6 +79,21 @@ describe('what to do now', () => {
       expect(section(input, title)?.items).toBeUndefined();
     }
     expect(section({ rivals: [] }, title)).toBeUndefined();
+  });
+
+  it('asks about reminders once, later only keeps the switch at the end', () => {
+    const title = 'Przypomnienia e-mail';
+    expect(section({}, title)).toBeUndefined();
+    expect(section({ reminders: 'ask' }, title)?.actions?.[0]).toMatchObject({
+      name: 'reminders',
+      fields: { mode: 'on' },
+      kind: 'primary',
+    });
+    expect(section({ reminders: 'on' }, title)?.actions?.[0]?.fields).toEqual({ mode: 'off' });
+    expect(startSections({ ...base, reminders: 'off' }).at(-1)).toMatchObject({
+      title,
+      actions: [{ fields: { mode: 'on' }, kind: 'secondary' }],
+    });
   });
 
   it('shares the invitation of the club', () => {

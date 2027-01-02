@@ -13,6 +13,7 @@ import {
 import { collectTaskReward } from '@/lib/board/actions';
 import { saveClubLook } from '@/lib/club/actions-look';
 import { formatMoney } from '@/lib/finance/format-money';
+import { setReminders } from '@/lib/notifications/actions-reminders';
 import { addScoutShortlist, removeScoutShortlist } from '@/lib/scouting/actions';
 import { buyScoutReport } from '@/lib/scouting/actions-report';
 import { createRivalChallenge } from '@/lib/rivals/actions';
@@ -369,6 +370,11 @@ export const ACTIONS: Readonly<Record<ActionName, ApiAction>> = {
     // The site ends this one with a redirect to the match. Here that is a success.
     run: act(createRivalChallenge),
     done: 'Wyzwanie gotowe. Mecz czeka na górze zakładki Mecze.',
+  },
+  reminders: {
+    fields: fields({ mode: z.enum(['on', 'off']) }),
+    run: act(setReminders),
+    done: 'Zapisano.',
   },
   'scout-report': { fields: player, run: act(buyScoutReport), done: 'Raport gotowy.' },
   'scout-add': { fields: player, run: act(addScoutShortlist), done: 'Dodano do obserwowanych.' },

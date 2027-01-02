@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (e-mail reminders in one tap, guide)
+
+- The hub asks once after the first match whether to send e-mail reminders, the phone API has the same switch, also in the installed versions · still off until the player turns them on · the guide ends with sign-up and store links · readable button on the terms, privacy and guide pages · true text about free seats on the invitation panel · no migration
+
 ### Changed (first match and line-up)
 
 - New club: the first match starts with one tap, the line-up is an optional stop · an injured or banned player in the line-up can be replaced with one tap in the phone app, also in the installed versions under the decisions · the next app version picks the best eleven too · no migration

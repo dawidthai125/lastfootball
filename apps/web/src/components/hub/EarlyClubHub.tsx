@@ -29,6 +29,7 @@ import { SEASON_GOAL_LABEL } from '@/lib/season/season-goal';
 import type { SeasonReportDto } from '@/lib/season/types';
 import { StarterPathPanel } from '@/components/starter/StarterPathPanel';
 import { WeekPanel } from '@/components/hub/WeekPanel';
+import { ReminderOffer } from '@/components/notifications/ReminderOffer';
 import { InstallHint } from '@/components/pwa/InstallHint';
 import type { WeekSummary } from '@/lib/hub/week-goals';
 import type { StarterPath } from '@/lib/starter/steps';
@@ -66,6 +67,7 @@ export function EarlyClubHub({
   dressingConflict = false,
   lineupBlocked = false,
   intlCallup = false,
+  reminderText = null,
 }: {
   club: ClubDto;
   nextFixture?: FixtureDto | null;
@@ -107,6 +109,8 @@ export function EarlyClubHub({
   dressingConflict?: boolean;
   /** Pending intl call-up → Daily Goal /messages. */
   intlCallup?: boolean;
+  /** Set when the manager has not chosen yet about e-mail reminders (D183). */
+  reminderText?: string | null;
 }) {
   const phase = resolveHubPhase(club, { hasFixtures });
   const session = resolveHubSession(phase, nextFixture, lastPlayedFixture);
@@ -241,6 +245,7 @@ export function EarlyClubHub({
 
       {starterPath ? <StarterPathPanel path={starterPath} /> : null}
       {!starterPath && week ? <WeekPanel week={week} /> : null}
+      {reminderText ? <ReminderOffer text={reminderText} /> : null}
       <InstallHint />
 
       <div className="lf-hub__body">

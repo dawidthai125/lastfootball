@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { LandingCta } from '@/components/landing/LandingCta';
 import { ContactLink, LegalPage, LegalSection } from '@/components/legal/LegalPage';
+import { StoreLinks } from '@/components/shop/StoreLinks';
 import { formatMoney } from '@/lib/finance/format-money';
 import { ECONOMY_THIN } from '@/lib/finance/types';
 import {
@@ -15,15 +17,27 @@ import { TRANSFER_WINDOWS } from '@/lib/transfers/window';
 import { TRANSFERS_THIN } from '@/lib/transfers/types';
 
 export const metadata: Metadata = {
-  title: 'Jak grać',
+  title: { absolute: 'Jak grać w Last Football: poradnik menedżera piłkarskiego' },
   alternates: { canonical: '/jak-grac' },
-  description: 'Krótki przewodnik po Last Football: mecz, skład, pieniądze, liga i rywale.',
+  description:
+    'Jak prowadzić klub w darmowym menedżerze piłkarskim online: mecz na żywo, skład, trening, transfery, pieniądze, liga i mecze z innymi graczami.',
 };
 
 /** Help for new players. Numbers come from the rules, so they cannot drift. */
 export default function HelpPage() {
   return (
-    <LegalPage title="Jak grać">
+    <LegalPage
+      title="Jak grać"
+      actions={
+        <>
+          <p>Gra jest darmowa. Pierwszy mecz zagrasz od razu po założeniu klubu.</p>
+          <LandingCta href="/register" variant="primary">
+            Załóż klub
+          </LandingCta>
+          <StoreLinks className="lf-legal__stores" />
+        </>
+      }
+    >
       <LegalSection title="W skrócie">
         <p>
           Prowadzisz klub od IV ligi w górę. Codziennie grasz jeden mecz ligowy albo pucharowy i

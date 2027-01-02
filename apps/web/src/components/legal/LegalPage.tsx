@@ -9,17 +9,22 @@ import './legal.css';
 export function LegalPage({
   title,
   children,
+  actions,
 }: {
   readonly title: string;
   readonly children: ReactNode;
+  /** Instead of the way back to the front page. */
+  readonly actions?: ReactNode;
 }) {
   return (
     <article className="lf-legal">
       <h1>{title}</h1>
       {children}
-      <LandingCta href="/" variant="primary">
-        Wróć
-      </LandingCta>
+      {actions ?? (
+        <LandingCta href="/" variant="primary">
+          Wróć
+        </LandingCta>
+      )}
     </article>
   );
 }

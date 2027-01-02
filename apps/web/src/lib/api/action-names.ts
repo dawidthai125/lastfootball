@@ -50,6 +50,7 @@ export const ACTION_NAMES = [
   'look',
   'starter-reward',
   'challenge',
+  'reminders',
 ] as const;
 
 export type ActionName = (typeof ACTION_NAMES)[number];
