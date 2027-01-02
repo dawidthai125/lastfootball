@@ -37,6 +37,9 @@ export type StartInput = {
   readonly site: string;
 };
 
+const pageOf = (id: StarterPath['steps'][number]['id']) =>
+  id === 'training' ? 'training' : id === 'intake' ? 'academy' : 'match';
+
 function starterSection(path: StarterPath, matchDone: boolean): PanelSection {
   const later = (id: string) => matchDone && id.startsWith('match-');
   const played = path.steps.filter((s) => s.id.startsWith('match-') && s.done).length;
@@ -56,6 +59,7 @@ function starterSection(path: StarterPath, matchDone: boolean): PanelSection {
       title: step.label,
       detail: PHONE_WHY[step.id] ?? step.why,
       ...(badge ? { badge } : {}),
+      ...(step.id === now?.id ? { page: pageOf(step.id) } : {}),
     };
   });
   return {

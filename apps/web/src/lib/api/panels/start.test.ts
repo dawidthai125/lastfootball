@@ -39,6 +39,15 @@ describe('what to do now', () => {
     expect(badges({ path: path(2), matchDone: true }).training).toBe('Teraz');
   });
 
+  it('opens the page of the step for today, and only that one', () => {
+    const pages = (input: Partial<StartInput>) =>
+      (section(input, 'Pierwsze kroki')?.items ?? []).flatMap((i) => (i.page ? [i.page] : []));
+    expect(pages({ path: path(0) })).toEqual(['match']);
+    expect(pages({ path: path(1), matchDone: true })).toEqual(['academy']);
+    expect(pages({ path: path(2), matchDone: true })).toEqual(['training']);
+    expect(pages({ path: path(2, true, true), matchDone: true })).toEqual([]);
+  });
+
   it('gives the reward only after all steps', () => {
     expect(section({ path: path(2, true, true) }, 'Pierwsze kroki')?.actions).toBeUndefined();
     expect(section({ path: path(3, true, true) }, 'Pierwsze kroki')?.actions?.[0]?.name).toBe(

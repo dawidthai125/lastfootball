@@ -129,6 +129,12 @@ async function backend(input: RequestInfo | URL, init?: RequestInit): Promise<Re
     }
     // The shared count does not answer here, so the one in memory is tested.
     if (url.pathname.endsWith('/rpc/take_login_slot')) return reply({ code: 'PGRST202' }, 404);
+    if (url.pathname.endsWith('/rpc/list_rival_clubs')) {
+      return reply([{ id: BOREK_CLUB, name: 'Borek FC', short_name: 'BOR' }]);
+    }
+    if (url.pathname.endsWith('/fixtures') && request.method === 'POST') {
+      return reply({ id: ids(7) }, 201);
+    }
     if (url.pathname.endsWith('/rpc/apply_match_development')) return reply({ ok: true });
     return new Response(null, { status: 204 });
   }
@@ -725,6 +731,23 @@ describe('api/v1 panels and actions', () => {
       expect([name, (await call(act, { token: ANNA, name, body })).status]).toEqual([name, 400]);
     }
     expect(state.writes).toEqual([]);
+  });
+
+  it('challenges a club of another player, and no other club', async () => {
+    const send = (rivalId: string) =>
+      call(act, { token: ANNA, name: 'challenge', body: { rivalId } });
+    expect((await send(ANNA_CLUB)).status).toBe(422);
+    expect((await send(ids(9))).status).toBe(422);
+    expect(state.writes.filter((w) => /fixtures|rival_challenges/.test(w))).toEqual([]);
+    const done = await send(BOREK_CLUB);
+    expect([done.status, done.body.data?.message]).toEqual([
+      200,
+      'Wyzwanie gotowe. Mecz czeka na górze zakładki Mecze.',
+    ]);
+    expect(state.writes.filter((w) => /fixtures|rival_challenges/.test(w))).toEqual([
+      'POST /rest/v1/fixtures',
+      'POST /rest/v1/rival_challenges',
+    ]);
   });
 
   it('does not touch a player of another club', async () => {

@@ -167,6 +167,7 @@ export type PanelItem = {
   readonly detail?: string;
   readonly badge?: string;
   readonly playerId?: string;
+  readonly page?: string;
   readonly actions?: readonly PanelAction[];
 };
 
