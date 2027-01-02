@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { getPostAuthPath, sanitizeNextPath } from '@/lib/auth/session';
+import { siteUrl } from '@/lib/auth/site-url';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -8,7 +9,7 @@ import { createClient } from '@/lib/supabase/server';
  * Configured redirect: /auth/callback
  */
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
   const code = searchParams.get('code');
   const nextParam = searchParams.get('next');
 
@@ -19,18 +20,18 @@ export async function GET(request: Request) {
     if (!error && data.user) {
       const next = sanitizeNextPath(nextParam, '/hub');
       if (next === '/reset-password' || next.startsWith('/reset-password?')) {
-        return NextResponse.redirect(new URL('/reset-password', origin));
+        return NextResponse.redirect(siteUrl('/reset-password', request));
       }
       const fallback = await getPostAuthPath(data.user.id);
       const safeNext = sanitizeNextPath(nextParam, fallback);
       if (safeNext.startsWith('/auth/email-confirmed')) {
-        return NextResponse.redirect(new URL(safeNext, origin));
+        return NextResponse.redirect(siteUrl(safeNext, request));
       }
       const destination =
         fallback === '/welcome' || fallback === '/onboarding/first-match' ? fallback : safeNext;
-      return NextResponse.redirect(new URL(destination, origin));
+      return NextResponse.redirect(siteUrl(destination, request));
     }
   }
 
-  return NextResponse.redirect(new URL('/login?error=auth_callback', origin));
+  return NextResponse.redirect(siteUrl('/login?error=auth_callback', request));
 }

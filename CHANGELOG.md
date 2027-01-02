@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed (links from e-mails and invitations)
+
+- Invitation links and the links from e-mails led to the inner address of the server instead of the site · redirects now use the public address · no migration
+
 ### Added (what to do now, phone app)
 
 - Phone API: first steps with their reward, one challenge a day to a club of another player, goals of the week and the invitation · they come under the decisions, so the apps already installed show them too · when the league is done for today, an open challenge is the next match · the next app version shows them on its first screen and shares the invitation · no migration
