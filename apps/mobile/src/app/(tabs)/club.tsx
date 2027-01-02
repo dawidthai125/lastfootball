@@ -5,10 +5,11 @@ import { View } from 'react-native';
 import { money } from '@/lib/format';
 import { useClub, useGame, useLoad } from '@/lib/game';
 import { openPanel } from '@/lib/open-panel';
-import type { Matches } from '@/lib/types';
+import type { Matches, Panel } from '@/lib/types';
 import { useShop } from '@/shop/context';
 import { Body, Button, Card, Crest, Fact, Heading, Notice, Page } from '@/ui/kit';
 import { MatchSides, RivalButton } from '@/ui/match-card';
+import { Sections, usePanelActions } from '@/ui/panel-sections';
 import { color, TAB_EDGES } from '@/ui/theme';
 
 export default function ClubScreen() {
@@ -16,6 +17,10 @@ export default function ClubScreen() {
   const { me, refresh } = useGame();
   const { shop } = useShop();
   const { data, error, loading, reload } = useLoad<Matches>('/matches');
+  const start = useLoad<Panel>('/panels/start');
+  const { doing, reply } = usePanelActions(() =>
+    Promise.all([reload(), start.reload(), refresh()]),
+  );
   if (!club || !me) return null;
   const next = data?.matches.find((m) => m.id === data.nextMatchId);
   const supporter = shop?.products.some((p) => p.id === 'supporter_badge' && p.owned) === true;
@@ -26,8 +31,10 @@ export default function ClubScreen() {
       onRefresh={() => {
         void refresh();
         void reload();
+        void start.reload();
       }}
-      refreshing={loading && data !== null}
+      refreshing={loading && data !== null && !doing.busy}
+      footer={reply}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         <Crest id={club.crestTemplateId} drawn={club.crestSvg} size={72} />
@@ -76,6 +83,8 @@ export default function ClubScreen() {
           <Button label="Decyzje i nowy sezon" onPress={() => openPanel('season')} />
         </Card>
       ) : null}
+      {/* Steps, a challenge and the invitation. Without them the rest of the screen still works. */}
+      <Sections sections={start.data?.sections ?? []} doing={doing} part={3} />
       <Card title="Finanse">
         <Fact label="Kasa klubu" value={money(club.cashBalance)} />
       </Card>

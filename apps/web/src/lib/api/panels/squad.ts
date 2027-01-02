@@ -1,4 +1,5 @@
 import { loadSeasonHistory } from '@/lib/board/store';
+import { loadStartSections } from '@/lib/api/panels/start';
 import type { PanelAction, PanelLoader, PanelSection } from '@/lib/api/panels/types';
 import { formatMoney } from '@/lib/finance/format-money';
 import {
@@ -297,7 +298,7 @@ export const playerPanel: PanelLoader = async ({ club, query, supabase }) => {
 };
 
 /** The end of a season, and everything in the team that waits for a decision. */
-export const seasonPanel: PanelLoader = async ({ club: first }) => {
+export const seasonPanel: PanelLoader = async ({ club: first, supabase, hidden }) => {
   let club = first;
   const fixtures = await ensureClubFixtures(club.id, { seasonPhase: club.seasonPhase });
   if (club.seasonPhase === 'in_season' && (await closeSeasonIfComplete(club.id, fixtures))) {
@@ -432,6 +433,8 @@ export const seasonPanel: PanelLoader = async ({ club: first }) => {
   if (!sections.length) {
     sections.push({ text: 'Nic teraz nie czeka na twoją decyzję.' });
   }
+  // The versions already on the phones open this page from the first screen.
+  sections.push(...(await loadStartSections({ club, fixtures, supabase, hidden })));
   return { title: 'Decyzje', sections };
 };
 

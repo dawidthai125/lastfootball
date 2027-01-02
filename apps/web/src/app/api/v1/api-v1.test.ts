@@ -611,6 +611,54 @@ describe('api/v1 steps', () => {
   });
 });
 
+describe('api/v1 second match of the day', () => {
+  const CHALLENGE = ids(7);
+  const list = async () =>
+    (await call(readMatches, { token: ANNA })).body.data as unknown as {
+      matches: { id: string }[];
+      nextMatchId: string | null;
+      nextMatchBlock: string | null;
+    };
+  beforeEach(() => {
+    state.tables.clubs![0]!.season_phase = 'in_season';
+    state.tables.fixtures!.push({
+      ...fixture(CHALLENGE, ANNA_CLUB),
+      matchday: 201,
+      competition: 'challenge',
+      opponent_club_id: BOREK_CLUB,
+    });
+  });
+
+  it('puts an open challenge on top, and the league match stays the next one', async () => {
+    const data = await list();
+    expect(data.matches[0]!.id).toBe(CHALLENGE);
+    expect(data.matches.filter((m) => m.id === CHALLENGE)).toHaveLength(1);
+    expect(data.nextMatchId).toBe(ANNA_MATCH);
+  });
+
+  it('offers the challenge when the league is done for today', async () => {
+    const played = { status: 'played', home_score: 1, away_score: 0 };
+    state.tables.fixtures!.push({
+      ...fixture(ids(8), ANNA_CLUB),
+      ...played,
+      matchday: 2,
+      played_at: new Date().toISOString(),
+    });
+    expect(await list()).toMatchObject({ nextMatchId: CHALLENGE, nextMatchBlock: null });
+    state.tables.fixtures!.push({
+      ...fixture(ids(9), ANNA_CLUB),
+      ...played,
+      matchday: 202,
+      competition: 'challenge',
+      opponent_club_id: BOREK_CLUB,
+      played_at: new Date().toISOString(),
+    });
+    const done = await list();
+    expect(done.nextMatchId).toBe(ANNA_MATCH);
+    expect(done.nextMatchBlock).toMatch(/od jutra/);
+  });
+});
+
 describe('api/v1 panels and actions', () => {
   const panel = async (name: string, query = '') =>
     (await call(readPanel, { token: ANNA, name, query })).body.data as unknown as Panel;

@@ -47,6 +47,8 @@ export const ACTION_NAMES = [
   'scout-remove',
   'tactic',
   'look',
+  'starter-reward',
+  'challenge',
 ] as const;
 
 export type ActionName = (typeof ACTION_NAMES)[number];
