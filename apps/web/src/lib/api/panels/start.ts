@@ -10,6 +10,11 @@ import type { FixtureDto } from '@/lib/fixtures/types';
 import { resolveWeekSummary, type WeekSummary } from '@/lib/hub/week-goals';
 import { invitePath } from '@/lib/invites/code';
 import { loadInvite, type InviteInfo } from '@/lib/invites/store';
+import {
+  loadReminderState,
+  REMINDERS_TEXT,
+  type ReminderState,
+} from '@/lib/notifications/reminders';
 import { listRivalClubs, type RivalClub } from '@/lib/rivals/actions';
 import { listClubPlayers } from '@/lib/squad/get-players';
 import { repairableProblem } from '@/lib/squad/lineup-problem';
@@ -38,6 +43,8 @@ export type StartInput = {
   readonly rivalsBlocked: boolean;
   readonly week: WeekSummary | null;
   readonly invite: InviteInfo | null;
+  /** E-mail reminders. Null when they cannot be switched on. */
+  readonly reminders: ReminderState | null;
   readonly site: string;
 };
 
@@ -136,6 +143,22 @@ function inviteSection(invite: InviteInfo, site: string): PanelSection {
   };
 }
 
+function reminderSection(state: ReminderState): PanelSection {
+  const on = state === 'on';
+  return {
+    title: 'Przypomnienia e-mail',
+    text: on ? 'Włączone. Dostajesz najwyżej dwa dziennie.' : REMINDERS_TEXT,
+    actions: [
+      {
+        label: on ? 'Wyłącz przypomnienia' : 'Włącz przypomnienia',
+        name: 'reminders' as const,
+        fields: { mode: on ? 'off' : 'on' },
+        kind: state === 'ask' ? ('primary' as const) : ('secondary' as const),
+      },
+    ],
+  };
+}
+
 /** What to do now. Used by the phone on its first screen and under the decisions. Pure. */
 export function startSections(input: StartInput): PanelSection[] {
   const challenge = challengeSection(input);
@@ -169,7 +192,9 @@ export function startSections(input: StartInput): PanelSection[] {
           },
         ]
       : []),
+    ...(input.reminders === 'ask' ? [reminderSection('ask')] : []),
     ...(input.invite ? [inviteSection(input.invite, input.site)] : []),
+    ...(input.reminders && input.reminders !== 'ask' ? [reminderSection(input.reminders)] : []),
   ];
 }
 
@@ -182,13 +207,14 @@ export async function loadStartSections(call: {
   const { club, fixtures, supabase, hidden } = call;
   const now = new Date();
   const playing = club.seasonPhase === 'in_season';
-  const [progress, last, gate, rivals, invite, rows] = await Promise.all([
+  const [progress, last, gate, rivals, invite, rows, reminders] = await Promise.all([
     playing && club.seasonNumber <= 2 ? loadStarterProgress(club.id) : null,
     lastPlayedOf(supabase, club.id, fixtures),
     loadEmailGate(club.ownerId),
     listRivalClubs(),
     loadInvite(club.id),
     playing ? listClubPlayers(club.id) : [],
+    loadReminderState(club.ownerId),
   ]);
   return startSections({
     path: resolveStarterPath(progress),
@@ -200,6 +226,7 @@ export async function loadStartSections(call: {
     rivalsBlocked: gate.rivalsBlocked,
     week: playing ? resolveWeekSummary(fixtures, now) : null,
     invite,
+    reminders,
     site: env.appUrl ?? SITE,
   });
 }

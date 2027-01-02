@@ -46,10 +46,14 @@
   margin-bottom: var(--lf-space-2);
 }
 
-.lf-legal a {
+.lf-legal a:not(.lf-landing__cta) {
   color: var(--lf-color-text-gold);
 }
 
 .lf-legal section:last-of-type {
   margin-bottom: var(--lf-space-5);
+}
+
+.lf-legal .lf-legal__stores {
+  margin-top: var(--lf-space-4);
 }

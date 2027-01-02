@@ -1018,6 +1018,12 @@ Zawodnik w licytacji liczy się jak sprzedany (`auction_reserved`): sprzedaż do
 - Nowy klub wchodzi do pierwszego meczu jednym przyciskiem. Skład można najpierw obejrzeć, ale nie trzeba. Tunel i zapowiedź są dalej dostępne z ekranu przed meczem.
 - Gdy w jedenastce jest ktoś, kto nie może grać, telefon proponuje „Popraw skład”. To te same reguły co przycisk na stronie: zmienia się tylko niedostępnych. Nic nie zmienia się bez dotknięcia.
 
+### D183 — Przypomnienia jednym dotknięciem · Owner GO 2027-01-02
+
+- Przypomnienia e-mail z D132 dalej są domyślnie wyłączone. Po pierwszym meczu strona pyta o nie raz, a „Nie, dziękuję” zamyka pytanie na stałe. Telefon ma ten sam przełącznik pod „Co teraz”.
+- Pytamy tylko konta z adresem potwierdzonym linkiem. „Włącz” włącza wszystkie cztery rodzaje, „Wyłącz” zatrzymuje e-maile. Pojedyncze rodzaje i zasady wysyłki bez zmian.
+- Poradnik `/jak-grac` kończy się przyciskiem „Załóż klub” i linkami do sklepów.
+
 ### D179 — Porównanie z rynku · Owner GO 2027-01-01
 
 Przy każdym zawodniku na rynku widać, czy wzmocni skład: jest lepszy od najlepszego na swojej pozycji, byłby zmiennikiem albo nie pomoże. Liczą się tylko seniorzy, którzy są w klubie. To tylko podpowiedź, nic nie zapisuje.

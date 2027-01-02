@@ -42,7 +42,7 @@ export function InvitePanel({
       </p>
       <p style={{ margin: '0 0 var(--lf-space-2)' }}>
         {freeSeats === null
-          ? 'Twoja Liga ludzi już gra. Znajomi zagrają z Tobą w wyzwaniach, a w lidze zmieszczą się od następnego sezonu.'
+          ? 'W Lidze ludzi nie masz teraz wolnego miejsca dla znajomych. Zagrają z Tobą w wyzwaniach.'
           : `Wolnych miejsc w Twojej lidze: ${freeSeats}.`}
       </p>
       <p

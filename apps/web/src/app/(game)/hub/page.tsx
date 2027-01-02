@@ -13,6 +13,7 @@ import { staffPay } from '@/lib/training/staff';
 import { filterSeniorPlayers } from '@/lib/squad/types';
 import { validateStartingXi } from '@/lib/squad/validate-starting-xi';
 import { resolveStarterPath } from '@/lib/starter/steps';
+import { loadReminderState, REMINDERS_TEXT } from '@/lib/notifications/reminders';
 import { loadStarterProgress } from '@/lib/starter/store';
 import { contractPreview } from '@/lib/season/contract-expiry';
 import { createClient } from '@/lib/supabase/server';
@@ -182,6 +183,8 @@ export default async function HubPage() {
     playedCount: leaguePlayedCount,
   });
 
+  const askReminders = leaguePlayedCount > 0 && (await loadReminderState(club.ownerId)) === 'ask';
+
   const unfinished = await findUnfinishedMatch(club.id, fixtures);
 
   return (
@@ -212,6 +215,7 @@ export default async function HubPage() {
         lineupBlocked={lineupBlocked}
         dressingConflict={dressingConflict}
         intlCallup={intlCallup}
+        reminderText={askReminders ? REMINDERS_TEXT : null}
       />
     </>
   );
