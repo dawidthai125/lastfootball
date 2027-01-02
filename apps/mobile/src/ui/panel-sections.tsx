@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Share, StyleSheet, View } from 'react-native';
 
@@ -67,6 +68,13 @@ export function Sections({
   ));
 }
 
+/** Pages that a line can open. A name from a newer server is skipped. */
+const PAGES: Readonly<Record<string, () => void>> = {
+  match: () => router.navigate('/matches'),
+  training: () => router.push('/training'),
+  academy: () => openPanel('academy'),
+};
+
 const send = ({ message, url }: NonNullable<PanelSection['share']>) =>
   // Android has no separate field for the address.
   void Share.share({ message: `${message} ${url}` }).catch(() => undefined);
@@ -106,6 +114,7 @@ function Item({ item, doing, always }: { item: PanelItem; doing: Doing; always: 
   const [open, setOpen] = useState(false);
   const { playerId } = item;
   const actions = item.actions ?? [];
+  const goTo = item.page ? PAGES[item.page] : undefined;
   const folds = !always && (actions.length > 0 || playerId !== undefined);
   const unfolded = always || open;
   return (
@@ -142,6 +151,7 @@ function Item({ item, doing, always }: { item: PanelItem; doing: Doing; always: 
           />
         ) : null}
       </Pressable>
+      {goTo ? <Button label="Przejdź" onPress={goTo} /> : null}
       {unfolded ? (
         <>
           <Actions actions={actions} doing={doing} />

@@ -30,6 +30,8 @@ export type PanelItem = {
   readonly badge?: string;
   /** Opens the card of an own player. */
   readonly playerId?: string;
+  /** Opens a page of the app. Older versions of the app skip it. */
+  readonly page?: 'match' | 'training' | 'academy';
   readonly actions?: readonly PanelAction[];
 };
 

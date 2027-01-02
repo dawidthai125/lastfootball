@@ -69,6 +69,7 @@ export default function ClubScreen() {
           <RivalButton match={next} />
           {data?.nextMatchBlock ? <Notice tone="warn" text={data.nextMatchBlock} /> : null}
           <Button
+            kind={data?.nextMatchBlock ? 'secondary' : 'primary'}
             label="Przejdź do meczu"
             onPress={() => router.push({ pathname: '/match/[id]', params: { id: next.id } })}
           />
