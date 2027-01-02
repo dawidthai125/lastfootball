@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (first match and line-up)
+
+- New club: the first match starts with one tap, the line-up is an optional stop · an injured or banned player in the line-up can be replaced with one tap in the phone app, also in the installed versions under the decisions · the next app version picks the best eleven too · no migration
+
 ### Fixed (links from e-mails and invitations)
 
 - Invitation links and the links from e-mails led to the inner address of the server instead of the site · redirects now use the public address · no migration

@@ -9,6 +9,7 @@ const path = (played: number, trained = false, intake = false) =>
   resolveStarterPath({ played, trained, intake, claimed: false });
 const base: StartInput = {
   path: null,
+  lineup: null,
   matchDone: false,
   challengeDone: false,
   rivals: [{ id: 'r-1', name: 'Borek FC', shortName: 'BOR' }],
@@ -37,6 +38,14 @@ describe('what to do now', () => {
       'match-3': null,
     });
     expect(badges({ path: path(2), matchDone: true }).training).toBe('Teraz');
+  });
+
+  it('offers to repair a line-up that may not play, before anything else', () => {
+    expect(startSections({ ...base, lineup: 'Powód.' })[0]?.actions?.[0]).toMatchObject({
+      name: 'lineup',
+      fields: { mode: 'repair' },
+    });
+    expect(section({}, 'Skład wymaga zmiany')).toBeUndefined();
   });
 
   it('opens the page of the step for today, and only that one', () => {

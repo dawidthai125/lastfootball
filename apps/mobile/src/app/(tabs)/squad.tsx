@@ -49,6 +49,22 @@ export default function SquadScreen() {
               Dotknij zawodnika, żeby dodać go do jedenastki albo z niej zdjąć. Ikona obok otwiera
               jego kartę: kontrakt, trening, sprzedaż.
             </Body>
+            {changed ? null : (
+              <>
+                <Notice text={saveError} />
+                <Button
+                  kind="secondary"
+                  label="Ustaw najlepszy skład"
+                  busy={busy}
+                  onPress={() =>
+                    void run(async () => {
+                      await api.post('/actions/lineup', { mode: 'best' });
+                      await reload();
+                    })
+                  }
+                />
+              </>
+            )}
           </View>
         }
         renderSectionHeader={({ section }) => (

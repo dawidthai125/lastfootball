@@ -19,6 +19,7 @@ export const ACTION_NAMES = [
   'set-piece',
   'shirt-number',
   'emergency-junior',
+  'lineup',
   'dressing-room',
   'callup',
   'next-season',

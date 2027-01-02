@@ -19,6 +19,7 @@ import { createRivalChallenge } from '@/lib/rivals/actions';
 import { confirmStartNextSeason } from '@/lib/season/confirm-start-next-season';
 import { acceptSponsorRenewal, claimSponsorBonus } from '@/lib/sponsors/actions';
 import { claimStarterReward } from '@/lib/starter/actions';
+import { autoLineup } from '@/lib/squad/actions-auto-lineup';
 import { setClubCaptain } from '@/lib/squad/actions-captain';
 import { saveContractTalk } from '@/lib/squad/actions-contract';
 import { settleDressingConflict } from '@/lib/squad/actions-dressing-room';
@@ -254,6 +255,11 @@ export const ACTIONS: Readonly<Record<ActionName, ApiAction>> = {
     fields: none,
     run: async () => (await callEmergencyJunior()) as Result,
     done: (r) => (typeof r.name === 'string' ? `Do kadry dołącza ${r.name}.` : 'Junior dołączył.'),
+  },
+  lineup: {
+    fields: fields({ mode: z.enum(['repair', 'best']) }),
+    run: act(autoLineup),
+    done: 'Skład zapisany.',
   },
   'dressing-room': {
     fields: fields({ intent: z.enum(['mediate', 'ignore']) }),
