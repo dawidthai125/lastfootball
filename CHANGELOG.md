@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (shop page and store links)
+
+- Page `/shop` with the add-ons and what the account has · locked crests, shirts and colours can be tried on · links to Google Play and App Store on the landing page, in the shop and on phones in the hub · real game screens on the landing page · `robots.txt`, `sitemap.xml`, canonical address and search data · help gives midnight as the start of the training day · no migration
+
 ### Added (MOBILE-APP-01, sign-in)
 
 - Phone app: sign-in and sign-up with Apple and Google · an account without a password is deleted after the same confirmation · version 1.0.1, Android version code 8

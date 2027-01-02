@@ -17,6 +17,7 @@ import { roleLabel } from '@/lib/match/role-label';
 import { saveTactic } from '@/lib/tactics/actions';
 import {
   MENTALITIES,
+  PLUS_TACTIC_SLOTS,
   TACTIC_NAME_MAX,
   type ClubTactic,
   type SavedTactic,
@@ -199,6 +200,11 @@ export function TacticsView({
         </h2>
         {saved.length === 0 ? (
           <p className="lf-tac__note">Zapisz ustawienia pod nazwą, żeby szybko do nich wrócić.</p>
+        ) : null}
+        {slots < PLUS_TACTIC_SLOTS ? (
+          <p className="lf-tac__note">
+            <Link href="/shop">Menedżer Plus</Link> daje {PLUS_TACTIC_SLOTS} miejsc na taktyki.
+          </p>
         ) : null}
         <ul className="lf-tac__list">
           {saved.map((item) => (

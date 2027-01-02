@@ -6,6 +6,7 @@ import { LandingCta } from '@/components/landing/LandingCta';
 import { LandingHeroCtas } from '@/components/landing/LandingHeroCtas';
 import { LandingScorebugCrop, LandingUiCrops } from '@/components/landing/LandingUiCrops';
 import { StorySection } from '@/components/landing/StorySection';
+import { StoreLinks } from '@/components/shop/StoreLinks';
 
 /**
  * Public Landing — LFE-LANDING-01 (UI P0 marketing home).
@@ -38,6 +39,11 @@ export function LandingPage() {
             wracasz z wynikiem, który należy do Ciebie.
           </p>
           <LandingHeroCtas />
+          <p className="lf-landing__facts">
+            Gra jest darmowa i nie ma w niej reklam. Dodatki zmieniają tylko wygląd i wygodę, nigdy
+            wynik meczu.
+          </p>
+          <StoreLinks />
         </div>
       </section>
 
@@ -128,7 +134,7 @@ export function LandingPage() {
             Tak wygląda gra
           </h2>
           <p className="lf-landing__story-body">
-            Gabinet, wynik na żywo i skład — te same ekrany, które zobaczysz po założeniu klubu.
+            Ekrany prosto z gry: najbliższy mecz, taktyka i wygląd klubu.
           </p>
         </div>
         <LandingUiCrops />
@@ -145,6 +151,7 @@ export function LandingPage() {
             Załóż klub
           </LandingCta>
         </div>
+        <StoreLinks className="lf-landing__close-stores" />
       </section>
 
       {/* 9 — Footer */}

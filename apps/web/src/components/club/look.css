@@ -37,9 +37,20 @@
   background: var(--lf-color-gold-soft);
 }
 
-.lf-look__item:disabled {
-  opacity: 0.45;
-  cursor: default;
+.lf-look__item[data-locked] > :not(.lf-look__tag) {
+  opacity: 0.6;
+}
+
+.lf-look__tag {
+  font-size: var(--lf-type-label);
+  color: var(--lf-color-text-gold);
+}
+
+.lf-look__shop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
 }
 
 .lf-look__item img {

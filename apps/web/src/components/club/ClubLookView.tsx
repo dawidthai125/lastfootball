@@ -1,6 +1,7 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element -- drawn in the browser from the chosen colours */
+import Link from 'next/link';
 import { useActionState, useState } from 'react';
 
 import { StateBanner } from '@/components/ui';
@@ -32,6 +33,20 @@ export function ClubLookView({ club, perks }: { club: ClubDto; perks: OwnerPerks
   };
   const open = (pack: 'crest_pack' | 'kit_pack' | null) =>
     pack === null || (pack === 'crest_pack' ? perks.crestPack : perks.kitPack);
+  // A locked look may be tried on. It is saved only with its pack.
+  const packOf = (
+    list: readonly { id: string; pack: 'crest_pack' | 'kit_pack' | null }[],
+    id: string,
+  ) => list.find((item) => item.id === id)?.pack ?? null;
+  const locked = [
+    crest !== club.crestTemplateId && !open(packOf(LOOK_OPTIONS.crests, crest))
+      ? 'Paczka herbów'
+      : null,
+    (colors !== startColors && !open(packOf(LOOK_OPTIONS.colors, colors))) ||
+    (kit !== (club.kitPattern ?? 'plain') && !open(packOf(LOOK_OPTIONS.kits, kit)))
+      ? 'Barwy i stroje'
+      : null,
+  ].filter((name) => name !== null);
   const crestUrl = (id: string) =>
     isCrestPattern(id)
       ? svgUrl(crestSvg(id, pair.primary, pair.secondary, club.shortName))
@@ -65,7 +80,7 @@ export function ClubLookView({ club, perks }: { club: ClubDto; perks: OwnerPerks
               type="button"
               className="lf-look__item"
               aria-pressed={colors === c.id}
-              disabled={!open(c.pack) && colors !== c.id}
+              data-locked={!open(c.pack) || undefined}
               onClick={() => setColors(c.id)}
             >
               <span className="lf-look__pair" aria-hidden>
@@ -73,6 +88,7 @@ export function ClubLookView({ club, perks }: { club: ClubDto; perks: OwnerPerks
                 <span style={{ background: c.secondary }} />
               </span>
               {c.label}
+              {open(c.pack) ? null : <span className="lf-look__tag">Paczka</span>}
             </button>
           ))}
         </div>
@@ -89,16 +105,20 @@ export function ClubLookView({ club, perks }: { club: ClubDto; perks: OwnerPerks
               type="button"
               className="lf-look__item"
               aria-pressed={crest === c.id}
-              disabled={!open(c.pack) && club.crestTemplateId !== c.id}
+              data-locked={!open(c.pack) || undefined}
               onClick={() => setCrest(c.id)}
             >
               <img src={crestUrl(c.id)} alt="" />
               {c.label}
+              {open(c.pack) ? null : <span className="lf-look__tag">Paczka</span>}
             </button>
           ))}
         </div>
         {perks.crestPack ? null : (
-          <p className="lf-tac__note">Zablokowane herby daje „Paczka herbów” w aplikacji.</p>
+          <p className="lf-tac__note">
+            Herby z napisem „Paczka” możesz przymierzyć. Daje je{' '}
+            <Link href="/shop">Paczka herbów</Link>.
+          </p>
         )}
       </section>
 
@@ -113,17 +133,19 @@ export function ClubLookView({ club, perks }: { club: ClubDto; perks: OwnerPerks
               type="button"
               className="lf-look__item"
               aria-pressed={kit === k.id}
-              disabled={!open(k.pack) && club.kitPattern !== k.id}
+              data-locked={!open(k.pack) || undefined}
               onClick={() => setKit(k.id)}
             >
               <img src={svgUrl(kitSvg(k.id, pair.primary, pair.secondary))} alt="" />
               {k.label}
+              {open(k.pack) ? null : <span className="lf-look__tag">Paczka</span>}
             </button>
           ))}
         </div>
         {perks.kitPack ? null : (
           <p className="lf-tac__note">
-            Zablokowane barwy i stroje daje paczka „Barwy i stroje” w aplikacji.
+            Barwy i stroje z napisem „Paczka” możesz przymierzyć. Daje je paczka{' '}
+            <Link href="/shop">Barwy i stroje</Link>.
           </p>
         )}
       </section>
@@ -134,9 +156,18 @@ export function ClubLookView({ club, perks }: { club: ClubDto; perks: OwnerPerks
         <input type="hidden" name="colors" value={colors} />
         <input type="hidden" name="crest" value={crest} />
         <input type="hidden" name="kit" value={kit} />
-        <button type="submit" className="lf-tac__primary" disabled={pending || !changed}>
-          {pending ? 'Zapisuję…' : 'Zapisz wygląd'}
-        </button>
+        {locked.length > 0 ? (
+          <>
+            <p className="lf-tac__note">Ten wygląd wymaga: {locked.join(', ')}.</p>
+            <Link href="/shop" className="lf-tac__primary lf-look__shop">
+              Zobacz w sklepie
+            </Link>
+          </>
+        ) : (
+          <button type="submit" className="lf-tac__primary" disabled={pending || !changed}>
+            {pending ? 'Zapisuję…' : 'Zapisz wygląd'}
+          </button>
+        )}
       </form>
     </div>
   );
