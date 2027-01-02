@@ -10,14 +10,17 @@ export default function MatchScreen() {
   const path = `/matches/${encodeURIComponent(id)}`;
   const club = useClub();
   const { refresh } = useGame();
-  const { data, error, reload } = useLoad<{ match: Match; block: string | null; going: boolean }>(
-    path,
-  );
+  const { data, error, reload } = useLoad<{
+    match: Match;
+    block: string | null;
+    going: boolean;
+    lineupFix?: boolean;
+  }>(path);
   const { busy, error: playError, run } = useAction();
 
   if (!club) return null;
   if (!data) return error ? <Failure text={error} onRetry={() => void reload()} /> : <Loading />;
-  const { match, block, going } = data;
+  const { match, block, going, lineupFix } = data;
   const outcome = outcomeText(match);
 
   return (
@@ -33,6 +36,19 @@ export default function MatchScreen() {
       {match.status === 'played' ? null : block ? (
         <>
           <Notice tone="warn" text={block} />
+          <Notice text={playError} />
+          {lineupFix ? (
+            <Button
+              label="Popraw skład"
+              busy={busy}
+              onPress={() =>
+                void run(async () => {
+                  await api.post('/actions/lineup', { mode: 'repair' });
+                  await reload();
+                })
+              }
+            />
+          ) : null}
           <Button
             kind="secondary"
             label="Przejdź do składu"

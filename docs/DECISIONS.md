@@ -1013,6 +1013,11 @@ Zawodnik w licytacji liczy się jak sprzedany (`auction_reserved`): sprzedaż do
 - Sekcje opisuje serwer (`panels/start.ts`). Są też pod „Decyzje”, żeby zobaczyły je wersje już zainstalowane. Pierwszy ekran i przycisk „Wyślij zaproszenie” dostanie następna wersja aplikacji.
 - Gdy dzień ligi jest zużyty, „Następny mecz” w aplikacji pokazuje czekające wyzwanie, jeśli można je dziś zagrać. Bez potwierdzonego e-maila nie pokazuje.
 
+### D182 — Krótsza droga do meczu · Owner GO 2027-01-02
+
+- Nowy klub wchodzi do pierwszego meczu jednym przyciskiem. Skład można najpierw obejrzeć, ale nie trzeba. Tunel i zapowiedź są dalej dostępne z ekranu przed meczem.
+- Gdy w jedenastce jest ktoś, kto nie może grać, telefon proponuje „Popraw skład”. To te same reguły co przycisk na stronie: zmienia się tylko niedostępnych. Nic nie zmienia się bez dotknięcia.
+
 ### D179 — Porównanie z rynku · Owner GO 2027-01-01
 
 Przy każdym zawodniku na rynku widać, czy wzmocni skład: jest lepszy od najlepszego na swojej pozycji, byłby zmiennikiem albo nie pomoże. Liczą się tylko seniorzy, którzy są w klubie. To tylko podpowiedź, nic nie zapisuje.

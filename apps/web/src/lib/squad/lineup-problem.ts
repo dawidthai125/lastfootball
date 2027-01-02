@@ -41,6 +41,18 @@ export function repairLineup(
   return [...rows];
 }
 
+/** The problem of the line-up when own players are enough to solve it. Null: fine, or too few. */
+export function repairableProblem(
+  clubId: string,
+  rows: readonly PlayerRowDto[],
+  today: string = gameDateString(),
+): string | null {
+  const problem = rows.length > 0 ? lineupProblem(clubId, rows, today) : null;
+  return problem && !lineupProblem(clubId, repairLineup(clubId, rows, today), today)
+    ? problem
+    : null;
+}
+
 const STAND_IN = 'j-';
 
 /** A junior who plays one match for a squad too short for an eleven. Not a player of the club. */

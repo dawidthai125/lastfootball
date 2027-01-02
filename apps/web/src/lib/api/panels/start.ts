@@ -11,6 +11,8 @@ import { resolveWeekSummary, type WeekSummary } from '@/lib/hub/week-goals';
 import { invitePath } from '@/lib/invites/code';
 import { loadInvite, type InviteInfo } from '@/lib/invites/store';
 import { listRivalClubs, type RivalClub } from '@/lib/rivals/actions';
+import { listClubPlayers } from '@/lib/squad/get-players';
+import { repairableProblem } from '@/lib/squad/lineup-problem';
 import { resolveStarterPath, STARTER_REWARD, type StarterPath } from '@/lib/starter/steps';
 import { loadStarterProgress } from '@/lib/starter/store';
 import type { createClient } from '@/lib/supabase/server';
@@ -24,6 +26,8 @@ const PHONE_WHY: Partial<Record<StarterPath['steps'][number]['id'], string>> = {
 
 export type StartInput = {
   readonly path: StarterPath | null;
+  /** Why the saved line-up may not play, when a change among own players is enough. */
+  readonly lineup: string | null;
   /** Today's league or cup match is played. */
   readonly matchDone: boolean;
   /** Today's challenge is played. */
@@ -136,6 +140,22 @@ function inviteSection(invite: InviteInfo, site: string): PanelSection {
 export function startSections(input: StartInput): PanelSection[] {
   const challenge = challengeSection(input);
   return [
+    ...(input.lineup
+      ? [
+          {
+            title: 'Skład wymaga zmiany',
+            text: `${input.lineup} Asystent może wstawić najlepszych, którzy mogą grać.`,
+            actions: [
+              {
+                label: 'Popraw skład',
+                name: 'lineup' as const,
+                fields: { mode: 'repair' },
+                kind: 'primary' as const,
+              },
+            ],
+          },
+        ]
+      : []),
     ...(input.path ? [starterSection(input.path, input.matchDone)] : []),
     ...(challenge ? [challenge] : []),
     ...(!input.path && input.week
@@ -162,15 +182,17 @@ export async function loadStartSections(call: {
   const { club, fixtures, supabase, hidden } = call;
   const now = new Date();
   const playing = club.seasonPhase === 'in_season';
-  const [progress, last, gate, rivals, invite] = await Promise.all([
+  const [progress, last, gate, rivals, invite, rows] = await Promise.all([
     playing && club.seasonNumber <= 2 ? loadStarterProgress(club.id) : null,
     lastPlayedOf(supabase, club.id, fixtures),
     loadEmailGate(club.ownerId),
     listRivalClubs(),
     loadInvite(club.id),
+    playing ? listClubPlayers(club.id) : [],
   ]);
   return startSections({
     path: resolveStarterPath(progress),
+    lineup: repairableProblem(club.id, rows),
     matchDone: matchdayBlockReason(last.match, now) !== null,
     challengeDone: challengeBlockReason(last.challenge, now) !== null,
     rivals: rivals.filter((rival) => !hidden.has(rival.id)),

@@ -596,6 +596,11 @@ describe('api/v1 steps', () => {
       expect(play.status).toBe(409);
       expect(play.body.error).toEqual({ code: 'conflict', message: block });
       expect(state.writes).toEqual([]);
+
+      expect((await read())?.lineupFix).toBe(true);
+      const fix = await call(act, { token: ANNA, name: 'lineup', body: { mode: 'repair' } });
+      expect([fix.status, fix.body.data?.message]).toEqual([200, 'Skład zapisany.']);
+      expect(state.writes).toEqual(['POST /rest/v1/rpc/save_starting_xi']);
     },
   );
 
