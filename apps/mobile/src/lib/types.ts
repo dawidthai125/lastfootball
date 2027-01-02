@@ -178,6 +178,7 @@ export type PanelSection = {
   readonly items?: readonly PanelItem[];
   readonly actions?: readonly PanelAction[];
   readonly empty?: string;
+  readonly share?: { readonly label: string; readonly message: string; readonly url: string };
 };
 
 export type Panel = {

@@ -15,8 +15,10 @@ import { saveClubLook } from '@/lib/club/actions-look';
 import { formatMoney } from '@/lib/finance/format-money';
 import { addScoutShortlist, removeScoutShortlist } from '@/lib/scouting/actions';
 import { buyScoutReport } from '@/lib/scouting/actions-report';
+import { createRivalChallenge } from '@/lib/rivals/actions';
 import { confirmStartNextSeason } from '@/lib/season/confirm-start-next-season';
 import { acceptSponsorRenewal, claimSponsorBonus } from '@/lib/sponsors/actions';
+import { claimStarterReward } from '@/lib/starter/actions';
 import { setClubCaptain } from '@/lib/squad/actions-captain';
 import { saveContractTalk } from '@/lib/squad/actions-contract';
 import { settleDressingConflict } from '@/lib/squad/actions-dressing-room';
@@ -350,6 +352,17 @@ export const ACTIONS: Readonly<Record<ActionName, ApiAction>> = {
     fields: fields({ block: z.string().regex(/^\d{1,3}$/) }),
     run: act(collectTaskReward),
     done: 'Nagroda jest w kasie.',
+  },
+  'starter-reward': {
+    fields: none,
+    run: act(claimStarterReward),
+    done: 'Nagroda jest w kasie klubu.',
+  },
+  challenge: {
+    fields: fields({ rivalId: id }),
+    // The site ends this one with a redirect to the match. Here that is a success.
+    run: act(createRivalChallenge),
+    done: 'Wyzwanie gotowe. Mecz czeka na górze zakładki Mecze.',
   },
   'scout-report': { fields: player, run: act(buyScoutReport), done: 'Raport gotowy.' },
   'scout-add': { fields: player, run: act(addScoutShortlist), done: 'Dodano do obserwowanych.' },

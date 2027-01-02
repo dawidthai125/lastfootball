@@ -11,7 +11,8 @@ export type PanelName =
   | 'board'
   | 'player'
   | 'season'
-  | 'report';
+  | 'report'
+  | 'start';
 
 /** Opens a screen that the server describes. `id` is for the card of one player. */
 export function openPanel(name: PanelName, id?: string) {

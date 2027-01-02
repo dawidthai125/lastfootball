@@ -1007,6 +1007,12 @@ Zawodnik w licytacji liczy się jak sprzedany (`auction_reserved`): sprzedaż do
 3. Strona startowa pokazuje prawdziwe ekrany gry i prowadzi do obu sklepów. Telefon dostaje propozycję aplikacji zamiast instalacji strony (zmienia D167).
 4. `WAITING_FOR_APPLE` w `lib/app-stores.ts` opróżnić po przyjęciu 1.1.0 w App Store.
 
+### D181 — „Co teraz” w aplikacji · Owner GO 2027-01-02
+
+- Aplikacja dostaje to, co strona miała od D141, D142, D166 i D167: pierwsze kroki z nagrodą 5 000 €, jedno wyzwanie dziennie, cele tygodnia i zaproszenie znajomego. Zasady i kwoty bez zmian.
+- Sekcje opisuje serwer (`panels/start.ts`). Są też pod „Decyzje”, żeby zobaczyły je wersje już zainstalowane. Pierwszy ekran i przycisk „Wyślij zaproszenie” dostanie następna wersja aplikacji.
+- Gdy dzień ligi jest zużyty, „Następny mecz” w aplikacji pokazuje czekające wyzwanie, jeśli można je dziś zagrać. Bez potwierdzonego e-maila nie pokazuje.
+
 ### D179 — Porównanie z rynku · Owner GO 2027-01-01
 
 Przy każdym zawodniku na rynku widać, czy wzmocni skład: jest lepszy od najlepszego na swojej pozycji, byłby zmiennikiem albo nie pomoże. Liczą się tylko seniorzy, którzy są w klubie. To tylko podpowiedź, nic nie zapisuje.

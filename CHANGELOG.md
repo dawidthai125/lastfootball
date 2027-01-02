@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (what to do now, phone app)
+
+- Phone API: first steps with their reward, one challenge a day to a club of another player, goals of the week and the invitation · they come under the decisions, so the apps already installed show them too · when the league is done for today, an open challenge is the next match · the next app version shows them on its first screen and shares the invitation · no migration
+
 ### Added (shop page and store links)
 
 - Page `/shop` with the add-ons and what the account has · locked crests, shirts and colours can be tried on · links to Google Play and App Store on the landing page, in the shop and on phones in the hub · real game screens on the landing page · `robots.txt`, `sitemap.xml`, canonical address and search data · help gives midnight as the start of the training day · no migration

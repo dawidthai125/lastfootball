@@ -35,6 +35,12 @@ const GROUPS: readonly { readonly title: string; readonly links: readonly Link[]
         icon: 'barbell-outline',
       },
       {
+        panel: 'start',
+        title: 'Co teraz',
+        text: 'Pierwsze kroki, wyzwania, zaproszenia',
+        icon: 'flag-outline',
+      },
+      {
         panel: 'season',
         title: 'Decyzje',
         text: 'Szatnia, powołania, nowy sezon',

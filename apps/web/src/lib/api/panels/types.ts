@@ -42,6 +42,8 @@ export type PanelSection = {
   readonly actions?: readonly PanelAction[];
   /** Shown instead of an empty list. */
   readonly empty?: string;
+  /** Opens the share sheet of the phone. Older versions of the app skip it. */
+  readonly share?: { readonly label: string; readonly message: string; readonly url: string };
 };
 
 export type Panel = {
